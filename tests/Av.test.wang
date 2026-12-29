@@ -1,5 +1,5 @@
 import "../src/lib.wang" as av;
-import "/Users/solarisneko/Desktop/Code/Wang-Projects/wang-bytes/src/lib.wang" as b;
+import bytes;
 
 @Version("1")
 
@@ -28,11 +28,11 @@ fn wav_roundtrip_and_resample(){
 @Test
 fn mp4_boxes_and_mvhd(){
     // ftyp box (16 bytes): size=16,type='ftyp',payload='isom',0,512,0
-    const ftyp: string = b.WriteU32BE(20) + "66747970" + "69736f6d" + "00000200" + "00000000";
+    const ftyp: string = bytes.WriteU32BE(20) + "66747970" + "69736f6d" + "00000200" + "00000000";
     // mvhd box: size=108, type='mvhd', version0 flags, creation4 mod4 timescale=1000 dur=2500, rest zeros
-    const mvhdPayload: string = "00000000" + "00000000" + "00000000" + b.WriteU32BE(1000) + b.WriteU32BE(2500) + "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
-    const mvhd: string = b.WriteU32BE(8 + mvhdPayload.Len() / 2) + "6d766864" + mvhdPayload;
-    const moov: string = b.WriteU32BE(8 + mvhd.Len() / 2) + "6d6f6f76" + mvhd;
+    const mvhdPayload: string = "00000000" + "00000000" + "00000000" + bytes.WriteU32BE(1000) + bytes.WriteU32BE(2500) + "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
+    const mvhd: string = bytes.WriteU32BE(8 + mvhdPayload.Len() / 2) + "6d766864" + mvhdPayload;
+    const moov: string = bytes.WriteU32BE(8 + mvhd.Len() / 2) + "6d6f6f76" + mvhd;
     const mp4: string = ftyp + moov;
     const boxes = av.ListBoxes(mp4);
     AssertEq(boxes.Len(), 2);
