@@ -1,0 +1,10 @@
+import "../src/Av.wang" as Vp8;
+
+
+fn Fixture()->bytes{
+    var frame=Bytes.New(1536);
+    for y in 0..32{for x in 0..32{frame[y*32+x]=16+(x*11+y*7+(x+y)%3*17)%220;}}
+    for y in 0..16{for x in 0..16{frame[1024+y*16+x]=16+(x*41+y*29)%224;frame[1280+y*16+x]=16+(x*19+y*47)%224;}}
+    return frame;
+}
+fn main(){const frame=Fixture();const a=Vp8.EncodeVp8KeyframeIntraYuv420(frame,32,32,0,1024,4096);const b=Vp8.EncodeVp8KeyframeIntraYuv420(frame,32,32,17,1024,4096);const c=Vp8.EncodeVp8KeyframeIntraYuv420(frame,32,32,37,1024,4096);Assert(a.Ok&&b.Ok&&c.Ok);const m=Vp8.MuxWebmVp8Intra([a.Data,b.Data,c.Data],32,32,30000,1001,16384,8192);Assert(m.Ok&&m.FrameCount==3);Io.Println(Crypto.HexEncode(m.Data));}

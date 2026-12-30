@@ -802,3 +802,8 @@ pub fn EncodeVp8KeyframeDcYuv420(frame:bytes,width:int32,height:int32,qIndex:int
 pub fn ParseHls(raw:bytes,maxBytes:int32,maxSegments:int32,maxVariants:int32)->Hls.HlsPlaylist {
     return Hls.ParseHls(raw,maxBytes,maxSegments,maxVariants);
 }
+
+// Genuine bounded visible VP8 version-0 keyframe with DC and AC residuals.
+pub fn EncodeVp8KeyframeIntraYuv420(frame:bytes,width:int32,height:int32,qIndex:int32,maxPixels:int64,maxPacketBytes:int32)->Vp8Dc.Vp8Keyframe {
+    return Vp8Dc.EncodeVp8KeyframeIntraYuv420(frame,width,height,qIndex,maxPixels,maxPacketBytes);
+}

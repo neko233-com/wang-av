@@ -91,3 +91,7 @@ No runtime external codec or system toolchain. See [actual verification](docs/We
 ## Bounded HLS manifest source stage
 
 `Av.ParseHls` parses strict bounded master/media playlist metadata, exact integer microsecond timing, sequence/discontinuity/byte ranges/map and explicit codec-qualified variant selection. No URI fetch, encryption/DRM, adaptive measurement or complete playback claim. See [HLS scope and verification](docs/Hls.md) and [capability matrix](docs/MediaCapabilities.md).
+
+## VP8 bounded DC+AC source checkpoint
+
+`Av.EncodeVp8KeyframeIntraYuv420` creates genuine visible VP8 keyframes with all sixteen residual coefficients in the bounded current intra profile. Actual independent decoder exact reconstruction for three synthetic quantizers; no inter-frame encoder or native decoder claim. See [scope and evidence](docs/Vp8Ac.md).

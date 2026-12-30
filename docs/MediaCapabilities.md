@@ -8,7 +8,8 @@ Container parsing/muxing is not codec decoding/encoding. “Actual” means boun
 | Container | QuickTime MOV raw ARGB32 | Actual bounded video-only mux | ISO BMFF box/metadata inspection, not sample demux | Independent 3×7×5 source pixel/timing oracle; exact rational FPS |
 | Container | WebM / visible VP8 intra | Actual pre-encoded packet mux with finite Cues/SeekHead/Clusters | No WebM demux | Actual independent decoded packet stream and seek, quantized ms timestamps |
 | Video codec | VP8 version-0 keyframe, I420 DC-only | Actual new source checkpoint | No Wang-native VP8 decoder | Two 32×32 actual Wang encoded packets, all three execution modes, independent exact decoded pixels; low-detail only, not tag v0.4.0 |
-| Video codec | VP8 AC/inter, VP9, AV1 | Not qualified | Not qualified | Future practical prediction/transform/entropy/quality and decoder work |
+| Video codec | VP8 version-0 independent intra keyframe, DC+AC | Actual new source stage | No Wang-native VP8 decoder | Three 32×32 actual Wang packets, exact independent reconstruction from IVF/WebM; no inter/filter/quality/throughput generalization |
+| Video codec | VP8 inter, VP9, AV1 | Not qualified | Not qualified | Future practical prediction/quality and decoder work |
 | Video codec | H.264 / HEVC | Not implemented | H.264 Annex B/AVCC framing and SPS/PPS parameter inspection only; no pixels | No H.264/HEVC codec or patent clearance claim |
 | Audio codec | AAC | Not implemented | ADTS/ASC parameter and frame inspection only; no PCM | No AAC spectral decoder or codec claim |
 | Audio/container | PCM16 WAV | Actual bounded PCM writer | Existing checked RIFF/PCM header and samples | `wang-av` scoped; additional `wang-audio` independent APIs |

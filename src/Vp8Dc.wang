@@ -77,7 +77,7 @@ fn CategoryWidth(k:int32)->int32{
     if(k==10){return 11;}
     return k-4;
 }
-fn Token(s:BoolState,prob:bytes,routes:bytes,categories:bytes,plane:int32,band:int32,context:int32,value:int64,eob:bool){
+fn Token(s:BoolState,prob:bytes,routes:bytes,categories:bytes,plane:int32,band:int32,context:int32,value:int64,eob:bool,skipEob:bool){
     if(!s.Ok){return;}
     var n=value;if(n<0){n=0-n;}
     var k:int32=n as int32;
@@ -90,7 +90,9 @@ fn Token(s:BoolState,prob:bytes,routes:bytes,categories:bytes,plane:int32,band:i
     else if(n>=5){k=5;}
     const at=((plane*8+band)*3+context)*11;
     const route=k*23;
-    for i in 0..routes[route]{s.Bit(routes[route+2+2*i],prob[at+routes[route+1+2*i]]);}
+    var first:int32=0;
+    if(skipEob){if(eob||routes[route]<1||routes[route+1]!=0||routes[route+2]!=1){s.Fail();return;}first=1;}
+    for i in first..routes[route]{s.Bit(routes[route+2+2*i],prob[at+routes[route+1+2*i]]);}
     if(!eob&&k>=5&&k<=10){
         const width=CategoryWidth(k);
         const offset=n-(CategoryBase(k) as int64);
@@ -139,12 +141,12 @@ fn EncodeBlock(s:BoolState,frame:bytes,var recon:bytes,var nonzero:bytes,prob:by
     if(x>0){context+=nonzero[index-1];}
     if(y>0){context+=nonzero[index-blockStride];}
     if(coefficient==0){
-        Token(s,prob,routes,categories,plane,0,context,0,true);
+        Token(s,prob,routes,categories,plane,0,context,0,true,false);
         nonzero[index]=0;
     }else{
-        Token(s,prob,routes,categories,plane,0,context,coefficient,false);
+        Token(s,prob,routes,categories,plane,0,context,coefficient,false,false);
         var next:int32=2;if(coefficient==1||coefficient== -1){next=1;}
-        Token(s,prob,routes,categories,plane,1,next,0,true);
+        Token(s,prob,routes,categories,plane,1,next,0,true,false);
         nonzero[index]=1;
     }
     const reconstructed=Clamp(pred+Floor8(coefficient*q+4));
@@ -208,6 +210,160 @@ pub fn EncodeVp8KeyframeDcYuv420(frame:bytes,width:int32,height:int32,qIndex:int
     if(!state.Ok||state.Written<1){return Reject("OutputLimit");}
     const total=10+head.Written+state.Written;
     if(total>maxPacketBytes){return Reject("OutputLimit");}
+    var out=Bytes.New(total);
+    const tag=head.Written*32+16;
+    out[0]=tag%256;out[1]=(tag/256)%256;out[2]=tag/65536;
+    out[3]=157;out[4]=1;out[5]=42;
+    out[6]=width%256;out[7]=width/256;out[8]=height%256;out[9]=height/256;
+    for i in 0..head.Written{out[10+i]=head.Data[i];}
+    for i in 0..state.Written{out[10+head.Written+i]=state.Data[i];}
+    return new Vp8Keyframe{Ok:true,Error:"",Data:out,ReconstructedI420:reconstructed,Width:width,Height:height,QIndex:qIndex};
+}
+
+// Mathematical Q14 unitary 4x4 DCT, scaled by two for VP8 quantized
+// coefficients, and the exact fixed-point decoder inverse transform. All
+// work arrays are created once per AC frame and reused for every 4x4 block.
+fn FloorBy(n:int64,d:int64)->int64{if(n>=0){return n/d;}return 0-((0-n+d-1)/d);}
+fn ShortWord(n:int64)->bool{return n>= -32768&&n<=32767;}
+class AcScratch{
+    Qd:int64;Qa:int64;Failed:bool;
+    Basis:[int64];Zig:bytes;Band:bytes;
+    Residual:[int64];Horizontal:[int64];Coeff:[int64];Temp:[int64];Decoded:[int64];
+    fn MarkFailed(){self.Failed=true;}
+    fn Load(i:int32,value:int64){self.Residual[i]=value;}
+    fn Position(i:int32)->int32{return self.Zig[i];}
+    fn BandAt(i:int32)->int32{return self.Band[i];}
+    fn Coefficient(i:int32)->int64{return self.Coeff[i];}
+    fn Pixel(i:int32)->int64{return self.Decoded[i];}
+    fn Transform()->bool{
+        // |residual|<=255; each horizontal sum <=4*255*10703;
+        // double vertical sum <=8*4*255*10703^2, comfortably I64.
+        for y in 0..4{for u in 0..4{
+            var h:int64=0;for x in 0..4{h+=self.Residual[y*4+x]*self.Basis[u*4+x];}
+            self.Horizontal[y*4+u]=h;
+        }}
+        for v in 0..4{for u in 0..4{
+            var sum:int64=0;for y in 0..4{sum+=self.Horizontal[y*4+u]*self.Basis[v*4+y];}
+            const at=v*4+u;var q=self.Qa;if(at==0){q=self.Qd;}
+            const coefficient=RoundDiv(2*sum,q*268435456);
+            // VP8 maximum Category6 magnitude is 2114 (67 + 2047).
+            if(coefficient< -2114||coefficient>2114){return false;}
+            self.Coeff[at]=coefficient;
+            const scaled=coefficient*q;if(!ShortWord(scaled)){return false;}
+            self.Residual[at]=scaled;
+        }}
+        for x in 0..4{
+            const a=self.Residual[x];const b=self.Residual[4+x];
+            const c=self.Residual[8+x];const d=self.Residual[12+x];
+            const even0=a+c;const even1=a-c;
+            const odd0=FloorBy(b*35468,65536)-d-FloorBy(d*20091,65536);
+            const odd1=b+FloorBy(b*20091,65536)+FloorBy(d*35468,65536);
+            const t0=even0+odd1;const t1=even1+odd0;const t2=even1-odd0;const t3=even0-odd1;
+            if(!ShortWord(t0)||!ShortWord(t1)||!ShortWord(t2)||!ShortWord(t3)){return false;}
+            self.Temp[x]=t0;self.Temp[4+x]=t1;self.Temp[8+x]=t2;self.Temp[12+x]=t3;
+        }
+        for y in 0..4{
+            const at=y*4;const a=self.Temp[at];const b=self.Temp[at+1];const c=self.Temp[at+2];const d=self.Temp[at+3];
+            const even0=a+c;const even1=a-c;
+            const odd0=FloorBy(b*35468,65536)-d-FloorBy(d*20091,65536);
+            const odd1=b+FloorBy(b*20091,65536)+FloorBy(d*35468,65536);
+            self.Decoded[at]=Floor8(even0+odd1+4);self.Decoded[at+1]=Floor8(even1+odd0+4);
+            self.Decoded[at+2]=Floor8(even1-odd0+4);self.Decoded[at+3]=Floor8(even0-odd1+4);
+        }
+        return true;
+    }
+}
+fn NewAcScratch(qd:int64,qa:int64)->AcScratch{
+    return new AcScratch{Qd:qd,Qa:qa,Failed:false,
+        Basis:[8192,8192,8192,8192,10703,4433,-4433,-10703,8192,-8192,-8192,8192,4433,-10703,10703,-4433],
+        Zig:Crypto.HexDecodeBytes("0001040805020306090c0d0a070b0e0f"),Band:Crypto.HexDecodeBytes("00010203060405060606060606060607"),
+        Residual:[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],Horizontal:[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+        Coeff:[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],Temp:[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],Decoded:[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]};
+}
+fn EncodeBlockAc(s:BoolState,frame:bytes,var recon:bytes,var nonzero:bytes,prob:bytes,routes:bytes,categories:bytes,
+    planeOffset:int32,stride:int32,x:int32,y:int32,plane:int32,chroma:int64,scratch:AcScratch){
+    var pred:int64=chroma;
+    if(plane==3){
+        var above:int64=127*4;var left:int64=129*4;
+        if(y>0){above=0;for i in 0..4{above+=recon[planeOffset+(y-1)*stride+x+i];}}
+        if(x>0){left=0;for i in 0..4{left+=recon[planeOffset+(y+i)*stride+x-1];}}
+        pred=(above+left+4)/8;
+    }
+    for yy in 0..4{for xx in 0..4{scratch.Load(yy*4+xx,(frame[planeOffset+(y+yy)*stride+x+xx] as int64)-pred);}}
+    if(!scratch.Transform()){scratch.MarkFailed();s.Fail();return;}
+    const blockStride=stride/4;const index=planeOffset/16+(y/4)*blockStride+x/4;
+    var context:int32=0;if(x>0){context+=nonzero[index-1];}if(y>0){context+=nonzero[index-blockStride];}
+    var last:int32= -1;
+    for i in 0..16{if(scratch.Coefficient(scratch.Position(i))!=0){last=i;}}
+    if(last<0){Token(s,prob,routes,categories,plane,0,context,0,true,false);nonzero[index]=0;}
+    else{
+        var skipEob=false;
+        for i in 0..(last+1){
+            const coefficient=scratch.Coefficient(scratch.Position(i));
+            Token(s,prob,routes,categories,plane,scratch.BandAt(i),context,coefficient,false,skipEob);
+            context=2;if(coefficient==0){context=0;}else if(coefficient==1||coefficient== -1){context=1;}
+            skipEob=coefficient==0;
+        }
+        if(last<15){Token(s,prob,routes,categories,plane,scratch.BandAt(last+1),context,0,true,false);}
+        nonzero[index]=1;
+    }
+    if(!s.Ok){return;}
+    for yy in 0..4{for xx in 0..4{recon[planeOffset+(y+yy)*stride+x+xx]=Clamp(pred+scratch.Pixel(yy*4+xx));}}
+}
+
+// Independent visible VP8 full-residual (DC and AC) intra keyframe profile.
+// Same I420 dimensions/pixel contract, no inter prediction or loop filter.
+pub fn EncodeVp8KeyframeIntraYuv420(frame:bytes,width:int32,height:int32,qIndex:int32,maxPixels:int64,maxPacketBytes:int32)->Vp8Keyframe{
+    if(width<16||height<16||width>16368||height>16368||width%16!=0||height%16!=0){return Reject("InvalidDimensions");}
+    const pixels:int64=(width as int64)*(height as int64);
+    if(maxPixels<1||pixels>maxPixels||pixels>16777216){return Reject("PixelLimit");}
+    if(frame.Len() as int64!=pixels+pixels/2){return Reject("InvalidI420Length");}
+    if(qIndex<0||qIndex>63){return Reject("UnsupportedQuantizer");}
+    if(maxPacketBytes<12){return Reject("OutputLimit");}
+    const prob=Tables.DefaultProbabilities();const updates=Tables.UpdateProbabilities();
+    const quant=Tables.DcQuantizers();const quantAc=Tables.AcQuantizers();const routes=Tables.TokenRoutes();const categories=Tables.CategoryProbabilities();
+    if(prob.Len()!=1056||updates.Len()!=1056||quant.Len()!=128||quantAc.Len()!=256||routes.Len()!=276||categories.Len()!=66){return Reject("InternalTables");}
+    const mbs:int32=(pixels/256) as int32;
+    const cap:int32=Min(Min((maxPacketBytes as int64)-11,524287),2048+(mbs as int64)*18) as int32;
+    const head=Writer(cap);Header(head,mbs,qIndex,updates);
+    if(!head.Ok||head.Written<1||head.Written>=524288){return Reject("OutputLimit");}
+    // Each Boolean decision normalizes at most eight bits; <=23 decisions
+    // per coefficient, 16 per block. Cap scratch before allocation, 64 MiB
+    // total compressed packet profile independently of caller limit.
+    const packetLimit=Min(maxPacketBytes as int64,67108864);
+    const tokenCap:int32=Min(packetLimit-10-(head.Written as int64),(mbs as int64)*24*400+64) as int32;
+    if(tokenCap<1){return Reject("OutputLimit");}
+    const state=Writer(tokenCap);
+    var reconstructed=Bytes.New(frame.Len());
+    var nonzero=Bytes.New(frame.Len()/16);
+    const scratch=NewAcScratch(quant[qIndex] as int64,(quantAc[qIndex*2] as int64)+(quantAc[qIndex*2+1] as int64)*256);
+    const yCount=pixels as int32;const chromaCount=yCount/4;
+    for my in 0..(height/16){
+        for mx in 0..(width/16){
+            const left=mx*16;const top=my*16;
+            for sy in 0..4{
+                for sx in 0..4{
+                    EncodeBlockAc(state,frame,reconstructed,nonzero,prob,routes,categories,0,width,left+sx*4,top+sy*4,3,0,scratch);
+                }
+            }
+            for k in 0..2{
+                const offset=yCount+k*chromaCount;
+                const x=mx*8;const y=my*8;const stride=width/2;
+                const prediction=ChromaPrediction(reconstructed,offset,stride,x,y);
+                for sy in 0..2{
+                    for sx in 0..2{
+                        EncodeBlockAc(state,frame,reconstructed,nonzero,prob,routes,categories,offset,stride,x+sx*4,y+sy*4,2,prediction,scratch);
+                    }
+                }
+            }
+            if(scratch.Failed){return Reject("TransformRange");}
+            if(!state.Ok){return Reject("OutputLimit");}
+        }
+    }
+    Finish(state);
+    if(!state.Ok||state.Written<1){return Reject("OutputLimit");}
+    const total=10+head.Written+state.Written;
+    if((total as int64)>packetLimit){return Reject("OutputLimit");}
     var out=Bytes.New(total);
     const tag=head.Written*32+16;
     out[0]=tag%256;out[1]=(tag/256)%256;out[2]=tag/65536;

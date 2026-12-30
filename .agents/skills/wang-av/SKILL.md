@@ -56,3 +56,5 @@ Parse RIFF/ISO BMFF only after complete checked buffer ranges; no partial box su
 
 - `Av.ParseHls(raw,maxBytes,maxSegments,maxVariants)` exact RFC8216 bounded subset. Always check `Ok/Error`; no partial result. Use `SegmentAt`/`VariantAt` checked views, exact timing/sequence/range fields; `ChooseVariantForCodecs` needs explicit supported IDs. No implicit URI fetch, encryption, DRM or unknown tags.
 - `tests/Hls.test.wang` exact synthetic strict3×3 source proof and malformed limits. Read `docs/Hls.md`; network transport, incremental segments and real decoder activation require separate verified boundaries.
+
+- `EncodeVp8KeyframeIntraYuv420` is the actual bounded DC+AC I420 keyframe source stage; retain the separate DC-only API. No VP8 decoder or inter-frame codec claim. Refer to docs/Vp8Ac.md and use independent FFmpeg only as a developer test oracle, never runtime.
