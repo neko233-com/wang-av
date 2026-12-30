@@ -26,7 +26,7 @@ wang test --native tests/Av.test.wang
 - `tests/resources/tone.wav.hex`、`clip.mp4.hex` 通过 `io.read_all` 加载，由 `tests/Resources.test.wang` 校验
 - 新增 API：`WavSamples16(hex)`、`ResampleList16(samples, fromRate, toRate)`
 
-Current canonical source entry `src/Av.wang`; exact v3 lock ByteCodec e5fda831 and WangJson2251a7d, normal named-source installation. Focused stock0 VM/native each 6/6 on b7c9 primary compiler.
+Current canonical source entry `src/Av.wang`; exact v3 lock ByteCodec e5fda831 and WangJson773cb30a, normal named-source installation. Focused stock0 VM/native each 6/6 on b7c9 primary compiler.
 
 ## AVI RGB24（开发阶段）
 
@@ -62,3 +62,7 @@ EBML Segment、完整 Cue/SeekHead、每关键帧独立 Cluster，按有理帧�
 最近毫秒取整，并记录相邻时长。无音轨、无 RGBA 转换、不是 VP8 编码器，不支持
 VP9/AV1/帧间编码，不验证全部熵编码。调用方必须提供真实压缩帧；运行时无外部
 编解码器和系统工具链。见 [实际验证](docs/WebmVerification.md)。
+
+## VP8 DC-only 原生编码源码阶段
+
+`Av.EncodeVp8KeyframeDcYuv420` 将有明确边界的 8 位 I420 帧编码为真实独立 VP8 可见关键帧；仅 DC 残差，不支持 AC、帧间预测和环路滤波，不能视为实用全功能编码器。官方 Wang 1.0.11 Mac ARM64 的小样本测试与独立解码逐字节一致；FFmpeg 仅为开发验证工具，不是运行依赖。详见 [API、范围、验证及规范来源](docs/Vp8Dc.md)。原 v0.4.0 标签仍仅支持预编码 VP8 的 WebM 封装。

@@ -1,0 +1,19 @@
+import "../src/Av.wang" as Vp8;
+
+fn Fixture()->bytes{
+    var frame=Bytes.New(1536);
+    for y in 0..32{for x in 0..32{frame[y*32+x]=16+((x/4)*23+(y/4)*17)%220;}}
+    for y in 0..16{for x in 0..16{
+        frame[1024+y*16+x]=16+((x/4)*41+(y/4)*29)%224;
+        frame[1280+y*16+x]=16+((x/4)*19+(y/4)*47)%224;
+    }}
+    return frame;
+}
+
+fn main(){
+    const frame=Fixture();
+    for q in [0,17]{
+        const packet=Vp8.EncodeVp8KeyframeDcYuv420(frame,32,32,q as int32,1024,4096);
+        Assert(packet.Ok);Io.Println(Crypto.HexEncode(packet.Data));Io.Println(Crypto.HexEncode(packet.ReconstructedI420));
+    }
+}

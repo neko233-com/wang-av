@@ -26,7 +26,7 @@ wang test --native tests/Av.test.wang
 - `tests/resources/tone.wav.hex`, `clip.mp4.hex` loaded via `io.read_all`; covered by `tests/Resources.test.wang`
 - Additional API: `WavSamples16(hex)`, `ResampleList16(samples, fromRate, toRate)`
 
-Current canonical source entry `src/Av.wang`; exact v3 lock ByteCodec e5fda831 and WangJson2251a7d, normal named-source installation. Focused stock0 VM/native each 6/6 on b7c9 primary compiler.
+Current canonical source entry `src/Av.wang`; exact v3 lock ByteCodec e5fda831 and WangJson773cb30a, normal named-source installation. Focused stock0 VM/native each 6/6 on b7c9 primary compiler.
 
 Container bounds: PCM WAV parser requires complete RIFF length, one PCM fmt/data sequence, checked unsigned chunk lengths and required odd-chunk pad, consistent rate/block/frame alignment; malformed buffers return `Ok=false`. Writer rejects invalid channels/rate/sample width/frame alignment. ISO BMFF top-level listing checks complete 32-bit or extended 64-bit size against actual input before narrowing; `HeaderSize` is 8/16 plus UUID user-type bytes, invalid/truncated ranges return an empty list (not partial success). `MvhdDurationMs` honors v0/v1 child header/type and unsigned 64-bit duration, exact division by scale and returns zero for malformed/unrepresentable milliseconds. Tiny high-word and virtual duration tests use header bytes only. Not full media decode.
 
@@ -83,3 +83,7 @@ absolute rational-to-nearest-ms timestamps, explicit adjacent durations.
 No audio, raw RGBA conversion, VP8 encoder or VP9/AV1/interframe admission.
 Caller must supply genuine encoded frames; this is not an entropy validator.
 No runtime external codec or system toolchain. See [actual verification](docs/WebmVerification.md).
+
+## VP8 DC-only source checkpoint
+
+`Av.EncodeVp8KeyframeDcYuv420` creates genuine independent visible VP8 version-0 keyframes from bounded 8-bit I420 input; it is deliberately low-detail (DC-only, no AC/inter filtering). See [scope, API, independent verification and provenance](docs/Vp8Dc.md). The original v0.4.0 tag remains pre-encoded VP8 mux only.

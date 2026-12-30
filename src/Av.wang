@@ -5,6 +5,7 @@ import ByteCodec;
 import Binary;
 import "./Mov.wang" as Mov;
 import "./Webm.wang" as Webm;
+import "./Vp8Dc.wang" as Vp8Dc;
 
 pub class WavInfo {
     Ok: bool;
@@ -789,4 +790,9 @@ pub fn EncodeMovArgb32(frames:[bytes],width:int32,height:int32,fpsNumerator:int3
 // Actual visible VP8 intra packets only. No encoder or raw pixel admission.
 pub fn MuxWebmVp8Intra(packets:[bytes],width:int32,height:int32,fpsNumerator:int32,fpsDenominator:int32,maxOutputBytes:int32,maxClusterBytes:int32)->Webm.WebmMuxed {
     return Webm.MuxWebmVp8Intra(packets,width,height,fpsNumerator,fpsDenominator,maxOutputBytes,maxClusterBytes);
+}
+
+// Low-detail independent VP8 DC-only keyframe, exact I420; no AC/inter/alpha.
+pub fn EncodeVp8KeyframeDcYuv420(frame:bytes,width:int32,height:int32,qIndex:int32,maxPixels:int64,maxPacketBytes:int32)->Vp8Dc.Vp8Keyframe {
+    return Vp8Dc.EncodeVp8KeyframeDcYuv420(frame,width,height,qIndex,maxPixels,maxPacketBytes);
 }

@@ -31,7 +31,7 @@ Use the exact package API, not a guessed standard-library equivalent.
 - Example from repo root: `wang test tests/Av.test.wang --strict -j 1` and `wang test tests/Av.test.wang --strict --native -j 1`. These are commands, not new verification receipts. Use only the changed test group during development; use explicit synthetic/local service fixtures and remove only owned scratch processes/files.
 - If the checked compiler or dependency rejects older syntax, migrate intentionally with tests; never disable ownership to hide a diagnostic. Do not claim TLS, live service, platform or production acceptance beyond actual evidence.
 
-Canonical current exact v3 lock: ByteCodec `e5fda831df8bcdfb8f518cdf58fb2223ad042fce`, WangJson `2251a7db0924db050484e8675f1cb55cd154744f`. Keep distribution origins and current Pascal aliases; normal exact install only. No native codec/system OCR dependency.
+Canonical current exact v3 lock: ByteCodec `e5fda831df8bcdfb8f518cdf58fb2223ad042fce`, WangJson `773cb30ac82968053c8108b3193bffce6f522b84`. Keep distribution origins and current Pascal aliases; normal exact install only. No native codec/system OCR dependency.
 
 Parse RIFF/ISO BMFF only after complete checked buffer ranges; no partial box success after malformed tail, `HeaderSize` carries actual 8/16/UUID header. Virtual 64-bit mvhd arithmetic uses exact limbs; no large media fixture needed. Current affected stock0 VM/native8/8 on b7c9, new strict19f26890 root ownership0.
 
@@ -45,3 +45,9 @@ Parse RIFF/ISO BMFF only after complete checked buffer ranges; no partial box su
 
 
 - Av.MuxWebmVp8Intra admits complete visible intra-only VP8 packets, not raw RGBA/IVF headers or arbitrary interframes. Finite EBML/SeekHead/Cues, bounded Cluster and total output, nearest absolute millisecond timing. No entropy-validation or encoder claim. Use exact Wang1.0.11 and tiny actual independently decoded fixture, see docs/WebmVerification.md; FFmpeg only a pinned maintainer oracle.
+
+## VP8 bounded native source checkpoint
+
+- `Av.EncodeVp8KeyframeDcYuv420`: exact I420 dimensions multiple of16, q0..63, explicit pixel/packet caps, check Ok before Data; genuine low-detail visible keyframe only, no AC/inter/loop filter/alpha or full encoder claim.
+- Exact direct source strict0 and 2/2 VM/WBC/native, two original 32×32 synthetic frames independently decoded byte-exact through IVF and actual Wang WebM. Read `docs/Vp8Dc.md`, `tests/Vp8Dc.test.wang`; FFmpeg only independent developer oracle, never a runtime call or fallback.
+- v0.4.0 immutable tag predates this additive development source. Keep the exact v3 lock and original source/table license provenance.
