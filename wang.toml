@@ -1,8 +1,8 @@
 [package]
 name = "wang-av"
-version = "0.5.0"
+version = "0.6.0"
 entry = "src/Av.wang"
-description = "Audio/video bitstreams, PCM16 WAV, ISOBMFF, AAC/H.264 parsing, raw and MJPEG/PCM AVI, raw MOV, visible VP8 keyframes and WebM mux, bounded HLS/fMP4 metadata"
+description = "Audio/video bitstreams, PCM16 WAV, ISOBMFF, AAC/H.264 parsing, raw and MJPEG/PCM AVI, raw MOV, visible VP8 keyframes and WebM mux, bounded HLS/fMP4 metadata and streamed samples, restricted VP8 keyframe decode"
 authors = ["Neko"]
 
 [dependencies]

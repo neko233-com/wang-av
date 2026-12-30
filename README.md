@@ -125,3 +125,7 @@ Actual Wang-native entropy and I420 reconstruction for the existing independent 
 ## Incremental fMP4 sample payload extraction (development source)
 
 `Av.CreateFmp4SampleDemux` reads a bounded isolated one-moof/one-mdat, single-track/run fragment with fixed sample scratch and one detached pending sample. Exact offsets and native track ticks, explicit Finish/Cancel and incomplete-prefix policy. Actual 10×3 affected tests and independent two-packet byte/timing extraction; no general MP4, codec decoding or complete streaming player. See [scope and evidence](docs/Fmp4SampleDemux.md). Immutable v0.5.0 predates this payload demux.
+
+## Root package 0.6.0 candidate
+
+Adds the already independently verified restricted VP8 keyframe decoder and isolated single-run fMP4 sample extraction to 0.5.0. See the precise profile limits above. Final aggregate and independent installed consumer required before a stable source tag. Optional portable and native streaming components retain separate versions and locks. No full VP8/MP4, generic decode, external runtime or broadcast claim.

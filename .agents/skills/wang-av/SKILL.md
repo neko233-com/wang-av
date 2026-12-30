@@ -78,3 +78,5 @@ Parse RIFF/ISO BMFF only after complete checked buffer ranges; no partial box su
 ## Incremental fMP4 samples (development)
 
 `Av.CreateFmp4SampleDemux`: isolated ordinary moof then finite mdat, exact single-run sample metadata, fixed sample scratch, one detached sample; honor consumed input, pending Take, exact Finish and Cancel. Do not infer general MP4, codec or complete fragment from prefix. See docs/Fmp4SampleDemux.md and actual affected 10×3 evidence.
+
+Root 0.6.0 candidate includes restricted VP8 keyframe decode and isolated single-run fMP4 incremental sample extraction; final aggregate and independently installed consumer gate pending. Optional streaming components remain independent.
