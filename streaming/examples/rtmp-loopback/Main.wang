@@ -1,0 +1,24 @@
+import "../../src/SegmentFetch.wang" as Rtmp;
+fn Clock()->int64{const r=Sys.OsMonotonicMs();Assert(Json.AsBool(Json.Get(r,"ok")));return Json.AsI64(Json.Get(r,"value"));}
+fn SendAll(socket:int64,raw:bytes,deadline:int64)->bool{
+    var at:int32=0;while(at<raw.Len()&&Clock()<deadline){const n=Net.TryTcpSendWindow(socket,raw,at,raw.Len()-at);if(n== -1){Time.SleepMs(1);}else if(n<=0||n>raw.Len()-at){return false;}else{at+=n;}}return at==raw.Len();
+}
+fn ReadExact(socket:int64,count:int32,deadline:int64)->bytes{
+    const data=Bytes.New(count);var at:int32=0;while(at<count&&Clock()<deadline){const n=Net.TryTcpRecvInto(socket,data,at,count-at);if(n== -1){Time.SleepMs(1);}else if(n<=0||n>count-at){return Bytes.New(0);}else{at+=n;}}if(at!=count){return Bytes.New(0);}return data;
+}
+fn main(){
+    const args=Os.Args();AssertEq(args.Len(),2);const endpoint=args.Get(0);const mode=args.Get(1);Assert(endpoint.StartsWith("127.0.0.1:")&&(mode=="ok"||mode=="bad-echo"));
+    const deadline=Clock()+3000;const socket=Net.TryTcpOpenStart(endpoint,3000);Assert(socket>0);var connected:bool=false;
+    while(Clock()<deadline){const status=Net.TryTcpOpenFinish(socket);if(status==1){connected=true;break;}if(status!=0){break;}Time.SleepMs(1);}
+    if(!connected){Net.Close(socket);Panic("ConnectFailed");}
+    const random=Bytes.New(1528);for i in 0..1528{random[i]=(i*17+3)%256;}
+    const hello=Rtmp.RtmpClientHello(123,random);if(!hello.Ok||!SendAll(socket,hello.Data,deadline)){Net.Close(socket);Panic("SendHello");}
+    const reply=ReadExact(socket,3073,deadline);const finish=Rtmp.RtmpClientFinish(hello.Data,reply,789);
+    if(mode=="bad-echo"){Net.Close(socket);Assert(!finish.Ok&&finish.Error=="HandshakeEcho");Io.Println("bad-echo refused");return;}
+    if(!finish.Ok||!SendAll(socket,finish.Data,deadline)){Net.Close(socket);Panic("SendFinish");}
+    const data=Bytes.New(137);for i in 0..137{data[i]=(i*7+11)%256;}
+    const packet=Rtmp.RtmpEncodeMessage(5,18,1,16777217,128,1024,2048,data);
+    if(!packet.Ok||!SendAll(socket,packet.Data,deadline)){Net.Close(socket);Panic("SendMessage");}
+    const echoed=ReadExact(socket,158,deadline);Net.Close(socket);
+    const result=Rtmp.RtmpDecodeMessage(echoed,128,1024,2048);Assert(result.Ok);AssertEq(result.Csid,5);AssertEq(result.Kind,18);AssertEq(result.StreamId,1);AssertEq(result.Timestamp,16777217);AssertEq(Crypto.HexEncode(result.Data),Crypto.HexEncode(data));Io.Println("rtmp-handshake-chunk-ok");
+}

@@ -17,3 +17,7 @@ Official Wang 1.0.11 Mac ARM64 (SHA256 `da1e03b7ec26f5a51114ba8cb23aaad987791f16
 ## Encoded live packet queue
 
 Independent owner-local fixed byte/descriptor ring with explicit generation and keyframe restart, bounded backpressure and one detached lease. See [LiveQueue](docs/LiveQueue.md). No network broadcast or cross-track A/V synchronization.
+
+## RTMP wire primitives
+
+Independent bounded simple handshake and complete serial message framing; real localhost synthetic peer, no AMF publish/TLS/socket lifecycle or complete RTMP client yet. See [scope](docs/RtmpFraming.md).

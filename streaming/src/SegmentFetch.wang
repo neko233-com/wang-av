@@ -4,6 +4,7 @@
 import WangHttp;
 import Uri;
 import "./LivePacketQueue.wang" as LivePacketQueue;
+import "./RtmpFraming.wang" as RtmpFraming;
 
 pub class SegmentRequest{
     readonly Ok:bool;readonly Error:string;readonly Url:string;readonly Endpoint:string;
@@ -164,3 +165,9 @@ pub fn CreateSegmentFetch(baseUrl:string,reference:string,allowedEndpoint:string
 pub fn CreateLiveQueue(maxPackets:int32,maxQueuedBytes:int32,maxPacketBytes:int32,videoTimescale:int32,audioTimescale:int32)->LivePacketQueue.LiveQueue {
     return LivePacketQueue.CreateLiveQueue(maxPackets,maxQueuedBytes,maxPacketBytes,videoTimescale,audioTimescale);
 }
+
+// Independent serial RTMP wire framing. No socket, publish or TLS authority.
+pub fn RtmpClientHello(time:int64,random:bytes)->RtmpFraming.WireResult{return RtmpFraming.ClientHello(time,random);}
+pub fn RtmpClientFinish(clientHello:bytes,serverHello:bytes,readTime:int64)->RtmpFraming.WireResult{return RtmpFraming.ClientFinish(clientHello,serverHello,readTime);}
+pub fn RtmpEncodeMessage(csid:int32,kind:int32,stream:int64,timestamp:int64,chunkBytes:int32,maxMessageBytes:int32,maxWireBytes:int32,payload:bytes)->RtmpFraming.WireResult{return RtmpFraming.EncodeMessage(csid,kind,stream,timestamp,chunkBytes,maxMessageBytes,maxWireBytes,payload);}
+pub fn RtmpDecodeMessage(wire:bytes,chunkBytes:int32,maxMessageBytes:int32,maxWireBytes:int32)->RtmpFraming.RtmpMessage{return RtmpFraming.DecodeMessage(wire,chunkBytes,maxMessageBytes,maxWireBytes);}

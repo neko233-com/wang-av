@@ -1,0 +1,7 @@
+# Bounded simple RTMP v3 framing
+
+`RtmpClientHello` takes an explicit u32 time and 1528 fresh caller-owned random bytes. `RtmpClientFinish` requires exact v3 simple handshake and echoed time/random; C2 echoes server time/random. This is not authentication, signed handshake or TLS. `RtmpEncodeMessage`/`RtmpDecodeMessage` accept one complete nonempty serial message in exact fmt0 followed by fmt3 continuation chunks, csid2..63, explicit chunk size1..65536, payload cap1MiB and wire cap8MiB. Extended timestamp continuation validated; no arbitrary compressed new-message headers, interleaved messages, streaming parser, command semantics or media authenticity inference.
+
+Actual official Wang1.0.11 Mac ARM64 CWANG=0 standalone strict0 and 3/3 each VM/WBC/native; exact public package facade strict0 (336 functions/10 modules), 3/3 each VM/WBC/native. Native localhost fixture exercises genuine simple C0/C1/S0/S1/S2/C2, 137-byte generic type18 payload with extended timestamp, exact fmt0+fmt3, separate independent Python peer, and malformed echo results in peer-observed EOF with no C2. All bytes synthetic; no AMF semantics, publish, complete RTMP client, RTMPS, codec or external broadcast. See `RtmpLoopbackReceipt.json`; developer oracle is not a runtime dependency. For package replay build a private manifest copy changing only entry to `examples/rtmp-loopback/Main.wang`, retain lock.
+
+Primary: Adobe RTMP 1.0 (December 2012), https://rtmp.veriskope.com/pdf/rtmp_specification_1.0.pdf, sections 5.2–5.3.

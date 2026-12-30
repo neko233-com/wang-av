@@ -1,0 +1,87 @@
+// RTMP v3 simple handshake and bounded serial fmt0/fmt3 message framing.
+// No complex signed handshake, AMF command session, arbitrary CSID header
+// compression, interleaving, codec validation, socket or TLS in this layer.
+const MaxU32:int64=4294967295;
+const TimestampMarker:int64=16777215;
+const HandshakeRandomBytes:int32=1528;
+fn U32Be(raw:bytes,at:int32)->int64{return (raw[at] as int64)*16777216+(raw[at+1] as int64)*65536+(raw[at+2] as int64)*256+(raw[at+3] as int64);}
+fn U32Le(raw:bytes,at:int32)->int64{return (raw[at] as int64)+(raw[at+1] as int64)*256+(raw[at+2] as int64)*65536+(raw[at+3] as int64)*16777216;}
+fn U24(raw:bytes,at:int32)->int64{return (raw[at] as int64)*65536+(raw[at+1] as int64)*256+(raw[at+2] as int64);}
+fn PutBe(var out:bytes,at:int32,width:int32,value:int64){var n=value;for i in 0..width{out[at+width-i-1]=(n%256) as int32;n/=256;}}
+fn PutLe32(var out:bytes,at:int32,value:int64){var n=value;for i in 0..4{out[at+i]=(n%256) as int32;n/=256;}}
+fn TimeValid(n:int64)->bool{return n>=0&&n<=MaxU32;}
+pub class WireResult{readonly Ok:bool;readonly Error:string;readonly Data:bytes;}
+fn BadWire(e:string)->WireResult{return new WireResult{Ok:false,Error:e,Data:Bytes.New(0)};}
+// Caller supplies freshly generated random bytes in a real session. Time
+// is an explicit unsigned 32-bit millisecond field, not wall clock authority.
+// The simple handshake echoes bytes; it is not authentication or encryption.
+pub fn ClientHello(time:int64,random:bytes)->WireResult{
+    if(!TimeValid(time)||random.Len()!=HandshakeRandomBytes){return BadWire("HandshakeLimits");}
+    var out=Bytes.New(1537);out[0]=3;PutBe(out,1,4,time);
+    for i in 0..HandshakeRandomBytes{out[9+i]=random[i];}
+    return new WireResult{Ok:true,Error:"",Data:out};
+}
+pub fn ClientFinish(clientHello:bytes,serverHello:bytes,readTime:int64)->WireResult{
+    if(clientHello.Len()!=1537||serverHello.Len()!=3073||!TimeValid(readTime)){return BadWire("HandshakeExtent");}
+    if(clientHello[0]!=3||serverHello[0]!=3||U32Be(clientHello,5)!=0||U32Be(serverHello,5)!=0){return BadWire("SimpleHandshakeOnly");}
+    // S2's first timestamp is the echoed C1 time; its second timestamp is
+    // the server receive time and has no agreed ordering with the client.
+    if(U32Be(serverHello,1537)!=U32Be(clientHello,1)){return BadWire("HandshakeEcho");}
+    for i in 0..HandshakeRandomBytes{if(serverHello[1545+i]!=clientHello[9+i]){return BadWire("HandshakeEcho");}}
+    var out=Bytes.New(1536);PutBe(out,0,4,U32Be(serverHello,1));PutBe(out,4,4,readTime);
+    for i in 0..HandshakeRandomBytes{out[8+i]=serverHello[9+i];}
+    return new WireResult{Ok:true,Error:"",Data:out};
+}
+fn TypeAllowed(kind:int32,csid:int32,stream:int64)->bool{
+    if(kind>=1&&kind<=6){return csid==2&&stream==0;}
+    if(kind==8||kind==9){return stream>0;}
+    return kind==15||kind==17||kind==18||kind==20||kind==22;
+}
+fn Limits(csid:int32,kind:int32,stream:int64,timestamp:int64,chunkBytes:int32,maxMessageBytes:int32,maxWireBytes:int32)->bool{
+    return csid>=2&&csid<=63&&TimeValid(stream)&&TimeValid(timestamp)&&TypeAllowed(kind,csid,stream)&&chunkBytes>=1&&chunkBytes<=65536&&maxMessageBytes>=1&&maxMessageBytes<=1048576&&maxWireBytes>=12&&maxWireBytes<=8388608;
+}
+fn WireBytes(n:int32,chunkBytes:int32,timestamp:int64)->int64{
+    const chunks=1+(n-1)/chunkBytes;var ext:int64=0;if(timestamp>=TimestampMarker){ext=4;}
+    return 12+ext+(n as int64)+((chunks-1) as int64)*(1+ext);
+}
+// Bounded complete serialization for one control/media message. First type0
+// chunk; all continuation headers type3, same CSID and extended timestamp.
+// No interleaving/compressed new-message type1/2/3 or large CSID profile.
+pub fn EncodeMessage(csid:int32,kind:int32,stream:int64,timestamp:int64,chunkBytes:int32,maxMessageBytes:int32,maxWireBytes:int32,payload:bytes)->WireResult{
+    if(!Limits(csid,kind,stream,timestamp,chunkBytes,maxMessageBytes,maxWireBytes)||payload.Len()<1||payload.Len()>maxMessageBytes){return BadWire("MessageLimits");}
+    const n=payload.Len();const total=WireBytes(n,chunkBytes,timestamp);if(total>maxWireBytes as int64){return BadWire("WireLimit");}
+    var out=Bytes.New(total as int32);out[0]=csid;var short=timestamp;if(short>=TimestampMarker){short=TimestampMarker;}
+    PutBe(out,1,3,short);PutBe(out,4,3,n as int64);out[7]=kind;PutLe32(out,8,stream);
+    var at:int32=12;if(short==TimestampMarker){PutBe(out,at,4,timestamp);at+=4;}
+    var consumed:int32=0;
+    while(consumed<n){var count=n-consumed;if(count>chunkBytes){count=chunkBytes;}for i in 0..count{out[at+i]=payload[consumed+i];}at+=count;consumed+=count;
+        if(consumed<n){out[at]=192+csid;at+=1;if(short==TimestampMarker){PutBe(out,at,4,timestamp);at+=4;}}
+    }
+    if(at!=out.Len()){return BadWire("WireInvariant");}
+    return new WireResult{Ok:true,Error:"",Data:out};
+}
+pub class RtmpMessage{
+    readonly Ok:bool;readonly Error:string;readonly Csid:int32;readonly Kind:int32;readonly StreamId:int64;readonly Timestamp:int64;readonly Data:bytes;
+}
+fn BadMessage(e:string)->RtmpMessage{return new RtmpMessage{Ok:false,Error:e,Csid:0,Kind:0,StreamId:0,Timestamp:0,Data:Bytes.New(0)};}
+// Decode exactly one complete serial message, never infer a new message
+// from continuation state. Preflight wire extent and all continuation
+// headers before allocating its detached payload. Not a stream parser yet.
+pub fn DecodeMessage(wire:bytes,chunkBytes:int32,maxMessageBytes:int32,maxWireBytes:int32)->RtmpMessage{
+    if(wire.Len()<12||wire.Len()>maxWireBytes){return BadMessage("WireLimit");}
+    const csid=wire[0] as int32;const short=U24(wire,1);const len=U24(wire,4);const kind=wire[7] as int32;const stream=U32Le(wire,8);
+    var timestamp=short;var start:int32=12;
+    if(short==TimestampMarker){if(wire.Len()<16){return BadMessage("ExtendedTimestamp");}timestamp=U32Be(wire,12);start=16;if(timestamp<TimestampMarker){return BadMessage("ExtendedTimestamp");}}
+    if(!Limits(csid,kind,stream,timestamp,chunkBytes,maxMessageBytes,maxWireBytes)||len<1||len>maxMessageBytes as int64){return BadMessage("MessageLimits");}
+    const n=len as int32;if(WireBytes(n,chunkBytes,timestamp)!=wire.Len() as int64){return BadMessage("WireExtent");}
+    var at=start;var consumed:int32=0;
+    while(consumed<n){var count=n-consumed;if(count>chunkBytes){count=chunkBytes;}at+=count;consumed+=count;
+        if(consumed<n){if(wire[at]!=192+csid){return BadMessage("ContinuationHeader");}at+=1;if(short==TimestampMarker){if(U32Be(wire,at)!=timestamp){return BadMessage("ContinuationTimestamp");}at+=4;}}
+    }
+    if(at!=wire.Len()){return BadMessage("WireInvariant");}
+    const data=Bytes.New(n);at=start;consumed=0;
+    while(consumed<n){var count=n-consumed;if(count>chunkBytes){count=chunkBytes;}for i in 0..count{data[consumed+i]=wire[at+i];}at+=count;consumed+=count;
+        if(consumed<n){at+=1;if(short==TimestampMarker){at+=4;}}
+    }
+    return new RtmpMessage{Ok:true,Error:"",Csid:csid,Kind:kind,StreamId:stream,Timestamp:timestamp,Data:data};
+}

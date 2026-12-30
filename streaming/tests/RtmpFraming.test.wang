@@ -1,0 +1,35 @@
+import "../src/SegmentFetch.wang" as Rtmp;
+fn B(h:string)->bytes{return Crypto.HexDecodeBytes(h);}
+@Test
+fn ExactSimpleClientHelloAndEcho(){
+    var clientRandom=Bytes.New(1528);for i in 0..1528{clientRandom[i]=i%251;}
+    const c=Rtmp.RtmpClientHello(16909060,clientRandom);Assert(c.Ok);AssertEq(c.Data.Len(),1537);AssertEq(Crypto.HexEncode(c.Data.Slice(0,9)),"030102030400000000");
+    clientRandom[0]=99;AssertEq(c.Data[9],0);
+    var server=Bytes.New(3073);server[0]=3;server[1]=17;server[2]=18;server[3]=19;server[4]=20;
+    for i in 0..1528{server[9+i]=(i*3)%253;server[1545+i]=c.Data[9+i];}
+    for i in 0..4{server[1537+i]=c.Data[1+i];}
+    server[1544]=7; // independent server read timestamp, not compared to client
+    const finish=Rtmp.RtmpClientFinish(c.Data,server,4294967295);Assert(finish.Ok);AssertEq(finish.Data.Len(),1536);AssertEq(Crypto.HexEncode(finish.Data.Slice(0,8)),"11121314ffffffff");
+    for i in 0..1528{AssertEq(finish.Data[8+i],(i*3)%253);}
+    server[1545]=1;Assert(!Rtmp.RtmpClientFinish(c.Data,server,0).Ok);server[1545]=0;server[5]=1;Assert(!Rtmp.RtmpClientFinish(c.Data,server,0).Ok);
+    Assert(!Rtmp.RtmpClientHello(-1,clientRandom).Ok);Assert(!Rtmp.RtmpClientHello(4294967296,clientRandom).Ok);Assert(!Rtmp.RtmpClientHello(0,Bytes.New(1527)).Ok);
+}
+@Test
+fn ExactSerialTypeZeroAndTypeThreeExtendedTimestamp(){
+    const payload=B("0102030405");const wire=Rtmp.RtmpEncodeMessage(5,9,16909060,305419896,2,5,31,payload);
+    Assert(wire.Ok);AssertEq(Crypto.HexEncode(wire.Data),"05ffffff0000050904030201123456780102c5123456780304c51234567805");
+    const m=Rtmp.RtmpDecodeMessage(wire.Data,2,5,31);Assert(m.Ok);AssertEq(m.Csid,5);AssertEq(m.Kind,9);AssertEq(m.StreamId,16909060);AssertEq(m.Timestamp,305419896);AssertEq(Crypto.HexEncode(m.Data),"0102030405");
+    const short=Rtmp.RtmpEncodeMessage(3,20,0,291,3,4,17,B("11223344"));Assert(short.Ok);AssertEq(Crypto.HexEncode(short.Data),"030001230000041400000000112233c344");
+    const d=Rtmp.RtmpDecodeMessage(short.Data,3,4,17);Assert(d.Ok);AssertEq(d.Timestamp,291);AssertEq(d.StreamId,0);AssertEq(Crypto.HexEncode(d.Data),"11223344");
+    const edge=Rtmp.RtmpEncodeMessage(5,9,1,16777215,2,5,31,payload);Assert(edge.Ok);AssertEq(Rtmp.RtmpDecodeMessage(edge.Data,2,5,31).Timestamp,16777215);
+}
+@Test
+fn RejectsMalformedAndOverBudgetWithoutPartialWire(){
+    const n=B("0102030405");const bad=Rtmp.RtmpEncodeMessage(5,9,1,305419896,2,5,30,n);Assert(!bad.Ok&&bad.Data.Len()==0);
+    Assert(!Rtmp.RtmpEncodeMessage(64,9,1,0,2,5,32,n).Ok);Assert(!Rtmp.RtmpEncodeMessage(5,1,1,0,2,5,32,n).Ok);Assert(!Rtmp.RtmpEncodeMessage(5,9,0,0,2,5,32,n).Ok);
+    const raw=Rtmp.RtmpEncodeMessage(5,9,1,305419896,2,5,32,n);Assert(raw.Ok);
+    var changed=raw.Data.Slice(0,raw.Data.Len());changed[18]=196;const b=Rtmp.RtmpDecodeMessage(changed,2,5,32);Assert(!b.Ok&&b.Data.Len()==0);
+    changed=raw.Data.Slice(0,raw.Data.Len());changed[19]=0;Assert(!Rtmp.RtmpDecodeMessage(changed,2,5,32).Ok);
+    changed=raw.Data.Slice(0,raw.Data.Len());changed[4]=1;Assert(!Rtmp.RtmpDecodeMessage(changed,2,5,32).Ok);
+    Assert(!Rtmp.RtmpDecodeMessage(raw.Data.Slice(0,raw.Data.Len()-1),2,5,32).Ok);Assert(!Rtmp.RtmpDecodeMessage(raw.Data,3,5,32).Ok);
+}
