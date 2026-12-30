@@ -1,0 +1,38 @@
+{
+  "format": "wang-av.installed-source/1",
+  "sourceCommit": "3b469b2cbe811442bd36b12976ec3390502b2dfa",
+  "sourceTree": "7aa2a96a803989849e1739351b5056849eb8578a",
+  "tag": "v0.7.0",
+  "sourceRuntimeBeforeTag": true,
+  "postTagRuntimeRepeated": false,
+  "compilerSha256": "da1e03b7ec26f5a51114ba8cb23aaad987791f16a361fcdc2c4cd2a0422f9f9b",
+  "files": {
+    "Main.wang": "5019b16dd5ceb9c7f139c7f722d7eb482f1a4b312709c00c794c23b81700b0be",
+    "wang.toml": "8a260abc715f8384096d855abef43004a03510e0fa8364023e46eed9f6f8b71d",
+    "wang.lock": "687d6c30b55cae15cf6c831a64908c70ac1247f468d379688339681cd8c733f1",
+    "wang-toolchain.toml": "393ee1301547e9c5fb952f9daa9531eef91db7ae57c2796e5238b7bf45282af3"
+  },
+  "rawReceipts": {
+    "strict.json": "b7e67e7fa7953a5350b660c3e53c18bfd24b250fa8006f9c676830704ec2b7cc",
+    "source.out": "f30f35c28e83e25b16d390dad9f69873c92b42592986ee61b9aafe8f4b2b7888",
+    "wbc.out": "22932b00e0dd5331b749fdaea5c493edc08997bc6cfe908ab4c084cfcbdbf0f1",
+    "native.out": "48c5ccd9d2300089000a6bfc72cbc358c3fa292690a9b968396e977209664d2e",
+    "run.out": "bee4b01958f77dc1e83317e01b39ecc3829f76ccc6fb55539a1a195c79da3d2e"
+  },
+  "strict": {
+    "diagnostics": [],
+    "format": "wang-check/1",
+    "functions": 375,
+    "modules": 20,
+    "ok": true,
+    "ownership": "strict"
+  },
+  "actual": {
+    "source": 1,
+    "wbc": 1,
+    "native": 1,
+    "unsupported": 0,
+    "marker": "av-v070-installed-ok"
+  },
+  "scope": "exact installed source, synthetic color/VP8 and finite SimpleBlock; no runtime external or device"
+}

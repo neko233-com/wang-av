@@ -8,8 +8,8 @@ description: "Inspect Wang audio/video container metadata, PCM samples and simpl
 
 Use the exact package API, not a guessed standard-library equivalent.
 
-- Package: `wang-av`, manifest version `0.7.0` (candidate), entry `src/Av.wang`.
-- Stable source revision: `ce78e394b3b0dacbb9a7a97558ed8ab373c25062` (`v0.6.0`).
+- Package: `wang-av`, manifest version `0.7.0`, entry `src/Av.wang`.
+- Stable source revision: `3b469b2cbe811442bd36b12976ec3390502b2dfa` (`v0.7.0`).
 - Catalog source evidence: `not catalogued (not a runtime proof)` (historical proof may differ from the source revision).
 - Declared dependency aliases: ByteCodec, WangJson. Preserve a checked lock and the configured shared cache.
 - Read `wang.toml`, `src/Av.wang`, and `README.md` before implementing a consumer; exact signatures and limitations live there. Relative imports are case-sensitive.
@@ -89,4 +89,4 @@ Root 0.6.0 stable includes restricted VP8 keyframe decode and isolated single-ru
 
 `Av.Rgba8ToI420Bt601Limited` exact tight even RGBA8, explicit matte, integer limited-range YUV and one-round 2×2 chroma, independent detached planes. VP8 requires aligned16 separately; no display/siting/full colour management or codec claim. Actual2×3 plus seven independent reference fixtures; docs/I420Color.md.
 
-Root 0.7.0 candidate adds four scoped actual capability labels; official Wang1.0.11 aggregate46×3, strict372/19. Independent installed consumer pending stable tag. Preserve exact v3 lock and separate streaming versions.
+Root 0.7.0 stable adds four scoped actual capability labels; official Wang1.0.11 aggregate46×3, strict372/19. Independent installed strict375/20, 1×3 and marker verified on exact tag source before tagging. Preserve exact v3 lock and separate streaming versions.

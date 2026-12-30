@@ -1,0 +1,3 @@
+# Independent installed AV0.7 source consumer
+
+Exact official Wang1.0.11 branch-installed source3b469b2, same as immutable v0.7.0, no repeated tagged runtime. Separate seed ByteCodec main e5fda831 alone, then add WangJson main773cb30, acquire both exact with `--reachable`; then install Av main exact3b469b2 with `--reachable`. Official generated lock is provided; verify offline `wang get .` byte-identical. `wang check . --ownership --json`, explicit `wang test Main.wang --strict -j1` and separately `--wbc`/`--native`; `wang run .` marker `av-v070-installed-ok`. Actual synthetic explicit matte→I420→restricted VP8 encode/decode reconstruction and independent finite external SimpleBlock second sample/PTS. No general codec, external broadcast or device claim.

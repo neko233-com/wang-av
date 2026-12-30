@@ -1,0 +1,6 @@
+[package]
+name="av-v070-installed"
+version="0.1.0"
+entry="Main.wang"
+[dependencies]
+Av={git="https://github.com/neko233-com/wang-av",branch="main"}
