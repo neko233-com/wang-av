@@ -1,0 +1,235 @@
+{
+  "actual": {
+    "assetSha256": "17127441546babba7bc4743eb7c4d1711cc81f74e07e942d5d6211eb92167812",
+    "cases": [
+      {
+        "mode": "full",
+        "output": [
+          "map d7bc6aa67c9e7cc9acd6766883f74e243cd7e3533633b84abb3340ef698bb16e",
+          "samples 120,0,0,8192,321,5622f0bd087d809b3288864384edb1823fd21af751bff7fa754b66bacfa3b927;441,8192,8192,8192,217,cbd25c9470ef08ca87f65bb51619e7edd8b14903498bd613bd889f86af6eab9c;",
+          "complete 43 1000000"
+        ],
+        "requests": [
+          {
+            "bodyBytes": 180,
+            "bodySha256": "75dd96250f6cbc195d416a55f389c7b648e2c77dc6db093a7b45917ab456f27e",
+            "kind": "playlist",
+            "range": null,
+            "requestSha256": "e547943ed30014bf195eca7a5f67fc6e1d5120ef30ab8e68c954eb340787bde7"
+          },
+          {
+            "bodyBytes": 839,
+            "bodySha256": "d7bc6aa67c9e7cc9acd6766883f74e243cd7e3533633b84abb3340ef698bb16e",
+            "kind": "map",
+            "range": [
+              0,
+              838
+            ],
+            "requestSha256": "dd3fb242eb59368001b0a1850dec59367351d2bb3356a613fb95c12b4075ac7a"
+          },
+          {
+            "bodyBytes": 658,
+            "bodySha256": "f0ed803f10e0baff0ee79fd20615511e8e1358825aa9babda89112635f371730",
+            "kind": "media",
+            "range": [
+              839,
+              1496
+            ],
+            "requestSha256": "f2e1d994e6666e1736e7f3d8fcb63d2e4d54eab465cc3c5c584f448fb45b66a0"
+          }
+        ]
+      },
+      {
+        "mode": "bad-range",
+        "output": [
+          "retry InvalidContentRange",
+          "map d7bc6aa67c9e7cc9acd6766883f74e243cd7e3533633b84abb3340ef698bb16e",
+          "samples 120,0,0,8192,321,5622f0bd087d809b3288864384edb1823fd21af751bff7fa754b66bacfa3b927;441,8192,8192,8192,217,cbd25c9470ef08ca87f65bb51619e7edd8b14903498bd613bd889f86af6eab9c;",
+          "complete 43 1000000"
+        ],
+        "requests": [
+          {
+            "bodyBytes": 180,
+            "bodySha256": "75dd96250f6cbc195d416a55f389c7b648e2c77dc6db093a7b45917ab456f27e",
+            "kind": "playlist",
+            "range": null,
+            "requestSha256": "e178bcfe512422a9a0c7f05f6047e0767af044b43742b19eab5862e9075cf21f"
+          },
+          {
+            "bodyBytes": 839,
+            "bodySha256": "d7bc6aa67c9e7cc9acd6766883f74e243cd7e3533633b84abb3340ef698bb16e",
+            "kind": "map",
+            "range": [
+              0,
+              838
+            ],
+            "requestSha256": "15d8e8d7295e5d4d2824282429bd2f3a289654805a8561ef191a4a00f8b07158"
+          },
+          {
+            "kind": "media",
+            "range": [
+              839,
+              1496
+            ],
+            "rejectedBeforeBody": true,
+            "requestSha256": "37e16921ca44d136227ddae53b41dedad0aa90848d8da0776a6fe495555de03c"
+          },
+          {
+            "bodyBytes": 839,
+            "bodySha256": "d7bc6aa67c9e7cc9acd6766883f74e243cd7e3533633b84abb3340ef698bb16e",
+            "kind": "map",
+            "range": [
+              0,
+              838
+            ],
+            "requestSha256": "15d8e8d7295e5d4d2824282429bd2f3a289654805a8561ef191a4a00f8b07158"
+          },
+          {
+            "bodyBytes": 658,
+            "bodySha256": "f0ed803f10e0baff0ee79fd20615511e8e1358825aa9babda89112635f371730",
+            "kind": "media",
+            "range": [
+              839,
+              1496
+            ],
+            "requestSha256": "37e16921ca44d136227ddae53b41dedad0aa90848d8da0776a6fe495555de03c"
+          }
+        ]
+      },
+      {
+        "mode": "truncate",
+        "output": [
+          "retry TruncatedResponse",
+          "map d7bc6aa67c9e7cc9acd6766883f74e243cd7e3533633b84abb3340ef698bb16e",
+          "samples 120,0,0,8192,321,5622f0bd087d809b3288864384edb1823fd21af751bff7fa754b66bacfa3b927;441,8192,8192,8192,217,cbd25c9470ef08ca87f65bb51619e7edd8b14903498bd613bd889f86af6eab9c;",
+          "complete 43 1000000"
+        ],
+        "requests": [
+          {
+            "bodyBytes": 180,
+            "bodySha256": "75dd96250f6cbc195d416a55f389c7b648e2c77dc6db093a7b45917ab456f27e",
+            "kind": "playlist",
+            "range": null,
+            "requestSha256": "eff839442bcddea33193c4c51f237be6b467b9012fe5f1f352de95993a37b938"
+          },
+          {
+            "bodyBytes": 839,
+            "bodySha256": "d7bc6aa67c9e7cc9acd6766883f74e243cd7e3533633b84abb3340ef698bb16e",
+            "kind": "map",
+            "range": [
+              0,
+              838
+            ],
+            "requestSha256": "fbb38c666bcb505f1ae5ddd62f9ca28ebcb9511ef993adba59ac086964712a39"
+          },
+          {
+            "bodyBytes": 451,
+            "bodySha256": "432a16af487d2bf40615ebf849c51d619c23e0be7b967d3a251e86e7090a59e8",
+            "kind": "media",
+            "range": [
+              839,
+              1496
+            ],
+            "requestSha256": "9861ed07b7529d9372e9a2a91fd71c2a9995a8e7f515de3eb5a6c231995ffd66"
+          },
+          {
+            "bodyBytes": 839,
+            "bodySha256": "d7bc6aa67c9e7cc9acd6766883f74e243cd7e3533633b84abb3340ef698bb16e",
+            "kind": "map",
+            "range": [
+              0,
+              838
+            ],
+            "requestSha256": "fbb38c666bcb505f1ae5ddd62f9ca28ebcb9511ef993adba59ac086964712a39"
+          },
+          {
+            "bodyBytes": 658,
+            "bodySha256": "f0ed803f10e0baff0ee79fd20615511e8e1358825aa9babda89112635f371730",
+            "kind": "media",
+            "range": [
+              839,
+              1496
+            ],
+            "requestSha256": "9861ed07b7529d9372e9a2a91fd71c2a9995a8e7f515de3eb5a6c231995ffd66"
+          }
+        ]
+      }
+    ],
+    "durationUs": 1000000,
+    "fragmentSha256": "f0ed803f10e0baff0ee79fd20615511e8e1358825aa9babda89112635f371730",
+    "mapSha256": "d7bc6aa67c9e7cc9acd6766883f74e243cd7e3533633b84abb3340ef698bb16e",
+    "sampleStreamSha256": "3de7d1999a8b6a570a8b107fe5b4f14e8c8c9613579418eb9c1e906e67e72153",
+    "scope": "developer-only local HLS metadata cursor + exact HTTP ranges and single-track finite fMP4 sample extraction; opaque MPEG-4 Part2 elementary payload; no codec decode/RFC media compliance/DRM/device/external runtime claim",
+    "trackTimescale": 16384
+  },
+  "installed_generations": [
+    {
+      "commit": "362d0a0120cbdd79d134a0ef75906f19cf12456e",
+      "generation": "22d3706b0bbb97af3fe07463d18603168e49d567d1a7cea7600475ff82a49fa7",
+      "tree": "ec44e2df136fdac2ae8d9683dabc35ac1534ea07"
+    },
+    {
+      "commit": "da79c4bdcea3ed22999e594fc2a26e563e0700cd",
+      "generation": "75627dd24a2062853c5214ad49ce10dacc964ce17bcfe403072151a2587ede04",
+      "tree": "5a6c66a37e2d2e84f3cf9b921a5fd27fcf1dae11"
+    },
+    {
+      "commit": "773cb30ac82968053c8108b3193bffce6f522b84",
+      "generation": "be6779fd758a5cae20b10ac1bf16be76f93ef8eefc5ef94dae52e2e3c49a4729",
+      "tree": "72bd2e48c1b635ea05495c81d2d1c179a5a4d806"
+    },
+    {
+      "commit": "355ef18753aa647e4a623146bc1db74b7fb8802c",
+      "generation": "c916ae20e999c2b24976a78a834281eb2fd34700e5bb053208c477f5354e3c9d",
+      "tree": "aecbab9affdde004b2266aa032bfc6ebe71f79ad"
+    },
+    {
+      "commit": "e5fda831df8bcdfb8f518cdf58fb2223ad042fce",
+      "generation": "f277c377680d3021395dd87cd313d0e9556ebfdc5920091d9980950a08d2012e",
+      "tree": "1a909979837d2c9de88f30d655c4e4b7edc52693"
+    }
+  ],
+  "nativeExecutableSha256": "5403c6fe13e87b54c3e39d169bceb67ec9d779b58803e01c1daced3725522d92",
+  "records": [
+    {
+      "exit": 0,
+      "name": "locked",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "7e0b34467cb24a8e236b6fef637b23c0e989cd11b996f69bee97274fcb8aff3d"
+    },
+    {
+      "exit": 0,
+      "name": "strict",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "1e9cb6b00dd3212919e7c03a97294946e99b62bf3c8c406700bff51549829fdc"
+    },
+    {
+      "exit": 0,
+      "name": "build",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "ff4a314b991020ea405db7c257dd81dc3b2229eaf02ebbf08a727a41e23483d7"
+    },
+    {
+      "exit": 0,
+      "name": "peer",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "9d445a24b4e9bfbe3b05867b4b18d0c7fac98c9954649af88ca779df50d98780"
+    }
+  ],
+  "scope": "developer-only synthetic local literal IPv4 HLS cursor, exact HTTP map/fragment ranges, finite fMP4 opaque sample extraction and failed attempt discard/explicit retry; no codec decode/RFC media compliance/DRM/external runtime",
+  "source": {
+    "Main.wang": "a5efd05f155063bfb555eca7db8fef43e3e87be2049466fe67b82046d81f6d70",
+    "VerifyHlsFmp4.py": "a34013472b08de887174a9b403a4a6e97648d57d008d6081f2f7f415836771b9",
+    "wang-toolchain.toml": "393ee1301547e9c5fb952f9daa9531eef91db7ae57c2796e5238b7bf45282af3",
+    "wang.lock": "6c1a6a6e44baf37c24c70a5ff2bd43b6d1711d3eece657daa3b02b07890945ac",
+    "wang.toml": "eff3ff5d98bd522adc40841093e94915920b9c5722944c4f577210dce9eef4e4"
+  },
+  "strict": {
+    "diagnostics": [],
+    "format": "wang-check/1",
+    "functions": 811,
+    "modules": 35,
+    "ok": true,
+    "ownership": "strict"
+  }
+}

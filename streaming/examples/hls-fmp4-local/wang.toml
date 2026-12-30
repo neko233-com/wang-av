@@ -1,0 +1,8 @@
+[package]
+name = "wang-hls-fmp4-local"
+version = "0.1.0"
+entry = "Main.wang"
+[dependencies]
+Streaming = { git_package = { origin = "https://github.com/neko233-com/wang-av", subdir = "streaming", tag = "streaming-v0.3.0" } }
+
+Av = { git = "https://github.com/neko233-com/wang-av", branch = "main" }
