@@ -68,3 +68,5 @@ authenticated close and local drain. Actual native nine synthetic localhost
 cases, strict0 485/18 and fixture487/19. See
 [HTTPS qualification](examples/https-loopback/README.md). No RTMPS, full
 HLS player, external network media or portable WBC claim.
+
+Native package version0.2.0 is a development candidate only; prior stable secure-v0.1.0 remains immutable. Actual independent installed HTTPS consumer and release qualification pending. Source and dependency lock unchanged from exact native HTTPS proof.
