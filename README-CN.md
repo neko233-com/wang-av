@@ -52,3 +52,13 @@ FFmpeg 仅用于测试，不是运行依赖。
 分配输出前检查尺寸、帧长度、时长和预算。无音轨，不宣称 H.264/HEVC/VP8
 或其他压缩编码。纯 Wang，不依赖外部运行时编解码器或 C 工具链，要求 Wang 1.0.11。
 见 [验证记录](docs/MovVerification.md)。
+
+
+## 预编码 VP8 帧 WebM 封装
+
+Av.MuxWebmVp8Intra(packets,width,height,fpsNumerator,fpsDenominator,maxOutputBytes,maxClusterBytes)
+只接受真实可见 VP8 帧内编码的压缩包。检查帧头与明确预算后分配输出，生成有限
+EBML Segment、完整 Cue/SeekHead、每关键帧独立 Cluster，按有理帧率绝对时间边界
+最近毫秒取整，并记录相邻时长。无音轨、无 RGBA 转换、不是 VP8 编码器，不支持
+VP9/AV1/帧间编码，不验证全部熵编码。调用方必须提供真实压缩帧；运行时无外部
+编解码器和系统工具链。见 [实际验证](docs/WebmVerification.md)。

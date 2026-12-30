@@ -4,6 +4,7 @@
 import ByteCodec;
 import Binary;
 import "./Mov.wang" as Mov;
+import "./Webm.wang" as Webm;
 
 pub class WavInfo {
     Ok: bool;
@@ -783,4 +784,9 @@ pub fn EncodeAviRgb24(frames:[bytes],width:int32,height:int32,fpsNumerator:int32
 // Self-contained constant-rate raw ARGB32 video, explicit matte and budget.
 pub fn EncodeMovArgb32(frames:[bytes],width:int32,height:int32,fpsNumerator:int32,fpsDenominator:int32,matteRgb:int64,maxOutputBytes:int32)->Mov.MovEncoded {
     return Mov.EncodeMovArgb32(frames,width,height,fpsNumerator,fpsDenominator,matteRgb,maxOutputBytes);
+}
+
+// Actual visible VP8 intra packets only. No encoder or raw pixel admission.
+pub fn MuxWebmVp8Intra(packets:[bytes],width:int32,height:int32,fpsNumerator:int32,fpsDenominator:int32,maxOutputBytes:int32,maxClusterBytes:int32)->Webm.WebmMuxed {
+    return Webm.MuxWebmVp8Intra(packets,width,height,fpsNumerator,fpsDenominator,maxOutputBytes,maxClusterBytes);
 }

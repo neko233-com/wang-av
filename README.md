@@ -71,3 +71,15 @@ external codec, C toolchain or filesystem writes. Requires exact Wang 1.0.11
 (`v1.0.11`), declared in `wang-toolchain.toml`; no older fallback.
 
 See [MOV verification](docs/MovVerification.md).
+
+
+## WebM mux of genuine pre-encoded visible VP8 intra frames
+
+Av.MuxWebmVp8Intra(packets,width,height,fpsNumerator,fpsDenominator,maxOutputBytes,maxClusterBytes)
+takes complete actual compressed visible VP8 keyframe packets. Exact frame
+envelope and budgets checked before output allocation. Finite EBML Segment,
+one video track, no lacing, independently seekable Cluster/Cues per keyframe,
+absolute rational-to-nearest-ms timestamps, explicit adjacent durations.
+No audio, raw RGBA conversion, VP8 encoder or VP9/AV1/interframe admission.
+Caller must supply genuine encoded frames; this is not an entropy validator.
+No runtime external codec or system toolchain. See [actual verification](docs/WebmVerification.md).

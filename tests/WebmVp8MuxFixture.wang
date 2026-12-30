@@ -1,0 +1,10 @@
+import "../src/Av.wang" as Av;
+import OperatingSystem;
+
+fn main(){
+    const args=OperatingSystem.args();AssertEq(args.Len(),3);
+    const first=Crypto.HexDecodeBytes(args.Get(0));const second=Crypto.HexDecodeBytes(args.Get(1));const third=Crypto.HexDecodeBytes(args.Get(2));
+    const result=Av.MuxWebmVp8Intra([first,second,third],16,16,30000,1001,65536,16384);
+    Assert(result.Ok);AssertEq(result.FrameCount,3);AssertEq(result.DurationTicks,100);AssertEq(result.TimestampScaleNs,1000000);
+    Io.Println(Crypto.HexEncode(result.Data));
+}
