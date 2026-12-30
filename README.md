@@ -25,3 +25,5 @@ wang test --native tests/Av.test.wang
 - `src/resources/manifest.json`; `src/Resources.wang`: `ManifestJson`, `ValidateManifest`, `DetectFormat(hex)`, `ValidateMedia(hex)`
 - `tests/resources/tone.wav.hex`, `clip.mp4.hex` loaded via `io.read_all`; covered by `tests/Resources.test.wang`
 - Additional API: `WavSamples16(hex)`, `ResampleList16(samples, fromRate, toRate)`
+
+Current canonical source entry `src/Av.wang`; exact v3 lock ByteCodec e5fda831 and WangJson2251a7d, normal named-source installation. Focused stock0 VM/native each 6/6 on b7c9 primary compiler.

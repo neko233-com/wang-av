@@ -1,7 +1,7 @@
 // wang-av — audio/video container primitives over hex byte windows, built on wang-bytes.
 // WAV: 16-bit PCM RIFF writer + header parser. MP4: ISO BMFF box listing + mvhd duration.
 
-import bytes;
+import ByteCodec;
 
 pub class WavInfo {
     Ok: bool;
@@ -26,23 +26,23 @@ pub fn WavPcm16(samples: [int32], sampleRate: int32, channels: int32) -> string 
     const dataBytes: int64 = samples.Len() as int64 * 2;
     const align: int64 = channels as int64 * 2;
     const byteRate: int64 = sampleRate as int64 * align;
-    const fmt: string = "666d7420" + bytes.WriteU32LE(16) + bytes.WriteU16LE(1) + bytes.WriteU16LE(channels as int64) + bytes.WriteU32LE(sampleRate as int64) + bytes.WriteU32LE(byteRate) + bytes.WriteU16LE(align) + bytes.WriteU16LE(16);
-    const data: string = "64617461" + bytes.WriteU32LE(dataBytes);
+    const fmt: string = "666d7420" + ByteCodec.WriteU32LE(16) + ByteCodec.WriteU16LE(1) + ByteCodec.WriteU16LE(channels as int64) + ByteCodec.WriteU32LE(sampleRate as int64) + ByteCodec.WriteU32LE(byteRate) + ByteCodec.WriteU16LE(align) + ByteCodec.WriteU16LE(16);
+    const data: string = "64617461" + ByteCodec.WriteU32LE(dataBytes);
     var pcm: string = "";
     var i: int32 = 0;
     while (i < samples.Len()) {
         var v: int64 = samples.Get(i) as int64;
         if (v < 0) { v = v + 65536; }
-        pcm += bytes.WriteU16LE(v);
+        pcm += ByteCodec.WriteU16LE(v);
         i += 1;
     }
     const riffSize: int64 = 4 + fmt.Len() / 2 + data.Len() / 2 + dataBytes;
-    return "52494646" + bytes.WriteU32LE(riffSize) + "57415645" + fmt + data + pcm;
+    return "52494646" + ByteCodec.WriteU32LE(riffSize) + "57415645" + fmt + data + pcm;
 }
 
 pub fn ParseWav(hex: string) -> WavInfo {
     const total: int32 = hex.Len() / 2;
-    if (total < 12 || bytes.SliceBytes(hex, 0, 4) != "52494646" || bytes.SliceBytes(hex, 8, 4) != "57415645") {
+    if (total < 12 || ByteCodec.SliceBytes(hex, 0, 4) != "52494646" || ByteCodec.SliceBytes(hex, 8, 4) != "57415645") {
         return new WavInfo { Ok: false, Channels: 0, SampleRate: 0, BitsPerSample: 0, ByteRate: 0, DataOffset: 0, DataSize: 0, Frames: 0, DurationMs: 0 };
     }
     var ch: int32 = 0;
@@ -53,15 +53,15 @@ pub fn ParseWav(hex: string) -> WavInfo {
     var dataSize: int32 = 0;
     var pos: int32 = 12;
     while (pos + 8 <= total) {
-        const cid: string = bytes.SliceBytes(hex, pos as int64, 4);
-        const csize: int32 = bytes.ReadU32LE(hex, (pos + 4) as int64) as int32;
+        const cid: string = ByteCodec.SliceBytes(hex, pos as int64, 4);
+        const csize: int32 = ByteCodec.ReadU32LE(hex, (pos + 4) as int64) as int32;
         const body: int32 = pos + 8;
         if (body + csize > total) { break; }
         if (cid == "666d7420" && csize >= 16) {
-            ch = bytes.ReadU16LE(hex, (body + 2) as int64) as int32;
-            rate = bytes.ReadU32LE(hex, (body + 4) as int64) as int32;
-            byteRate = bytes.ReadU32LE(hex, (body + 8) as int64) as int32;
-            bits = bytes.ReadU16LE(hex, (body + 14) as int64) as int32;
+            ch = ByteCodec.ReadU16LE(hex, (body + 2) as int64) as int32;
+            rate = ByteCodec.ReadU32LE(hex, (body + 4) as int64) as int32;
+            byteRate = ByteCodec.ReadU32LE(hex, (body + 8) as int64) as int32;
+            bits = ByteCodec.ReadU16LE(hex, (body + 14) as int64) as int32;
         } else if (cid == "64617461") {
             dataOff = body;
             dataSize = csize;
@@ -103,11 +103,11 @@ pub fn ListBoxes(hex: string) -> List<Box> {
     const total: int32 = hex.Len() / 2;
     var pos: int32 = 0;
     while (pos + 8 <= total) {
-        var size: int32 = bytes.ReadU32BE(hex, pos as int64) as int32;
-        const typ: string = bytes.SliceBytes(hex, (pos + 4) as int64, 4);
+        var size: int32 = ByteCodec.ReadU32BE(hex, pos as int64) as int32;
+        const typ: string = ByteCodec.SliceBytes(hex, (pos + 4) as int64, 4);
         if (size == 1) {
             if (pos + 16 > total) { break; }
-            size = bytes.ReadU32BE(hex, (pos + 12) as int64) as int32;
+            size = ByteCodec.ReadU32BE(hex, (pos + 12) as int64) as int32;
         } else if (size == 0) {
             size = total - pos;
         }
@@ -135,24 +135,24 @@ pub fn MvhdDurationMs(hex: string) -> int64 {
     while (i < bs.Len()) {
         if (bs.Get(i).Type == "6d6f6f76") { // "moov"
             const moov: Box = bs.Get(i);
-            const sub: List<Box> = ListBoxes("00000000" + bytes.SliceBytes(hex, (moov.Offset + 8) as int64, (moov.Size - 8) as int64));
+            const sub: List<Box> = ListBoxes("00000000" + ByteCodec.SliceBytes(hex, (moov.Offset + 8) as int64, (moov.Size - 8) as int64));
             // ListBoxes offsets are relative to a fabricated prefix; scan raw instead.
             var p: int32 = moov.Offset + 8;
             const end: int32 = moov.Offset + moov.Size;
             while (p + 8 <= end) {
-                const sz: int32 = bytes.ReadU32BE(hex, p as int64) as int32;
-                const tp: string = bytes.SliceBytes(hex, (p + 4) as int64, 4);
+                const sz: int32 = ByteCodec.ReadU32BE(hex, p as int64) as int32;
+                const tp: string = ByteCodec.SliceBytes(hex, (p + 4) as int64, 4);
                 if (sz < 8 || p + sz > end) { break; }
                 if (tp == "6d766864") { // "mvhd"
                     const body: int32 = p + 8;
-                    const version: int64 = bytes.ByteAt(hex, body as int64);
+                    const version: int64 = ByteCodec.ByteAt(hex, body as int64);
                     if (version == 1) {
-                        const ts: int64 = bytes.ReadU32BE(hex, (body + 20) as int64);
-                        const dur: int64 = bytes.ReadU32BE(hex, (body + 24) as int64);
+                        const ts: int64 = ByteCodec.ReadU32BE(hex, (body + 20) as int64);
+                        const dur: int64 = ByteCodec.ReadU32BE(hex, (body + 24) as int64);
                         if (ts > 0) { return dur * 1000 / ts; }
                     } else {
-                        const ts: int64 = bytes.ReadU32BE(hex, (body + 12) as int64);
-                        const dur: int64 = bytes.ReadU32BE(hex, (body + 16) as int64);
+                        const ts: int64 = ByteCodec.ReadU32BE(hex, (body + 12) as int64);
+                        const dur: int64 = ByteCodec.ReadU32BE(hex, (body + 16) as int64);
                         if (ts > 0) { return dur * 1000 / ts; }
                     }
                 }
@@ -172,7 +172,7 @@ pub fn WavSamples16(hex: string) -> List<int32> {
     var pos: int32 = info.DataOffset;
     const end: int32 = info.DataOffset + info.DataSize;
     while (pos + 2 <= end) {
-        var v: int64 = bytes.ReadU16LE(hex, pos as int64);
+        var v: int64 = ByteCodec.ReadU16LE(hex, pos as int64);
         if (v >= 32768) { v = v - 65536; }
         out.Push(v as int32);
         pos += 2;
@@ -245,8 +245,8 @@ pub fn ParseAdts(hex: string, bytePos: int32) -> AdtsInfo {
     if (bytePos < 0 || bytePos + 7 > total) {
         return new AdtsInfo { Ok: false, Error: "truncated_header", Profile: 0, SampleRate: 0, Channels: 0, FrameLength: 0, HeaderLength: 0, RawBlocks: 0, Samples: 0, Pos: bytePos, Next: bytePos };
     }
-    const b0: int64 = bytes.ByteAt(hex, bytePos as int64);
-    const b1: int64 = bytes.ByteAt(hex, (bytePos + 1) as int64);
+    const b0: int64 = ByteCodec.ByteAt(hex, bytePos as int64);
+    const b1: int64 = ByteCodec.ByteAt(hex, (bytePos + 1) as int64);
     if (b0 != 255 || b1 / 16 != 15) {
         return new AdtsInfo { Ok: false, Error: "bad_sync", Profile: 0, SampleRate: 0, Channels: 0, FrameLength: 0, HeaderLength: 0, RawBlocks: 0, Samples: 0, Pos: bytePos, Next: bytePos };
     }
@@ -254,11 +254,11 @@ pub fn ParseAdts(hex: string, bytePos: int32) -> AdtsInfo {
     if (layer != 0) {
         return new AdtsInfo { Ok: false, Error: "bad_layer", Profile: 0, SampleRate: 0, Channels: 0, FrameLength: 0, HeaderLength: 0, RawBlocks: 0, Samples: 0, Pos: bytePos, Next: bytePos };
     }
-    const b2: int64 = bytes.ByteAt(hex, (bytePos + 2) as int64);
-    const b3: int64 = bytes.ByteAt(hex, (bytePos + 3) as int64);
-    const b4: int64 = bytes.ByteAt(hex, (bytePos + 4) as int64);
-    const b5: int64 = bytes.ByteAt(hex, (bytePos + 5) as int64);
-    const b6: int64 = bytes.ByteAt(hex, (bytePos + 6) as int64);
+    const b2: int64 = ByteCodec.ByteAt(hex, (bytePos + 2) as int64);
+    const b3: int64 = ByteCodec.ByteAt(hex, (bytePos + 3) as int64);
+    const b4: int64 = ByteCodec.ByteAt(hex, (bytePos + 4) as int64);
+    const b5: int64 = ByteCodec.ByteAt(hex, (bytePos + 5) as int64);
+    const b6: int64 = ByteCodec.ByteAt(hex, (bytePos + 6) as int64);
     const protectionAbsent: int64 = b1 % 2;
     const profile: int32 = ((b2 / 64) % 4) as int32;
     const srIndex: int32 = ((b2 / 4) % 16) as int32;
@@ -296,7 +296,7 @@ class BitCursor {
         while (i < count) {
             const byteIndex = self.Position / 8;
             const bitIndex = 7 - (self.Position % 8);
-            const b = bytes.ByteAt(hex, byteIndex as int64);
+            const b = ByteCodec.ByteAt(hex, byteIndex as int64);
             const bit = ((b / PopPow(bitIndex)) % 2) as int32;
             v = v * 2 + bit;
             self.Position += 1;
@@ -415,12 +415,12 @@ pub fn ParseAnnexB(hex: string) -> List<NalUnit> {
     var scLens: List<int32> = List.New();
     var i: int32 = 0;
     while (i + 2 < total) {
-        if (bytes.ByteAt(h, i as int64) == 0 && bytes.ByteAt(h, (i + 1) as int64) == 0) {
-            if (bytes.ByteAt(h, (i + 2) as int64) == 1) {
+        if (ByteCodec.ByteAt(h, i as int64) == 0 && ByteCodec.ByteAt(h, (i + 1) as int64) == 0) {
+            if (ByteCodec.ByteAt(h, (i + 2) as int64) == 1) {
                 starts.Push(i);
                 scLens.Push(3);
                 i += 3;
-            } else if (i + 3 < total && bytes.ByteAt(h, (i + 2) as int64) == 0 && bytes.ByteAt(h, (i + 3) as int64) == 1) {
+            } else if (i + 3 < total && ByteCodec.ByteAt(h, (i + 2) as int64) == 0 && ByteCodec.ByteAt(h, (i + 3) as int64) == 1) {
                 starts.Push(i);
                 scLens.Push(4);
                 i += 4;
@@ -435,9 +435,9 @@ pub fn ParseAnnexB(hex: string) -> List<NalUnit> {
         var payloadEnd: int32 = total;
         if (k + 1 < starts.Len()) { payloadEnd = starts.Get(k + 1); }
         var trimmed: int32 = payloadEnd;
-        while (trimmed > payloadStart && bytes.ByteAt(h, (trimmed - 1) as int64) == 0) { trimmed -= 1; }
+        while (trimmed > payloadStart && ByteCodec.ByteAt(h, (trimmed - 1) as int64) == 0) { trimmed -= 1; }
         if (trimmed > payloadStart) {
-            const first: int64 = bytes.ByteAt(h, payloadStart as int64);
+            const first: int64 = ByteCodec.ByteAt(h, payloadStart as int64);
             const nt: int32 = (first % 32) as int32;
             const refIdc: int32 = ((first / 32) % 4) as int32;
             out.Push(new NalUnit {
@@ -447,7 +447,7 @@ pub fn ParseAnnexB(hex: string) -> List<NalUnit> {
                 Offset: payloadStart,
                 StartCodeLength: scLen,
                 Size: trimmed - payloadStart,
-                Payload: bytes.SliceBytes(h, payloadStart as int64, (trimmed - payloadStart) as int64)
+                Payload: ByteCodec.SliceBytes(h, payloadStart as int64, (trimmed - payloadStart) as int64)
             });
         }
         k += 1;
@@ -461,11 +461,11 @@ fn RemoveEmulationPrevention(payloadHex: string) -> string {
     var zeros: int32 = 0;
     var i: int32 = 0;
     while (i < n) {
-        const b: int64 = bytes.ByteAt(payloadHex, i as int64);
+        const b: int64 = ByteCodec.ByteAt(payloadHex, i as int64);
         if (zeros >= 2 && b == 3) {
             zeros = 0;
         } else {
-            out += bytes.HexByte(b);
+            out += ByteCodec.HexByte(b);
             if (b == 0) { zeros += 1; } else { zeros = 0; }
         }
         i += 1;
@@ -492,9 +492,9 @@ fn SkipScalingList(hex: string, bp: BitCursor, size: int32) {
 pub fn ParseSps(payloadHex: string) -> SpsInfo {
     const h: string = payloadHex.ToLower();
     if (h.Len() < 8) { return new SpsInfo { Ok: false, Error: "truncated", ProfileIdc: 0, LevelIdc: 0, Width: 0, Height: 0, Fps: 0.0, ChromaFormatIdc: 0, FrameMbsOnly: false, Log2MaxFrameNum: 0, PicOrderCntType: 0 }; }
-    const first: int64 = bytes.ByteAt(h, 0);
+    const first: int64 = ByteCodec.ByteAt(h, 0);
     if (first % 32 != 7) { return new SpsInfo { Ok: false, Error: "not_sps", ProfileIdc: 0, LevelIdc: 0, Width: 0, Height: 0, Fps: 0.0, ChromaFormatIdc: 0, FrameMbsOnly: false, Log2MaxFrameNum: 0, PicOrderCntType: 0 }; }
-    const clean: string = RemoveEmulationPrevention(bytes.SliceBytes(h, 1, h.Len() / 2 - 1));
+    const clean: string = RemoveEmulationPrevention(ByteCodec.SliceBytes(h, 1, h.Len() / 2 - 1));
     const bp = new BitCursor { Position: 0 };
     const profile: int32 = MsbBits(clean, bp, 8);
     MsbBits(clean, bp, 8); // constraint flags
@@ -595,8 +595,8 @@ pub fn ParseSps(payloadHex: string) -> SpsInfo {
 pub fn ParsePpsId(payloadHex: string) -> int32 {
     const h: string = payloadHex.ToLower();
     if (h.Len() < 2) { return -1; }
-    if (bytes.ByteAt(h, 0) % 32 != 8) { return -1; }
-    const clean: string = RemoveEmulationPrevention(bytes.SliceBytes(h, 1, h.Len() / 2 - 1));
+    if (ByteCodec.ByteAt(h, 0) % 32 != 8) { return -1; }
+    const clean: string = RemoveEmulationPrevention(ByteCodec.SliceBytes(h, 1, h.Len() / 2 - 1));
     const bp = new BitCursor { Position: 0 };
     return MsbUe(clean, bp);
 }
@@ -605,35 +605,35 @@ pub fn ParseAvcConfig(hex: string) -> AvcConfig {
     const h: string = hex.ToLower();
     const total: int32 = h.Len() / 2;
     if (total < 7) { return new AvcConfig { Ok: false, Error: "truncated", Profile: 0, Compatibility: 0, Level: 0, NalLengthSize: 0, Sps: List.New(), Pps: List.New() }; }
-    if (bytes.ByteAt(h, 0) != 1) { return new AvcConfig { Ok: false, Error: "bad_version", Profile: 0, Compatibility: 0, Level: 0, NalLengthSize: 0, Sps: List.New(), Pps: List.New() }; }
-    const profile: int32 = bytes.ByteAt(h, 1) as int32;
-    const compat: int32 = bytes.ByteAt(h, 2) as int32;
-    const level: int32 = bytes.ByteAt(h, 3) as int32;
-    const nalLen: int32 = ((bytes.ByteAt(h, 4) % 4) + 1) as int32;
+    if (ByteCodec.ByteAt(h, 0) != 1) { return new AvcConfig { Ok: false, Error: "bad_version", Profile: 0, Compatibility: 0, Level: 0, NalLengthSize: 0, Sps: List.New(), Pps: List.New() }; }
+    const profile: int32 = ByteCodec.ByteAt(h, 1) as int32;
+    const compat: int32 = ByteCodec.ByteAt(h, 2) as int32;
+    const level: int32 = ByteCodec.ByteAt(h, 3) as int32;
+    const nalLen: int32 = ((ByteCodec.ByteAt(h, 4) % 4) + 1) as int32;
     const spsList: List<string> = List.New();
     const ppsList: List<string> = List.New();
-    const numSps: int32 = (bytes.ByteAt(h, 5) % 32) as int32;
+    const numSps: int32 = (ByteCodec.ByteAt(h, 5) % 32) as int32;
     var pos: int32 = 6;
     var i: int32 = 0;
     while (i < numSps) {
         if (pos + 2 > total) { return new AvcConfig { Ok: false, Error: "truncated_sps", Profile: profile, Compatibility: compat, Level: level, NalLengthSize: nalLen, Sps: spsList, Pps: ppsList }; }
-        const ln: int32 = bytes.ReadU16BE(h, pos as int64) as int32;
+        const ln: int32 = ByteCodec.ReadU16BE(h, pos as int64) as int32;
         pos += 2;
         if (pos + ln > total) { return new AvcConfig { Ok: false, Error: "truncated_sps", Profile: profile, Compatibility: compat, Level: level, NalLengthSize: nalLen, Sps: spsList, Pps: ppsList }; }
-        spsList.Push(bytes.SliceBytes(h, pos as int64, ln as int64));
+        spsList.Push(ByteCodec.SliceBytes(h, pos as int64, ln as int64));
         pos += ln;
         i += 1;
     }
     if (pos >= total) { return new AvcConfig { Ok: false, Error: "missing_pps_count", Profile: profile, Compatibility: compat, Level: level, NalLengthSize: nalLen, Sps: spsList, Pps: ppsList }; }
-    const numPps: int32 = bytes.ByteAt(h, pos) as int32;
+    const numPps: int32 = ByteCodec.ByteAt(h, pos) as int32;
     pos += 1;
     i = 0;
     while (i < numPps) {
         if (pos + 2 > total) { return new AvcConfig { Ok: false, Error: "truncated_pps", Profile: profile, Compatibility: compat, Level: level, NalLengthSize: nalLen, Sps: spsList, Pps: ppsList }; }
-        const ln: int32 = bytes.ReadU16BE(h, pos as int64) as int32;
+        const ln: int32 = ByteCodec.ReadU16BE(h, pos as int64) as int32;
         pos += 2;
         if (pos + ln > total) { return new AvcConfig { Ok: false, Error: "truncated_pps", Profile: profile, Compatibility: compat, Level: level, NalLengthSize: nalLen, Sps: spsList, Pps: ppsList }; }
-        ppsList.Push(bytes.SliceBytes(h, pos as int64, ln as int64));
+        ppsList.Push(ByteCodec.SliceBytes(h, pos as int64, ln as int64));
         pos += ln;
         i += 1;
     }
@@ -650,13 +650,13 @@ pub fn AvccToAnnexB(hex: string, nalLengthSize: int32) -> string {
         var ln: int64 = 0;
         var i: int32 = 0;
         while (i < nalLengthSize) {
-            ln = ln * 256 + bytes.ByteAt(h, (pos + i) as int64);
+            ln = ln * 256 + ByteCodec.ByteAt(h, (pos + i) as int64);
             i += 1;
         }
         pos += nalLengthSize;
         const nlen: int32 = ln as int32;
         if (nlen <= 0 || pos + nlen > total) { break; }
-        out += "00000001" + bytes.SliceBytes(h, pos as int64, nlen as int64);
+        out += "00000001" + ByteCodec.SliceBytes(h, pos as int64, nlen as int64);
         pos += nlen;
     }
     return out;
@@ -673,7 +673,7 @@ pub fn AnnexBToAvcc(hex: string, nalLengthSize: int32) -> string {
         var v: int64 = nu.Size as int64;
         var j: int32 = 0;
         while (j < nalLengthSize) {
-            lenHex = bytes.HexByte(v % 256) + lenHex;
+            lenHex = ByteCodec.HexByte(v % 256) + lenHex;
             v = v / 256;
             j += 1;
         }

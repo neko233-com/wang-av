@@ -1,12 +1,12 @@
-import "../src/lib.wang" as av;
-import bytes;
+import "../src/Av.wang" as Av;
+import ByteCodec;
 
 @Version("1")
 
 @Test
 fn wav_roundtrip_and_resample(){
-    const wav: string = av.WavPcm16([0, 1000, -1000, 32767], 48000, 2);
-    const info = av.ParseWav(wav);
+    const wav: string = Av.WavPcm16([0, 1000, -1000, 32767], 48000, 2);
+    const info = Av.ParseWav(wav);
     Assert(info.Ok);
     AssertEq(info.Channels, 2);
     AssertEq(info.SampleRate, 48000);
@@ -14,38 +14,38 @@ fn wav_roundtrip_and_resample(){
     AssertEq(info.DataSize, 8);
     AssertEq(info.Frames, 2);
     AssertEq(info.DurationMs, 0);
-    const mono: string = av.WavPcm16([1, 2, 3, 4], 8000, 1);
-    const mi = av.ParseWav(mono);
+    const mono: string = Av.WavPcm16([1, 2, 3, 4], 8000, 1);
+    const mi = Av.ParseWav(mono);
     AssertEq(mi.Frames, 4);
     AssertEq(mi.DurationMs, 0);
-    const rs = av.ResampleMono16([1, 2, 3, 4], 8000, 16000);
+    const rs = Av.ResampleMono16([1, 2, 3, 4], 8000, 16000);
     AssertEq(rs.Len(), 8);
     AssertEq(rs.Get(0), 1);
     AssertEq(rs.Get(7), 4);
-    Assert(!av.ParseWav("0000").Ok);
+    Assert(!Av.ParseWav("0000").Ok);
 }
 
 @Test
 fn mp4_boxes_and_mvhd(){
     // ftyp box (16 bytes): size=16,type='ftyp',payload='isom',0,512,0
-    const ftyp: string = bytes.WriteU32BE(20) + "66747970" + "69736f6d" + "00000200" + "00000000";
+    const ftyp: string = ByteCodec.WriteU32BE(20) + "66747970" + "69736f6d" + "00000200" + "00000000";
     // mvhd box: size=108, type='mvhd', version0 flags, creation4 mod4 timescale=1000 dur=2500, rest zeros
-    const mvhdPayload: string = "00000000" + "00000000" + "00000000" + bytes.WriteU32BE(1000) + bytes.WriteU32BE(2500) + "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
-    const mvhd: string = bytes.WriteU32BE(8 + mvhdPayload.Len() / 2) + "6d766864" + mvhdPayload;
-    const moov: string = bytes.WriteU32BE(8 + mvhd.Len() / 2) + "6d6f6f76" + mvhd;
+    const mvhdPayload: string = "00000000" + "00000000" + "00000000" + ByteCodec.WriteU32BE(1000) + ByteCodec.WriteU32BE(2500) + "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
+    const mvhd: string = ByteCodec.WriteU32BE(8 + mvhdPayload.Len() / 2) + "6d766864" + mvhdPayload;
+    const moov: string = ByteCodec.WriteU32BE(8 + mvhd.Len() / 2) + "6d6f6f76" + mvhd;
     const mp4: string = ftyp + moov;
-    const boxes = av.ListBoxes(mp4);
+    const boxes = Av.ListBoxes(mp4);
     AssertEq(boxes.Len(), 2);
     AssertEq(boxes.Get(0).Type, "66747970");
     AssertEq(boxes.Get(1).Type, "6d6f6f76");
-    Assert(av.HasBoxType(mp4, "66747970"));
-    AssertEq(av.MvhdDurationMs(mp4), 2500);
+    Assert(Av.HasBoxType(mp4, "66747970"));
+    AssertEq(Av.MvhdDurationMs(mp4), 2500);
 }
 
 @Test
 fn aac_adts_and_audio_specific_config(){
     const adts: string = "fff14c80023f0000010203040506070809fff14c80037f01000102030405060708090a0b0c0d0e0f10111213";
-    const frames = av.AdtsFrames(adts);
+    const frames = Av.AdtsFrames(adts);
     AssertEq(frames.Len(), 2);
     const f0 = frames.Get(0);
     Assert(f0.Ok);
@@ -63,10 +63,10 @@ fn aac_adts_and_audio_specific_config(){
     AssertEq(f1.RawBlocks, 1);
     AssertEq(f1.Samples, 2048);
     AssertEq(f1.Next, 44);
-    AssertEq(av.ParseAdts(adts + "ff", 44).Ok, false);
-    AssertEq(av.ParseAdts(adts, 0).Error, "");
+    AssertEq(Av.ParseAdts(adts + "ff", 44).Ok, false);
+    AssertEq(Av.ParseAdts(adts, 0).Error, "");
 
-    const cfg = av.ParseAudioSpecificConfig("1190");
+    const cfg = Av.ParseAudioSpecificConfig("1190");
     Assert(cfg.Ok);
     AssertEq(cfg.ObjectType, 2);
     AssertEq(cfg.SampleRate, 48000);
@@ -78,7 +78,7 @@ fn h264_annexb_sps_pps_avcc_and_idr(){
     const spsHex: string = "6764001face5014016e8400000fa40003a9821";
     const ppsHex: string = "68ce3880";
     const stream: string = "000000016764001face5014016e8400000fa40003a982100000168ce3880000000016588840033ff";
-    const nals = av.ParseAnnexB(stream);
+    const nals = Av.ParseAnnexB(stream);
     AssertEq(nals.Len(), 3);
     AssertEq(nals.Get(0).Type, 7);
     AssertEq(nals.Get(0).TypeName, "SPS");
@@ -88,10 +88,10 @@ fn h264_annexb_sps_pps_avcc_and_idr(){
     AssertEq(nals.Get(1).StartCodeLength, 3);
     AssertEq(nals.Get(2).Type, 5);
     AssertEq(nals.Get(2).TypeName, "IDR-slice");
-    Assert(av.HasIdrFrame(stream));
-    AssertEq(av.ParsePpsId(ppsHex), 0);
+    Assert(Av.HasIdrFrame(stream));
+    AssertEq(Av.ParsePpsId(ppsHex), 0);
 
-    const sps = av.ParseSps(spsHex);
+    const sps = Av.ParseSps(spsHex);
     Assert(sps.Ok);
     AssertEq(sps.ProfileIdc, 100);
     AssertEq(sps.LevelIdc, 31);
@@ -102,10 +102,10 @@ fn h264_annexb_sps_pps_avcc_and_idr(){
     AssertEq(sps.Log2MaxFrameNum, 4);
     AssertEq(sps.PicOrderCntType, 0);
     Assert(Math.Abs(sps.Fps - 29.97003) < 0.001);
-    AssertEq(av.ParseSps(ppsHex).Ok, false);
+    AssertEq(Av.ParseSps(ppsHex).Ok, false);
 
     const avccHex: string = "0164001fffe100136764001face5014016e8400000fa40003a982101000468ce3880";
-    const cfg = av.ParseAvcConfig(avccHex);
+    const cfg = Av.ParseAvcConfig(avccHex);
     Assert(cfg.Ok);
     AssertEq(cfg.Profile, 100);
     AssertEq(cfg.Level, 31);
@@ -115,10 +115,10 @@ fn h264_annexb_sps_pps_avcc_and_idr(){
     AssertEq(cfg.Pps.Len(), 1);
     AssertEq(cfg.Pps.Get(0), ppsHex);
 
-    const mp4Sample: string = av.AnnexBToAvcc(stream, 4);
+    const mp4Sample: string = Av.AnnexBToAvcc(stream, 4);
     AssertEq(mp4Sample, "00000013" + spsHex + "00000004" + ppsHex + "000000066588840033ff");
-    const back: string = av.AvccToAnnexB(mp4Sample, 4);
-    const backNals = av.ParseAnnexB(back);
+    const back: string = Av.AvccToAnnexB(mp4Sample, 4);
+    const backNals = Av.ParseAnnexB(back);
     AssertEq(backNals.Len(), 3);
     AssertEq(backNals.Get(0).Payload, spsHex);
     AssertEq(backNals.Get(2).Payload, "6588840033ff");

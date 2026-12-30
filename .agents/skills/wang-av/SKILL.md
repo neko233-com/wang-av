@@ -8,12 +8,12 @@ description: "Inspect Wang audio/video container metadata, PCM samples and simpl
 
 Use the exact package API, not a guessed standard-library equivalent.
 
-- Package: `wang-av`, manifest version `0.3.0`, entry `src/lib.wang`.
+- Package: `wang-av`, manifest version `0.3.0`, entry `src/Av.wang`.
 - Source revision: `f684901867e7da3110c1002953f231e154f09e7b` (reviewed source, not a release tag).
 - Catalog source evidence: `not catalogued (not a runtime proof)` (historical proof may differ from the source revision).
-- Declared dependency aliases: bytes, wjson. Preserve a checked lock and the configured shared cache.
-- Read `wang.toml`, `src/lib.wang`, and `README.md` before implementing a consumer; exact signatures and limitations live there. Relative imports are case-sensitive.
-- For a new consumer, the named-ref descriptor is `av = { git = "https://github.com/neko233-com/wang-av", branch = "main" }` under `[dependencies]`. Verify the resolved commit against the source you reviewed and retain its exact lock. Import with `import av;`. Do not silently update an existing lock.
+- Declared dependency aliases: ByteCodec, WangJson. Preserve a checked lock and the configured shared cache.
+- Read `wang.toml`, `src/Av.wang`, and `README.md` before implementing a consumer; exact signatures and limitations live there. Relative imports are case-sensitive.
+- For a new consumer, the named-ref descriptor is `Av = { git = "https://github.com/neko233-com/wang-av", branch = "main" }` under `[dependencies]`. Verify the resolved commit against the source you reviewed and retain its exact lock. Import with `import Av;`. Do not silently update an existing lock.
 
 ## Choose the API
 
@@ -30,3 +30,5 @@ Use the exact package API, not a guessed standard-library equivalent.
 - Start with `wang check .`; run only the affected existing test group(s): `tests/Av.test.wang`, `tests/Resources.test.wang`.
 - Example from repo root: `wang test tests/Av.test.wang --strict -j 1` and `wang test tests/Av.test.wang --strict --native -j 1`. These are commands, not new verification receipts. Use only the changed test group during development; use explicit synthetic/local service fixtures and remove only owned scratch processes/files.
 - If the checked compiler or dependency rejects older syntax, migrate intentionally with tests; never disable ownership to hide a diagnostic. Do not claim TLS, live service, platform or production acceptance beyond actual evidence.
+
+Canonical current exact v3 lock: ByteCodec `e5fda831df8bcdfb8f518cdf58fb2223ad042fce`, WangJson `2251a7db0924db050484e8675f1cb55cd154744f`. Keep distribution origins and current Pascal aliases; normal exact install only. No native codec/system OCR dependency.
