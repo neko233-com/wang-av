@@ -86,3 +86,5 @@ Root 0.6.0 stable includes restricted VP8 keyframe decode and isolated single-ru
 `Av.CreateEbmlReader` framing only: canonical ID, finite VINT (optionally shortest), explicit EnterMaster from current header, caller-owned leaf span, drain zero-consume master close before Finish. No retained payload, schema inference or unknown-size/lacing/codec claim. Actual affected5×3; docs/EbmlReader.md.
 
 `Av.CreateWebmSimpleVideoReader`: first independent finite one-track V_VP8 keyframe SimpleBlock profile, signed relative PTS, exact scale and optional DefaultDurationNs separate, one detached sample. Recognized optional seek/tag/cue data opaque bounded, not validated seek. Actual2×3 + three independent packets and timing; no lacing/inter/unknown-size/audio/codec claim. docs/WebmSimpleVideo.md.
+
+`Av.Rgba8ToI420Bt601Limited` exact tight even RGBA8, explicit matte, integer limited-range YUV and one-round 2×2 chroma, independent detached planes. VP8 requires aligned16 separately; no display/siting/full colour management or codec claim. Actual2×3 plus seven independent reference fixtures; docs/I420Color.md.

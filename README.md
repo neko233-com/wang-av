@@ -141,3 +141,7 @@ Adds the already independently verified restricted VP8 keyframe decoder and isol
 ## Independent finite WebM VP8 SimpleBlock extraction (development source)
 
 `Av.CreateWebmSimpleVideoReader` uses the generic EBML reader for bounded finite single-track V_VP8 visible keyframes, signed relative PTS and exact TimestampScale, optional track DefaultDuration. Opaque bounded optional index/tag metadata is not a validated seek table. Actual2×3 and independent three packets/PTS from finite external writer. No lacing/inter/unknown-size/other codecs or complete player. [Scope](docs/WebmSimpleVideo.md).
+
+## Explicit tight RGBA8 to I420 bridge (development source)
+
+`Av.Rgba8ToI420Bt601Limited` is bounded even-geometry, straight RGBA8 over explicit RGB matte, deterministic integer limited BT.601 and one 2×2 chroma rounding, detached planar I420. Actual2×3 and seven independent integer reference inputs. No colour management/display/siting claim; VP8 encoder separately requires aligned16. [Scope](docs/I420Color.md).

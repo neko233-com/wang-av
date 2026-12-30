@@ -1,0 +1,53 @@
+{
+  "format": "wang-av.I420Color/1",
+  "compilerSha256": "da1e03b7ec26f5a51114ba8cb23aaad987791f16a361fcdc2c4cd2a0422f9f9b",
+  "scope": "explicit integer BT.601 limited tight even RGBA8 to I420 with matte; not codec or full colour management",
+  "files": {
+    "src/Av.wang": "eff16b58bac5b83ffd9df585b729b9a4b944573bf1627a28af49cf63998be74b",
+    "src/I420Color.wang": "639c6b0e8d3bb23ebf6c010f5377e83ac3eda488e09fb51ddc6319f8f725d1dc",
+    "tests/I420Color.test.wang": "c7e28489411d0a4aad78e66eff80e893f81b35bbe1a045e27524cc46ec588523",
+    "wang.lock": "0da12978087afbd45e8fc0f8529f185ad44c7ba92269c37048cfe557e7ad6bda"
+  },
+  "raw": {
+    "strict.json": "40ed436261f8d011c86a7f293d11c7a99c6a074c4a258499bb2fde741dcbfdd0",
+    "strict.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "source.out": "147b43509b782d4ec15c4ca27d04d55f1e42b16f839f6cdb467dcee02ec2a210",
+    "source.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "wbc.out": "209f38864e4f726b48b18555620d8bdf9e463c250bb63321fe72002be0eb8b3f",
+    "wbc.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "native.out": "fd468dc1cf89f8c225b4cdf59e64726bb4c4b4324fbfa291f724149fed65dd12",
+    "native.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "strict": {
+    "diagnostics": [],
+    "format": "wang-check/1",
+    "functions": 372,
+    "modules": 19,
+    "ok": true,
+    "ownership": "strict"
+  },
+  "cases": {
+    "source": 2,
+    "wbc": 2,
+    "native": 2,
+    "unsupported": 0,
+    "skipped": 0
+  },
+  "oracleSha256": "30c3a3ef73647b5526e901530aa96901518b86b363b879842bf3f8f32dea9acb",
+  "oracleActualSha256": "981b5e33dddb2856b358f2d25c91256fd5a065834afa8e4f2c3cced968c089b1",
+  "oracleActual": {
+    "scope": "independent integer BT.601 limited-range, straight-alpha caller matte, 2x2 chroma basis one rounding",
+    "strict": {
+      "diagnostics": [],
+      "format": "wang-check/1",
+      "functions": 4,
+      "modules": 2,
+      "ok": true,
+      "ownership": "strict"
+    },
+    "sourceNativeIdentical": true,
+    "cases": 7,
+    "outputSha256": "7ad33441a11aad73303e0b11e956f8ad3d53ccf608b5227cf490d8a36c84f11d",
+    "lastI420Sha256": "f7bf6f66066261d7e4133718c9f52c1c4ce80a9c8a3bcba09cef48226fdd03f3"
+  }
+}

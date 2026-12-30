@@ -8,6 +8,7 @@ import "./Webm.wang" as Webm;
 import "./WebmDemux.wang" as WebmSamples;
 import "./EbmlReader.wang" as EbmlFraming;
 import "./WebmSimpleVideo.wang" as SimpleBlockVideo;
+import "./I420Color.wang" as I420Color;
 import "./Vp8Dc.wang" as Vp8Dc;
 import "./Hls.wang" as Hls;
 import "./IsoBmffStream.wang" as IsoBmffStream;
@@ -853,3 +854,5 @@ pub fn CreateWebmDemux(maxStream:int64,maxFrames:int32,maxSampleBytes:int32,maxC
 pub fn CreateEbmlReader(maxStream:int64,maxElement:int64,maxElements:int32,maxDepth:int32,maxChunk:int32,shortest:bool)->EbmlFraming.Reader{return EbmlFraming.CreateEbmlReader(maxStream,maxElement,maxElements,maxDepth,maxChunk,shortest);}
 
 pub fn CreateWebmSimpleVideoReader(maxStream:int64,maxMetadata:int64,maxElements:int32,maxSamples:int32,maxSample:int32,maxChunk:int32)->SimpleBlockVideo.SimpleVideoReader{return SimpleBlockVideo.CreateSimpleVideoReader(maxStream,maxMetadata,maxElements,maxSamples,maxSample,maxChunk);}
+
+pub fn Rgba8ToI420Bt601Limited(rgba:bytes,width:int32,height:int32,matteRgb:int32,maxPixels:int64,maxOutputBytes:int32)->I420Color.I420Frame{return I420Color.Rgba8ToI420Bt601Limited(rgba,width,height,matteRgb,maxPixels,maxOutputBytes);}

@@ -1,0 +1,30 @@
+// Explicit tight top-down straight RGBA8 -> planar Y,U,V I420.
+// Deterministic integer BT.601 limited-range; straight alpha over caller matte.
+// One rounded chroma value per 2x2 source square, no silent alpha discard.
+pub class I420Frame{readonly Ok:bool;readonly Error:string;readonly I420:bytes;readonly Width:int32;readonly Height:int32;}
+fn Bad(e:string)->I420Frame{return new I420Frame{Ok:false,Error:e,I420:Bytes.New(0),Width:0,Height:0};}
+fn Composite(value:int32,alpha:int32,matte:int32)->int32{return (value*alpha+matte*(255-alpha)+127)/255;}
+pub fn Rgba8ToI420Bt601Limited(rgba:bytes,width:int32,height:int32,matteRgb:int32,maxPixels:int64,maxOutputBytes:int32)->I420Frame{
+    if(width<2||height<2||width>16382||height>16382||width%2!=0||height%2!=0){return Bad("EvenDimensions");}
+    const pixels=(width as int64)*(height as int64);if(maxPixels<1||pixels>maxPixels||pixels>16777216){return Bad("PixelLimit");}
+    if(matteRgb<0||matteRgb>16777215){return Bad("MatteRgb");}
+    if(rgba.Len() as int64!=pixels*4){return Bad("RgbaLength");}
+    const output=pixels+pixels/2;if(maxOutputBytes<1||output>maxOutputBytes as int64){return Bad("OutputLimit");}
+    const count=pixels as int32;const plane=count/4;const out=Bytes.New(output as int32);
+    const mr=matteRgb/65536;const mg=matteRgb/256%256;const mb=matteRgb%256;
+    for y in 0..height/2{for x in 0..width/2{
+        var sumR:int32=0;var sumG:int32=0;var sumB:int32=0;
+        for dy in 0..2{for dx in 0..2{
+            const at=(y*2+dy)*width+x*2+dx;const raw=at*4;const alpha=rgba[raw+3] as int32;
+            const r=Composite(rgba[raw] as int32,alpha,mr);const g=Composite(rgba[raw+1] as int32,alpha,mg);const b=Composite(rgba[raw+2] as int32,alpha,mb);
+            out[at]=(66*r+129*g+25*b+128)/256+16;sumR+=r;sumG+=g;sumB+=b;
+        }}
+        // Round the average matrix numerator once, not four independently
+        // rounded chroma samples. Add 128*1024 before division so even a
+        // negative chroma basis uses nonnegative exact floor arithmetic.
+        const uv=y*(width/2)+x;
+        out[count+uv]=(131072-38*sumR-74*sumG+112*sumB+512)/1024;
+        out[count+plane+uv]=(131072+112*sumR-94*sumG-18*sumB+512)/1024;
+    }}
+    return new I420Frame{Ok:true,Error:"",I420:out,Width:width,Height:height};
+}

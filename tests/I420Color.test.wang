@@ -1,0 +1,12 @@
+import "../src/Av.wang" as Color;
+@Test fn ExactBt601LimitedMatteAndChroma(){
+    const raw=Crypto.HexDecodeBytes("ff0000ff00ff00ff0000ffffffffffff010203000a141e801122334455667788");const c=Color.Rgba8ToI420Bt601Limited(raw,4,2,0x112233,8,12);Assert(c.Ok&&c.Width==4&&c.Height==2);AssertEq(Crypto.HexEncode(c.I420),"529029eb2a252a4969a18177");
+    AssertEq(Crypto.HexEncode(Color.Rgba8ToI420Bt601Limited(Crypto.HexDecodeBytes("000000ff000000ff000000ff000000ff"),2,2,0,4,6).I420),"101010108080");
+    AssertEq(Crypto.HexEncode(Color.Rgba8ToI420Bt601Limited(Crypto.HexDecodeBytes("ffffffffffffffffffffffffffffffff"),2,2,0,4,6).I420),"ebebebeb8080");
+    AssertEq(Crypto.HexEncode(Color.Rgba8ToI420Bt601Limited(Crypto.HexDecodeBytes("ff0000ffff0000ffff0000ffff0000ff"),2,2,0,4,6).I420),"525252525af0");
+    AssertEq(Crypto.HexEncode(Color.Rgba8ToI420Bt601Limited(Crypto.HexDecodeBytes("0000ffff0000ffff0000ffff0000ffff"),2,2,0,4,6).I420),"29292929f06e");
+}
+@Test fn GeometryMatteCapsAndOwnership(){
+    const raw=Crypto.HexDecodeBytes("01020300aabbcc0001020300aabbcc00");const c=Color.Rgba8ToI420Bt601Limited(raw,2,2,0x112233,4,6);Assert(c.Ok);AssertEq(Crypto.HexEncode(c.I420),"2a2a2a2a8a77");
+    AssertEq(Crypto.HexEncode(raw),"01020300aabbcc0001020300aabbcc00");Assert(!Color.Rgba8ToI420Bt601Limited(raw,3,2,0,6,9).Ok);Assert(!Color.Rgba8ToI420Bt601Limited(raw,2,2,-1,4,6).Ok);Assert(!Color.Rgba8ToI420Bt601Limited(raw,2,2,0,3,6).Ok);Assert(!Color.Rgba8ToI420Bt601Limited(raw,2,2,0,4,5).Ok);Assert(!Color.Rgba8ToI420Bt601Limited(raw.Slice(0,15),2,2,0,4,6).Ok);
+}
