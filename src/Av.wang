@@ -834,3 +834,9 @@ pub fn ValidBaselineJpeg(frame:bytes,width:int32,height:int32)->bool {
 pub fn MuxAviMjpegPcm16(frames:[bytes],width:int32,height:int32,fpsNumerator:int32,fpsDenominator:int32,pcm:bytes,sampleRate:int32,channels:int32,maxOutputBytes:int32)->MjpegPcmAvi.MjpegPcmEncoded {
     return MjpegPcmAvi.MuxAviMjpegPcm16(frames,width,height,fpsNumerator,fpsDenominator,pcm,sampleRate,channels,maxOutputBytes);
 }
+
+// Restricted visible independent VP8 keyframe decode; same B_DC/UV_DC
+// profile and shared exact inverse reconstruction as the intra encoder.
+pub fn DecodeVp8KeyframeIntraYuv420(packet:bytes,maxPixels:int64,maxPacketBytes:int32)->Vp8Dc.Vp8Decoded {
+    return Vp8Dc.DecodeVp8KeyframeIntraYuv420(packet,maxPixels,maxPacketBytes);
+}

@@ -252,6 +252,15 @@ class AcScratch{
             const scaled=coefficient*q;if(!ShortWord(scaled)){return false;}
             self.Residual[at]=scaled;
         }}
+        return self.Inverse();
+    }
+    // Shared encoder reconstruction and decoder dequantized inverse.
+    fn ZeroCoefficients(){for i in 0..16{self.Residual[i]=0;}}
+    fn LoadQuantized(i:int32,value:int64)->bool{
+        if(i<0||i>=16||value< -2114||value>2114){return false;}
+        var q=self.Qa;if(i==0){q=self.Qd;}const scaled=value*q;if(!ShortWord(scaled)){return false;}self.Residual[i]=scaled;return true;
+    }
+    fn Inverse()->bool{
         for x in 0..4{
             const a=self.Residual[x];const b=self.Residual[4+x];
             const c=self.Residual[8+x];const d=self.Residual[12+x];
@@ -372,4 +381,113 @@ pub fn EncodeVp8KeyframeIntraYuv420(frame:bytes,width:int32,height:int32,qIndex:
     for i in 0..head.Written{out[10+i]=head.Data[i];}
     for i in 0..state.Written{out[10+head.Written+i]=state.Data[i];}
     return new Vp8Keyframe{Ok:true,Error:"",Data:out,ReconstructedI420:reconstructed,Width:width,Height:height,QIndex:qIndex};
+}
+
+// Bounded independent visible VP8 decoder for the exact B_DC/UV_DC
+// no-filter/no-segmentation/no-prob-update profile used by the existing
+// DC+AC encoders. Other bitstreams fail closed rather than approximating.
+pub class Vp8Decoded{readonly Ok:bool;readonly Error:string;readonly I420:bytes;readonly Width:int32;readonly Height:int32;readonly QIndex:int32;}
+fn DecodeBad(e:string)->Vp8Decoded{return new Vp8Decoded{Ok:false,Error:e,I420:Bytes.New(0),Width:0,Height:0,QIndex:0};}
+class BoolReader{
+    Ok:bool;Value:int64;Range:int64;Count:int32;At:int32;End:int32;
+    fn Bit(raw:bytes,p:int32)->int32{
+        if(!self.Ok||p<0||p>255){self.Ok=false;return -1;}
+        const split:int64=1+(self.Range-1)*(p as int64)/256;const threshold=split*256;var bit:int32=0;
+        if(self.Value>=threshold){bit=1;self.Value-=threshold;self.Range-=split;}else{self.Range=split;}
+        while(self.Range<128){self.Range*=2;self.Value*=2;self.Count+=1;
+            if(self.Count==8){if(self.At>=self.End){self.Ok=false;return -1;}self.Value+=raw[self.At] as int64;self.At+=1;self.Count=0;}
+        }
+        if(self.Value<0||self.Value>=self.Range*256){self.Ok=false;return -1;}return bit;
+    }
+    fn Require(raw:bytes,p:int32,value:int32)->bool{if(self.Bit(raw,p)!=value){self.Ok=false;}return self.Ok;}
+    fn Literal(raw:bytes,width:int32)->int32{var n:int32=0;for i in 0..width{const bit=self.Bit(raw,128);if(bit<0){return -1;}n=n*2+bit;}return n;}
+    fn PaddingBound()->bool{return self.Ok&&self.End-self.At<=4;}
+    fn Fail(){self.Ok=false;}
+}
+fn Reader(raw:bytes,start:int32,end:int32)->BoolReader{
+    var ok=start>=0&&end<=raw.Len()&&end>=start&&end-start>=2;var n:int64=0;if(ok){n=(raw[start] as int64)*256+(raw[start+1] as int64);if(n>=65280){ok=false;}}
+    return new BoolReader{Ok:ok,Value:n,Range:255,Count:0,At:start+2,End:end};
+}
+fn DecodeHeader(s:BoolReader,raw:bytes,mbs:int32,updates:bytes)->int32{
+    for i in 0..4{if(!s.Require(raw,128,0)){return -1;}} // colorspace, clamp, segmentation, normal filter
+    if(s.Literal(raw,6)!=0||s.Literal(raw,3)!=0||!s.Require(raw,128,0)||s.Literal(raw,2)!=0){return -1;}
+    const q=s.Literal(raw,7);if(q<0||q>63){return -1;}
+    for i in 0..6{if(!s.Require(raw,128,0)){return -1;}} // five q deltas, entropy refresh
+    for i in 0..updates.Len(){if(!s.Require(raw,updates[i],0)){return -1;}}
+    if(!s.Require(raw,128,0)){return -1;}
+    for mb in 0..mbs{
+        if(!s.Require(raw,145,0)){return -1;}for i in 0..16{if(!s.Require(raw,231,0)){return -1;}}
+        if(!s.Require(raw,142,0)){return -1;}
+    }
+    return q;
+}
+// Closed RFC6386 coefficient tree. Negative child encodes token -child-1
+// (0..10 are coefficient/category, 11 EOB); positive child is next node.
+// Same node probabilities and paths as the exact shared encoder tables.
+fn Child(node:int32,bit:int32)->int32{
+    if(node==0){if(bit==0){return -12;}return 1;}
+    if(node==1){if(bit==0){return -1;}return 2;}
+    if(node==2){if(bit==0){return -2;}return 3;}
+    if(node==3){if(bit==0){return 4;}return 6;}
+    if(node==4){if(bit==0){return -3;}return 5;}
+    if(node==5){if(bit==0){return -4;}return -5;}
+    if(node==6){if(bit==0){return 7;}return 8;}
+    if(node==7){if(bit==0){return -6;}return -7;}
+    if(node==8){if(bit==0){return 9;}return 10;}
+    if(node==9){if(bit==0){return -8;}return -9;}
+    if(bit==0){return -10;}return -11;
+}
+const EndToken:int32=2147483647;
+fn ReadToken(s:BoolReader,raw:bytes,prob:bytes,categories:bytes,plane:int32,band:int32,context:int32,skipEob:bool)->int32{
+    const at=((plane*8+band)*3+context)*11;var node:int32=0;if(skipEob){node=1;}
+    var k:int32= -1;
+    for i in 0..11{const bit=s.Bit(raw,prob[at+node]);if(bit<0){return 0;}const child=Child(node,bit);if(child<0){k= -child-1;break;}node=child;}
+    if(k<0){s.Fail();return 0;}if(k==11){return EndToken;}
+    var value:int32=k;if(k>=5){const width=CategoryWidth(k);var extra:int32=0;for i in 0..width{const b=s.Bit(raw,categories[(k-5)*11+i]);if(b<0){return 0;}extra=extra*2+b;}value=CategoryBase(k)+extra;}
+    if(value!=0){const sign=s.Bit(raw,128);if(sign<0){return 0;}if(sign==1){value= -value;}}
+    return value;
+}
+fn DecodeBlock(s:BoolReader,raw:bytes,var recon:bytes,var nonzero:bytes,prob:bytes,categories:bytes,
+    planeOffset:int32,stride:int32,x:int32,y:int32,plane:int32,chroma:int64,scratch:AcScratch)->bool{
+    var pred:int64=chroma;
+    if(plane==3){var above:int64=127*4;var left:int64=129*4;
+        if(y>0){above=0;for i in 0..4{above+=recon[planeOffset+(y-1)*stride+x+i];}}
+        if(x>0){left=0;for i in 0..4{left+=recon[planeOffset+(y+i)*stride+x-1];}}
+        pred=(above+left+4)/8;
+    }
+    const blockStride=stride/4;const index=planeOffset/16+(y/4)*blockStride+x/4;
+    var context:int32=0;if(x>0){context+=nonzero[index-1];}if(y>0){context+=nonzero[index-blockStride];}
+    scratch.ZeroCoefficients();var skip:bool=false;var any:bool=false;
+    for i in 0..16{
+        const value=ReadToken(s,raw,prob,categories,plane,scratch.BandAt(i),context,skip);if(!s.Ok){return false;}if(value==EndToken){break;}
+        if(!scratch.LoadQuantized(scratch.Position(i),value as int64)){return false;}
+        context=2;if(value==0){context=0;}else if(value==1||value== -1){context=1;}skip=value==0;if(value!=0){any=true;}
+    }
+    if(!scratch.Inverse()){return false;}nonzero[index]=0;if(any){nonzero[index]=1;}
+    for yy in 0..4{for xx in 0..4{recon[planeOffset+(y+yy)*stride+x+xx]=Clamp(pred+scratch.Pixel(yy*4+xx));}}return true;
+}
+pub fn DecodeVp8KeyframeIntraYuv420(packet:bytes,maxPixels:int64,maxPacketBytes:int32)->Vp8Decoded{
+    if(maxPixels<1||maxPacketBytes<14||packet.Len()<14||packet.Len()>maxPacketBytes||packet.Len()>67108864){return DecodeBad("PacketLimit");}
+    const tag=(packet[0] as int32)+(packet[1] as int32)*256+(packet[2] as int32)*65536;
+    if(tag%32!=16||packet[3]!=157||packet[4]!=1||packet[5]!=42){return DecodeBad("KeyframeProfile");}
+    const width=(packet[6] as int32)+(packet[7] as int32)*256;const height=(packet[8] as int32)+(packet[9] as int32)*256;
+    if(width<16||height<16||width>16368||height>16368||width%16!=0||height%16!=0){return DecodeBad("InvalidDimensions");}
+    const pixels=(width as int64)*(height as int64);if(pixels>maxPixels||pixels>16777216){return DecodeBad("PixelLimit");}
+    const first=tag/32;if(first<2||first>packet.Len()-12){return DecodeBad("PartitionExtent");}
+    const prob=Tables.DefaultProbabilities();const updates=Tables.UpdateProbabilities();const dc=Tables.DcQuantizers();const ac=Tables.AcQuantizers();const categories=Tables.CategoryProbabilities();
+    if(prob.Len()!=1056||updates.Len()!=1056||dc.Len()!=128||ac.Len()!=256||categories.Len()!=66){return DecodeBad("InternalTables");}
+    const header=Reader(packet,10,10+first);const q=DecodeHeader(header,packet,(pixels/256) as int32,updates);if(q<0||!header.PaddingBound()){return DecodeBad("HeaderProfile");}
+    const state=Reader(packet,10+first,packet.Len());if(!state.Ok){return DecodeBad("PartitionExtent");}
+    var reconstructed=Bytes.New((pixels+pixels/2) as int32);var nonzero=Bytes.New(reconstructed.Len()/16);
+    const scratch=NewAcScratch(dc[q] as int64,(ac[q*2] as int64)+(ac[q*2+1] as int64)*256);
+    const yCount=pixels as int32;const chromaCount=yCount/4;
+    for my in 0..(height/16){for mx in 0..(width/16){
+        const left=mx*16;const top=my*16;
+        for sy in 0..4{for sx in 0..4{if(!DecodeBlock(state,packet,reconstructed,nonzero,prob,categories,0,width,left+sx*4,top+sy*4,3,0,scratch)){return DecodeBad("CoefficientProfile");}}}
+        for k in 0..2{const offset=yCount+k*chromaCount;const x=mx*8;const y=my*8;const stride=width/2;const prediction=ChromaPrediction(reconstructed,offset,stride,x,y);
+            for sy in 0..2{for sx in 0..2{if(!DecodeBlock(state,packet,reconstructed,nonzero,prob,categories,offset,stride,x+sx*4,y+sy*4,2,prediction,scratch)){return DecodeBad("CoefficientProfile");}}}
+        }
+    }}
+    if(!state.PaddingBound()){return DecodeBad("CoefficientProfile");}
+    return new Vp8Decoded{Ok:true,Error:"",I420:reconstructed,Width:width,Height:height,QIndex:q};
 }

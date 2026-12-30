@@ -117,3 +117,7 @@ No runtime external codec or system toolchain. See [actual verification](docs/We
 ## 0.5.0 source scope
 
 The root package metadata adds bounded visible DC/DC+AC VP8 keyframes, HLS playlist parsing, ISO BMFF top-level streaming framing, single-run fMP4 sample metadata, MJPEG AVI video-only and optional exact PCM16LE interleave. These are separately scoped implementations, not a general decoder, inter-frame video encoder, complete streaming player or FFmpeg replacement. The optional `streaming/` package retains its independent version 0.1.0; its HTTP/RTMP/queue source does not become a root-package capability by co-location. Previous immutable v0.4.0 remains unchanged.
+
+## Restricted VP8 keyframe decoder (development source)
+
+Actual Wang-native entropy and I420 reconstruction for the existing independent visible B_DC/UV_DC DC+AC profile. Five original packets freshly decoded byte-exact vs independent FFmpeg (developer oracle only); strict malformed/size/profile refusal, no full VP8 decoder or inter/filter/general modes. See [scope](docs/Vp8Decode.md). Immutable v0.5.0 predates this decoder.

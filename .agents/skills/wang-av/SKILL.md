@@ -70,3 +70,7 @@ Parse RIFF/ISO BMFF only after complete checked buffer ranges; no partial box su
 `Av.MuxAviMjpeg` accepts actual complete baseline JPEG packets and emits classic video-only MJPG/00dc AVI with exact rational rate and idx1. Do not claim JPEG entropy validation, audio, general AVI demux, or external runtime converters. Use exact maxOutputBytes and preserve all malformed/budget controls.
 
 `MuxAviMjpegPcm16` requires exact floor of rational duration as PCM16LE sample frame count, no padding/resample/Q31 conversion. Reject any unsupported audio policy rather than implicitly dropping samples.
+
+## Restricted VP8 decode (development source)
+
+`Av.DecodeVp8KeyframeIntraYuv420` performs actual bounded entropy/inverse reconstruction only for the supported independent visible B_DC/UV_DC profile. Preserve exact header/partition/token/size refusals and affected encoder regressions; no arbitrary VP8, inter/filter/other predictors or external runtime decoder. See exact receipt.
