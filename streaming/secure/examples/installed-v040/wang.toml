@@ -1,0 +1,6 @@
+[package]
+name="secure-v040-installed"
+version="0.1.0"
+entry="HttpsMain.wang"
+[dependencies]
+Secure={git_package={origin="https://github.com/neko233-com/wang-av",branch="main",subdir="streaming/secure"}}

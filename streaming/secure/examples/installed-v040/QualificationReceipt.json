@@ -1,0 +1,89 @@
+{
+  "compiler_sha256": "da1e03b7ec26f5a51114ba8cb23aaad987791f16a361fcdc2c4cd2a0422f9f9b",
+  "ffmpeg_developer_sha256": "591260c945d0eef150e3bf82b0ef988bd36a9cecc18ff05d6679617159f0a95e",
+  "https_actual": {
+    "cases": [
+      {
+        "bodyBytes": 17,
+        "closeNotify": true,
+        "mode": "range",
+        "requestBytes": 128
+      },
+      {
+        "mode": "bad-ca",
+        "requestBytes": 0
+      }
+    ],
+    "scope": "independent installed native HTTPS fixed 206 range TLS1.3, synthetic localhost only"
+  },
+  "https_strict": {
+    "diagnostics": [],
+    "format": "wang-check/1",
+    "functions": 560,
+    "modules": 20,
+    "ok": true,
+    "ownership": "strict"
+  },
+  "raw": {
+    "https-actual.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "https-actual.json": "12229c1ceede89ef09776b000f4aec7b5cd00ebe3c962f2df4710bd40fb3c782",
+    "https-build.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "https-build.out": "3387aeca5fc45e2533d1a2df6ae1ed11e8ec24425e0b1eb21fc7347b79e906d7",
+    "https-strict.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "https-strict.json": "6647f869827495b06512d7f8d87abc20e3e47bbe2ee7808234acdfa5dddc8d45",
+    "install.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "install.out": "01c64a4204f44c47bda7e0c14ffac26c5b7bb2f62cad78396380c0eac79ddd15",
+    "locked.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "locked.out": "01c64a4204f44c47bda7e0c14ffac26c5b7bb2f62cad78396380c0eac79ddd15",
+    "rtmps-actual.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "rtmps-actual.json": "386ea72282b72d39beed6b145ad1952272c7764988aa1d3916fd35dda1dcf53b",
+    "rtmps-build.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "rtmps-build.out": "ca26cfd03863b5a41b65b2d4ed4a92a0db59cbf10d6311d58a2be41932ca8f4d",
+    "rtmps-strict.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "rtmps-strict.json": "bbd915523213c0c5e79009ef0bd8c72a696108ed28290e9bd302c34ccc1a8854"
+  },
+  "rtmps_actual": {
+    "cases": [
+      {
+        "closeNotify": true,
+        "decodedBytes": 384,
+        "decodedSha256": "9a28ebe5322a0d00b8da23457bd9136f6e9bed918a11bfb40f72f099d8647e1a",
+        "media": true,
+        "mode": "publish",
+        "packetBytes": 391,
+        "packetSha256": "395764f3c49390c41c21b4f09debeb3dfe126e273b32762a5c52f6a60d6cf952",
+        "peerAckBytes": 705,
+        "wireBytes": 722
+      },
+      {
+        "media": false,
+        "mode": "bad-ca",
+        "tlsApplicationBytes": 0
+      }
+    ],
+    "externalRuntime": false,
+    "scope": "independent installed native RTMPS serial VP8 local verified publish and authenticated close, no external broadcast"
+  },
+  "rtmps_strict": {
+    "diagnostics": [],
+    "format": "wang-check/1",
+    "functions": 561,
+    "modules": 20,
+    "ok": true,
+    "ownership": "strict"
+  },
+  "runtime_after_tag_repeated": false,
+  "scope": "Independent exact installed source candidate, official Wang1.0.11 Mac ARM64 CWANG=0 synthetic localhost native only; later immutable source tag same commit. No external broadcast or physical capture.",
+  "source": {
+    "HttpsMain.wang": "8cb035c747f307e986bfd7944db8baa5ab647ca4ce1ec05212e22ba582b4443a",
+    "RtmpsMain.wang": "b68697b676995c41e2d40e4628dd2d2eddb8953a7d6531e8c74fa5726e8fe709",
+    "VerifyInstalledHttps.py": "3b13ac84c8010288c65858d7f229f2ab7c210eb1c103ece6a6ba1795676ff5fe",
+    "VerifyInstalledRtmps.py": "0b7f480079671cfa539335b337bda29a806c07cf3f66bfd75fb6411a4534c7d3",
+    "wang-toolchain.toml": "393ee1301547e9c5fb952f9daa9531eef91db7ae57c2796e5238b7bf45282af3",
+    "wang.lock": "e924104083623eb94ba3a381b825ad02a59849b369d6860a1e184930a9fc3ca9",
+    "wang.toml": "24471f62f1174991b6eac8a0b1f6ee9e6c7e8d6468a7b6489da084641fe703fc"
+  },
+  "source_commit": "ada2af4fe82e355cac23db58a89ced0b7ea60417",
+  "source_tree": "59bbf8073eb3cb09be2b13603afd377e8d7f4f86",
+  "stable_tag": "secure-v0.4.0"
+}

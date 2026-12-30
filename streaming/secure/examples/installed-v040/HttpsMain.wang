@@ -1,0 +1,17 @@
+import Secure;
+import Binary;
+fn Clock()->int64{const r=Sys.OsMonotonicMs();Assert(Json.AsBool(Json.Get(r,"ok")));return Json.AsI64(Json.Get(r,"value"));}
+fn main(){
+    const args=Os.Args();AssertEq(args.Len(),3);const endpoint=args.Get(0);const mode=args.Get(1);const der=Crypto.HexDecodeBytes(args.Get(2));Assert(endpoint.StartsWith("127.0.0.1:"));
+    const port=endpoint.Split(":").Get(1);const base="https://localhost:"+port+"/media/index.m3u8";
+    const fetch=Secure.CreateHttpsSegmentFetch(base,"segment.bin",endpoint,"localhost",1000,17,32,3000,5);Assert(fetch.Ok()&&fetch.Start(Clock(),der));
+    const data=Bytes.New(17);var at:int32=0;var last:bool=false;
+    for i in 0..4000{
+        const n=fetch.Step(Clock());if(n<0||n==2){break;}
+        if(n==1){const chunk=fetch.Take(Clock());Assert(chunk.Ok&&chunk.Offset==at as int64&&chunk.Data.Len()>0&&chunk.Data.Len()<=5&&at<=17-chunk.Data.Len());Assert(Binary.copy(data,at,chunk.Data,0,chunk.Data.Len()));at+=chunk.Data.Len();if(chunk.Last){Assert(fetch.PollHandle()<0);last=true;break;}}
+        else{Time.SleepMs(1);}
+    }
+    if(mode=="bad-ca"){Assert(at==0&&!last&&!fetch.Done()&&!fetch.Ok()&&fetch.PollHandle()<0);Io.Println("bad-ca-ok");return;}
+    Assert(mode=="range"&&last&&fetch.Done()&&at==17&&fetch.ContentLength()==17&&fetch.ResourceLength()==4096);
+    AssertEq(Crypto.HexEncode(data),Crypto.HexEncode("external-segment!".AsBytes()));Io.Println("installed-https-range-ok");
+}

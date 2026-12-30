@@ -1,0 +1,31 @@
+import Secure;
+fn Clock()->int64{const r=Sys.OsMonotonicMs();Assert(Json.AsBool(Json.Get(r,"ok")));return Json.AsI64(Json.Get(r,"value"));}
+fn Packet()->bytes{return Crypto.HexDecodeBytes("d009009d012a10001000004708858588858488020202756201fc33dc01fc6ede20fe4bbc03c003fa4be803fd9bb007f43ae40d424e7abfc4dfc80c801c807800f941e61332bfef9f95bc641fa93ed86dd0035ee7f24c9000fefb27ac7ca445f23ac6d2a1e8b8dc3ee1589884bab5303521f59be81caacfe7b9967f397c2ea6cd012440f34608f60d79ff6ff2aa6b4192ffb9257ffe4d39f7ffe39e84b5365b3fd791cddea45dc25e13f5718cb1bffb8f23ffea966ef99dbfe80fe22f5efddefe9dffaffef2f22f279f1ddffaa0d761a165feef6f4e4bbe25ffa81b46736162c17cab4c261dddfec00dfff43afef43b335ffe38e3bb71675fae35b1aaed4dcb3eff9159ff37db7ad1733c093feab7f2221412b513e5ef5bb8fddf8ed06847d8214cef79f93dffce81f53c8931ee534e64c790c6359fe186045f868d45b0cf079220d9e35ff933e077e7f3402fdbb5d1e710a921de35d9813bde767261de2d4e9e8ffdf41731285b0fe39ffff4aa762effb2246fbc805af5bfff8951779075093f4fecad86b18800");}
+fn main(){
+    const args=Os.Args();AssertEq(args.Len(),3);const endpoint=args.Get(0);const mode=args.Get(1);const ca=Crypto.HexDecodeBytes(args.Get(2));Assert(endpoint.StartsWith("127.0.0.1:"));
+    const name="localhost";Assert(mode=="publish"||mode=="bad-ca");
+    const p=Secure.CreateRtmpsPublisher(endpoint,name,"test","sample",5000);Assert(p.Ready());
+    const random=Bytes.New(1528);for i in 0..1528{random[i]=(i*19+5)%256;}
+    Assert(p.Start(1,Clock(),ca,321,987,random));
+    for i in 0..6000{if(p.Published()){break;}if(p.Step(Clock())<0){break;}Time.SleepMs(1);}
+    if(mode!="publish"){
+        Assert(!p.Published()&&p.PollHandle()<0&&p.Error()!="");
+        if(mode=="unnegotiated"){AssertEq(p.Error(),"Vp8NotNegotiated");}
+        if(mode=="bad-echo"){AssertEq(p.Error(),"HandshakeEcho");}
+        Io.Println(mode+"-ok");return;
+    }
+    Assert(p.Published()&&p.Epoch()==1&&p.SetDeadline(Clock(),4000));Assert(p.QueueVp8Sequence(1,false,6,6,6));
+    var queued:bool=false;const packet=Packet();
+    for i in 0..5000{
+        if(p.QueueVp8Keyframe(packet,16,16,41)){queued=true;break;}Assert(p.Step(Clock())>=0);Time.SleepMs(1);}
+    Assert(queued);const before=p.SentWireBytes();
+    for i in 0..5000{
+        if(p.SentWireBytes()>before&&p.PeerAcknowledgedBytes()==p.SentWireBytes()){break;}
+        Assert(p.Step(Clock())>=0);Time.SleepMs(1);
+    }
+    Assert(p.SentWireBytes()>before&&p.PeerAcknowledgedBytes()==p.SentWireBytes());Assert(!p.QueueVp8Keyframe(packet,16,16,41));Assert(p.QueueVp8End(82));
+    for i in 0..5000{if(p.VideoEnded()){break;}Assert(p.Step(Clock())>=0);Time.SleepMs(1);}
+    Assert(p.VideoEnded()&&p.BeginClose(Clock()));
+    for i in 0..5000{if(p.Done()){break;}Assert(p.Step(Clock())>=0);Time.SleepMs(1);}
+    Assert(p.Done()&&p.PollHandle()<0);Io.Println("installed-rtmps-vp8-ok");
+}
