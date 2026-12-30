@@ -149,3 +149,7 @@ Adds the already independently verified restricted VP8 keyframe decoder and isol
 ## Root package 0.7.0 stable
 
 Adds actually qualified finite Wang-profile WebM samples, generic finite nested EBML framing, independent finite VP8 SimpleBlock extraction and explicit RGBA8→I420 BT.601 limited integer conversion. Actual official Wang1.0.11 strict0 (372/19), 46 tests each Source/WBC/native, zero unsupported/skipped. Actual independent installed consumer strict375/20 and1×3 passed. [Stable source v0.7.0](https://github.com/neko233-com/wang-av/releases/tag/v0.7.0) exact3b469b2cbe811442bd36b12976ec3390502b2dfa; branch runtime not repeated after tagging. Optional streaming/native components independently versioned. No full WebM, lacing/live/inter or complete video player/broadcast/colour management claim.
+
+## Explicit tight I420 to opaque RGBA8 inverse (development source)
+
+`Av.I420ToRgba8Bt601Limited` uses a deterministic limited BT.601 integer matrix, nearest 2×2 chroma, clip after conversion (including out-of-nominal source bytes), opaque alpha255 and exact even geometry/input/output bounds. Actual old forward2 + inverse2 each three modes and seven independent reference vectors. No display colour-management, alpha recovery or generic decoder claim. [Scope](docs/I420Inverse.md). Stable AV0.7 predates this inverse source.

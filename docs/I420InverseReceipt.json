@@ -1,0 +1,86 @@
+{
+  "compilerSha256": "da1e03b7ec26f5a51114ba8cb23aaad987791f16a361fcdc2c4cd2a0422f9f9b",
+  "externalRuntime": false,
+  "files": {
+    "scripts/I420InverseReference.py": "f464d52814521d7d421fec1d5b5bbbddba65175ea85d8adf670d93774f163a06",
+    "src/Av.wang": "72daaf94f4c380ae36465a6802d93d23ccd4d6062c1011474e6a8c72d54202d6",
+    "src/I420Color.wang": "de512fb5dbccdae0a74ae89f7a70b52db44a1a9f5418a65a3a540a6dde02eb88",
+    "tests/I420Color.test.wang": "a7aa97eba8e42dca5ada7331e46fb57800da65cec4007a43d4c9bc3b23dc25af",
+    "wang.lock": "0da12978087afbd45e8fc0f8529f185ad44c7ba92269c37048cfe557e7ad6bda"
+  },
+  "format": "wang-av.I420Inverse/1",
+  "nativeCases": 4,
+  "newInverseCases": 2,
+  "oldForwardCases": 2,
+  "oracle": {
+    "cases": [
+      {
+        "height": 2,
+        "i420": "101010108080",
+        "rgba": "000000ff000000ff000000ff000000ff",
+        "width": 2
+      },
+      {
+        "height": 2,
+        "i420": "ebebebeb8080",
+        "rgba": "ffffffffffffffffffffffffffffffff",
+        "width": 2
+      },
+      {
+        "height": 2,
+        "i420": "525252525af0",
+        "rgba": "ff0100ffff0100ffff0100ffff0100ff",
+        "width": 2
+      },
+      {
+        "height": 2,
+        "i420": "29292929f06e",
+        "rgba": "0000ffff0000ffff0000ffff0000ffff",
+        "width": 2
+      },
+      {
+        "height": 2,
+        "i420": "529029eb2a252a4969a18177",
+        "rgba": "4e551eff979d67ff0f1860fff1f9ffff202600ff1a2100ff101961ff343d85ff",
+        "width": 4
+      },
+      {
+        "height": 2,
+        "i420": "0001feff00ff",
+        "rgba": "b80000ffb90000ffffe013ffffe114ff",
+        "width": 2
+      },
+      {
+        "height": 4,
+        "i420": "102030405060708090a0b0c0d0e0f0001011223344556677",
+        "rgba": "005d00ff006f00ff007400ff008600ff00a700ff00ba00ff2bbe00ff3ed100ff6bcf00ff7ee100fface01fffbef232ffb6ff22ffc9ff35fff6ff6aff001300ff",
+        "width": 4
+      }
+    ],
+    "scope": "seven independent integer floor/clamp fixtures; no device or color management"
+  },
+  "raw": {
+    "inverse-reference.json": "ca7d2b6ed191b090db44003bcb1a3ccc56b1bcdb5e44bede8b749ee58c5dbf98",
+    "locked.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "locked.out": "df212096cbd8eb54f45306f2e91e3db1d5f67a2f260f85fab43842bd3afe6092",
+    "native.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "native.out": "c3add5ace815703497b4aa03ee90406eed8c3dfbca2f8db97db03c512480b710",
+    "source.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "source.out": "59ade29aa5f8aba7f1f3eb42f6842a02f8386413e68d7de6950d307e42717e60",
+    "strict.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "strict.json": "d8d9aa6773f4d59d716b39a84951896fda1444e24e183c9561df37fe2220452f",
+    "wbc.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "wbc.out": "25a0b65e62ffbed82fe9e0095b558f691e22285a677dc6882fa0ab220fa36f25"
+  },
+  "scope": "explicit tight I420 nearest chroma BT601 integer matrix to opaque RGBA8, source-only development",
+  "sourceCases": 4,
+  "strict": {
+    "diagnostics": [],
+    "format": "wang-check/1",
+    "functions": 376,
+    "modules": 19,
+    "ok": true,
+    "ownership": "strict"
+  },
+  "wbcCases": 4
+}

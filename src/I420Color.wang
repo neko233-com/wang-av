@@ -28,3 +28,26 @@ pub fn Rgba8ToI420Bt601Limited(rgba:bytes,width:int32,height:int32,matteRgb:int3
     }}
     return new I420Frame{Ok:true,Error:"",I420:out,Width:width,Height:height};
 }
+
+// Explicit limited-range BT.601 matrix, nearest 2x2 chroma, opaque output.
+// Full byte-domain input is accepted; below-black/above-white and out-of-
+// nominal-range chroma are transformed without preclamp, then RGB clipped.
+pub class RgbaFrame{readonly Ok:bool;readonly Error:string;readonly Rgba:bytes;readonly Width:int32;readonly Height:int32;}
+fn BadRgba(e:string)->RgbaFrame{return new RgbaFrame{Ok:false,Error:e,Rgba:Bytes.New(0),Width:0,Height:0};}
+fn ClipRoundedMatrix(n:int32)->int32{if(n<=0){return 0;}if(n>=65280){return 255;}return n/256;}
+pub fn I420ToRgba8Bt601Limited(i420:bytes,width:int32,height:int32,maxPixels:int64,maxOutputBytes:int32)->RgbaFrame{
+    if(width<2||height<2||width>16382||height>16382||width%2!=0||height%2!=0){return BadRgba("EvenDimensions");}
+    const pixels=(width as int64)*(height as int64);if(maxPixels<1||pixels>maxPixels||pixels>16777216){return BadRgba("PixelLimit");}
+    if(i420.Len() as int64!=pixels+pixels/2){return BadRgba("I420Length");}
+    const output=pixels*4;if(maxOutputBytes<1||output>maxOutputBytes as int64){return BadRgba("OutputLimit");}
+    const count=pixels as int32;const plane=count/4;const out=Bytes.New(output as int32);
+    for y in 0..height{for x in 0..width{
+        const at=y*width+x;const uv=(y/2)*(width/2)+x/2;
+        const c=(i420[at] as int32)-16;const d=(i420[count+uv] as int32)-128;const e=(i420[count+plane+uv] as int32)-128;
+        const base=298*c+128;const raw=at*4;
+        // Negative matrix numerators clip to zero before integer division;
+        // positive rounding is exact floor, including saturation to 255.
+        out[raw]=ClipRoundedMatrix(base+409*e);out[raw+1]=ClipRoundedMatrix(base-100*d-208*e);out[raw+2]=ClipRoundedMatrix(base+516*d);out[raw+3]=255;
+    }}
+    return new RgbaFrame{Ok:true,Error:"",Rgba:out,Width:width,Height:height};
+}

@@ -10,3 +10,17 @@ import "../src/Av.wang" as Color;
     const raw=Crypto.HexDecodeBytes("01020300aabbcc0001020300aabbcc00");const c=Color.Rgba8ToI420Bt601Limited(raw,2,2,0x112233,4,6);Assert(c.Ok);AssertEq(Crypto.HexEncode(c.I420),"2a2a2a2a8a77");
     AssertEq(Crypto.HexEncode(raw),"01020300aabbcc0001020300aabbcc00");Assert(!Color.Rgba8ToI420Bt601Limited(raw,3,2,0,6,9).Ok);Assert(!Color.Rgba8ToI420Bt601Limited(raw,2,2,-1,4,6).Ok);Assert(!Color.Rgba8ToI420Bt601Limited(raw,2,2,0,3,6).Ok);Assert(!Color.Rgba8ToI420Bt601Limited(raw,2,2,0,4,5).Ok);Assert(!Color.Rgba8ToI420Bt601Limited(raw.Slice(0,15),2,2,0,4,6).Ok);
 }
+@Test fn ExactInverseBt601NearestChroma(){
+    AssertEq(Crypto.HexEncode(Color.I420ToRgba8Bt601Limited(Crypto.HexDecodeBytes("101010108080"),2,2,4,16).Rgba),"000000ff000000ff000000ff000000ff");
+    AssertEq(Crypto.HexEncode(Color.I420ToRgba8Bt601Limited(Crypto.HexDecodeBytes("ebebebeb8080"),2,2,4,16).Rgba),"ffffffffffffffffffffffffffffffff");
+    AssertEq(Crypto.HexEncode(Color.I420ToRgba8Bt601Limited(Crypto.HexDecodeBytes("525252525af0"),2,2,4,16).Rgba),"ff0100ffff0100ffff0100ffff0100ff");
+    AssertEq(Crypto.HexEncode(Color.I420ToRgba8Bt601Limited(Crypto.HexDecodeBytes("29292929f06e"),2,2,4,16).Rgba),"0000ffff0000ffff0000ffff0000ffff");
+    const p=Color.I420ToRgba8Bt601Limited(Crypto.HexDecodeBytes("529029eb2a252a4969a18177"),4,2,8,32);Assert(p.Ok&&p.Width==4&&p.Height==2);AssertEq(Crypto.HexEncode(p.Rgba),"4e551eff979d67ff0f1860fff1f9ffff202600ff1a2100ff101961ff343d85ff");
+    AssertEq(Crypto.HexEncode(Color.I420ToRgba8Bt601Limited(Crypto.HexDecodeBytes("0001feff00ff"),2,2,4,16).Rgba),"b80000ffb90000ffffe013ffffe114ff");
+    AssertEq(Crypto.HexEncode(Color.I420ToRgba8Bt601Limited(Crypto.HexDecodeBytes("102030405060708090a0b0c0d0e0f0001011223344556677"),4,4,16,64).Rgba),"005d00ff006f00ff007400ff008600ff00a700ff00ba00ff2bbe00ff3ed100ff6bcf00ff7ee100fface01fffbef232ffb6ff22ffc9ff35fff6ff6aff001300ff");
+}
+@Test fn InverseCapsDetachedAndExactGeometry(){
+    const input=Crypto.HexDecodeBytes("529029eb2a252a4969a18177");const p=Color.I420ToRgba8Bt601Limited(input,4,2,8,32);Assert(p.Ok&&p.Rgba.Len()==32);AssertEq(Crypto.HexEncode(input),"529029eb2a252a4969a18177");
+    Assert(!Color.I420ToRgba8Bt601Limited(input,3,2,8,32).Ok);Assert(!Color.I420ToRgba8Bt601Limited(input,4,2,7,32).Ok);Assert(!Color.I420ToRgba8Bt601Limited(input,4,2,8,31).Ok);Assert(!Color.I420ToRgba8Bt601Limited(input.Slice(0,11),4,2,8,32).Ok);Assert(!Color.I420ToRgba8Bt601Limited(Bytes.New(13),4,2,8,32).Ok);
+    const bad=Color.I420ToRgba8Bt601Limited(input,16382,16382,268369924,2147483647);Assert(!bad.Ok&&bad.Rgba.Len()==0&&bad.Width==0&&bad.Height==0);
+}

@@ -856,3 +856,5 @@ pub fn CreateEbmlReader(maxStream:int64,maxElement:int64,maxElements:int32,maxDe
 pub fn CreateWebmSimpleVideoReader(maxStream:int64,maxMetadata:int64,maxElements:int32,maxSamples:int32,maxSample:int32,maxChunk:int32)->SimpleBlockVideo.SimpleVideoReader{return SimpleBlockVideo.CreateSimpleVideoReader(maxStream,maxMetadata,maxElements,maxSamples,maxSample,maxChunk);}
 
 pub fn Rgba8ToI420Bt601Limited(rgba:bytes,width:int32,height:int32,matteRgb:int32,maxPixels:int64,maxOutputBytes:int32)->I420Color.I420Frame{return I420Color.Rgba8ToI420Bt601Limited(rgba,width,height,matteRgb,maxPixels,maxOutputBytes);}
+
+pub fn I420ToRgba8Bt601Limited(i420:bytes,width:int32,height:int32,maxPixels:int64,maxOutputBytes:int32)->I420Color.RgbaFrame{return I420Color.I420ToRgba8Bt601Limited(i420,width,height,maxPixels,maxOutputBytes);}
