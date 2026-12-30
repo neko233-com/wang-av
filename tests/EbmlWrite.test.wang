@@ -1,0 +1,15 @@
+import "../src/Av.wang" as Av;
+@Test fn CanonicalFiniteHeaderAndVirtualSizes(){
+    AssertEq(Av.FiniteEbmlElementSize(0x80,0),2);AssertEq(Av.FiniteEbmlElementSize(0x407f,126),129);AssertEq(Av.FiniteEbmlElementSize(0x203fff,127),132);AssertEq(Av.FiniteEbmlElementSize(0x101fffff,16382),16388);AssertEq(Av.FiniteEbmlElementSize(0x101fffff,16383),16390);
+    AssertEq(Av.FiniteEbmlElementSize(0x1ffffffe,72057594037927934),72057594037927946);AssertEq(Av.FiniteEbmlElementSize(0x80,72057594037927935),-1);
+    const a=Bytes.New(130);AssertEq(Av.WriteFiniteEbmlHeader(a,0,0xa3,127),3);AssertEq(Crypto.HexEncode(a.Slice(0,3)),"a3407f");
+    const b=Bytes.New(9);AssertEq(Av.WriteFiniteEbmlHeader(b,0,0x1a45dfa3,4),5);AssertEq(Crypto.HexEncode(b),"1a45dfa38400000000");
+    AssertEq(Av.WriteFiniteEbmlHeader(b,5,0xe7,2),7);AssertEq(Crypto.HexEncode(b),"1a45dfa384e7820000");
+}
+@Test fn CheckedUintBinaryAndNoPartialWrites(){
+    const out=Bytes.New(24);AssertEq(Av.WriteFiniteEbmlUInt(out,0,0xe7,4660,2),4);AssertEq(Av.WriteFiniteEbmlBinary(out,4,0x86,Crypto.HexDecodeBytes("565f565038")),11);AssertEq(Av.WriteFiniteEbmlUInt(out,11,0x9b,9223372036854775807,8),21);AssertEq(Av.WriteFiniteEbmlBinary(out,21,0x80,Bytes.New(0)),23);
+    AssertEq(Crypto.HexEncode(out),"e78212348685565f5650389b887fffffffffffffff808000");const before=Crypto.HexEncode(out);
+    AssertEq(Av.WriteFiniteEbmlHeader(out,0,0xff,0),-1);AssertEq(Av.WriteFiniteEbmlHeader(out,0,0x4001,0),-1);AssertEq(Av.WriteFiniteEbmlHeader(out,0,0x7fff,0),-1);AssertEq(Av.WriteFiniteEbmlHeader(out,0,0x203ffe,0),-1);AssertEq(Av.WriteFiniteEbmlHeader(out,0,0x1fffffff,0),-1);AssertEq(Av.WriteFiniteEbmlHeader(out,0,-1,0),-1);
+    AssertEq(Av.WriteFiniteEbmlHeader(out,0,0xa3,-1),-1);AssertEq(Av.WriteFiniteEbmlHeader(out,0,0xa3,72057594037927934),-1);AssertEq(Av.WriteFiniteEbmlHeader(out,-1,0xa3,0),-1);AssertEq(Av.WriteFiniteEbmlHeader(out,23,0xa3,0),-1);AssertEq(Av.WriteFiniteEbmlHeader(out,0,0xa3,23),-1);
+    AssertEq(Av.WriteFiniteEbmlUInt(out,0,0xe7,-1,1),-1);AssertEq(Av.WriteFiniteEbmlUInt(out,0,0xe7,256,1),-1);AssertEq(Av.WriteFiniteEbmlUInt(out,0,0xe7,0,0),-1);AssertEq(Av.WriteFiniteEbmlUInt(out,0,0xe7,0,9),-1);AssertEq(Av.WriteFiniteEbmlBinary(out,22,0x86,Crypto.HexDecodeBytes("01")),-1);AssertEq(Crypto.HexEncode(out),before);
+}

@@ -9,8 +9,13 @@ pub fn ReadFiniteSize(b:bytes,at:int32,w:int32,shortest:bool)->int64{
     return n;
 }
 
+pub fn IdWidth(id:int64)->int32{
+    if(id>=0x80&&id<=0xFE){return 1;}if(id>=0x407F&&id<=0x7FFE){return 2;}
+    if(id>=0x203FFF&&id<=0x3FFFFE){return 3;}if(id>=0x101FFFFF&&id<=0x1FFFFFFE){return 4;}return 0;
+}
+
 pub fn ReadId(b:bytes,at:int32,w:int32)->int64{
     if(w<1||w>4||at<0||at>b.Len()||w>b.Len()-at||VintWidth(b[at] as int32)!=w){return -1;}
     var id:int64=0;for i in 0..w{id=id*256+(b[at+i] as int64);}
-    if(w==1&&(id<0x80||id>0xfe)||w==2&&(id<0x407f||id>0x7ffe)||w==3&&(id<0x203fff||id>0x3ffffe)||w==4&&(id<0x101fffff||id>0x1ffffffe)){return -1;}return id;
+    if(IdWidth(id)!=w){return -1;}return id;
 }

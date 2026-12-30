@@ -1,0 +1,30 @@
+// Sole bounded finite EBML size/header/uint/binary writer shared with WebM.
+// No allocation or external I/O, all public writes preflight full extent.
+import "./EbmlWire.wang" as EbmlWire;
+pub fn IdWidth(id:int64)->int32{return EbmlWire.IdWidth(id);}
+fn SizeWidth(n:int64)->int32{
+    if(n<0||n>72057594037927934){return 0;}var width:int32=1;var limit:int64=128;
+    while(n>=limit-1){width+=1;limit*=128;}return width;
+}
+pub fn ElementSizeByWidth(idWidth:int32,n:int64)->int64{
+    const width=SizeWidth(n);if(idWidth<1||idWidth>4||width==0){return -1;}return idWidth as int64+width as int64+n;
+}
+pub fn ElementSize(id:int64,n:int64)->int64{return ElementSizeByWidth(IdWidth(id),n);}
+fn WriteBe(var out:bytes,at:int32,width:int32,value:int64){var n=value;for i in 0..width{out[at+width-1-i]=(n%256) as int32;n/=256;}}
+// Header returns the payload start. The full declared element (not only its
+// header) must fit the caller-owned output. Invalid input leaves out unchanged.
+pub fn Header(var out:bytes,at:int32,id:int64,idWidth:int32,n:int64)->int32{
+    const width=SizeWidth(n);if(idWidth==0||idWidth!=IdWidth(id)||width==0||at<0||at>out.Len()){return -1;}
+    const size=ElementSizeByWidth(idWidth,n);if(size>(out.Len()-at) as int64){return -1;}
+    var marker:int64=1;for i in 0..width{marker*=128;}WriteBe(out,at,idWidth,id);WriteBe(out,at+idWidth,width,marker+n);return at+idWidth+width;
+}
+fn UIntFits(value:int64,width:int32)->bool{
+    if(value<0||width<1||width>8){return false;}if(width==8){return true;}
+    var limit:int64=1;for i in 0..width{limit*=256;}return value<limit;
+}
+pub fn UInt(var out:bytes,at:int32,id:int64,idWidth:int32,value:int64,width:int32)->int32{
+    if(!UIntFits(value,width)){return -1;}const payload=Header(out,at,id,idWidth,width as int64);if(payload<0){return -1;}WriteBe(out,payload,width,value);return payload+width;
+}
+pub fn CopyData(var out:bytes,at:int32,id:int64,idWidth:int32,source:bytes)->int32{
+    const payload=Header(out,at,id,idWidth,source.Len() as int64);if(payload<0){return -1;}for i in 0..source.Len(){out[payload+i]=source[i] as int32;}return payload+source.Len();
+}

@@ -157,3 +157,7 @@ Adds actually qualified finite Wang-profile WebM samples, generic finite nested 
 ## Timed finite WebM restricted VP8 playback (development source)
 
 `Av.CreateWebmVp8Playback` composes the existing finite one-track SimpleBlock reader, restricted VP8 decoder and explicit I420→opaque RGBA8 inverse. Checked caller monotonic ns/first PTS anchor, bounded one pending detached packet, early wait/explicit backpressure and terminal cancel/Finish; exact metadata duration only. Three genuine generated independent admitted keyframes, exact actual independent decoded RGBA/PTS and affected4×3. Original general packet explicitly refused. No full WebM/VP8 player, audio, rendering or display claim. [Scope](docs/WebmPlayback.md).
+
+## Checked finite EBML write primitives (development source)
+
+`Av.FiniteEbmlElementSize`, `WriteFiniteEbmlHeader`, `WriteFiniteEbmlUInt`, `WriteFiniteEbmlBinary` use the sole shared existing WebM writer arithmetic, canonical ID and shortest finite sizes, full caller output extent before mutation, no allocation or I/O. Exact old 1551-byte video-only mux byte identity; affected14×3 all actual. Caller owns exclusive output/disjoint input and element schema; no generic Matroska/audio mux yet. [Scope](docs/EbmlWrite.md).

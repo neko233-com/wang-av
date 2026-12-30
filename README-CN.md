@@ -136,3 +136,7 @@ VP9/AV1/帧间编码，不验证全部熵编码。调用方必须提供真实压
 ## 有限 WebM 受限 VP8 定时播放（开发源码）
 
 `Av.CreateWebmVp8Playback` 复用有限单视频轨 SimpleBlock 读取、受限 VP8 解码、I420 到不透明 RGBA8。显式调用方单调纳秒时钟及首帧 PTS 锚定，检查溢出、单个待取包、提前等待、背压、取消和完整结束。实际三个 Wang 编码包经独立开发验证封装及解码，RGBA 和时间戳一致；受影响4项三种模式全通过。原通用 VP8 包仍明确拒绝。不是通用 WebM/VP8 播放器、音频、渲染或物理显示验证。[范围](docs/WebmPlayback.md)。
+
+## 有限 EBML 检查写入原语（开发源码）
+
+`Av.FiniteEbmlElementSize`、`WriteFiniteEbmlHeader`、`WriteFiniteEbmlUInt`、`WriteFiniteEbmlBinary` 复用单一写入实现，规范 ID、最短有限长度，写入前检查完整元素容量，拒绝不产生部分写入；调用方持有独占输出及独立输入，无分配、无 I/O。原视频 WebM 1551B 封装逐字节完全一致；受影响14项三种模式实际全通过。[范围](docs/EbmlWrite.md)。不是通用 Matroska 或音频轨道封装。

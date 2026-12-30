@@ -1,6 +1,8 @@
 // Finite WebM mux for pre-encoded visible intra-only VP8 packets.
 // No video encoder/decoder. Input is real VP8, not RGBA or IVF headers.
 
+import "./EbmlWrite.wang" as EbmlWrite;
+
 pub class WebmMuxed {
     Ok: bool;
     Error: string;
@@ -18,44 +20,10 @@ fn Reject(code:string)->WebmMuxed {
     return new WebmMuxed{Ok:false,Error:code,Data:Bytes.New(0),Width:0,Height:0,FrameCount:0,FpsNumerator:0,FpsDenominator:0,DurationTicks:0,TimestampScaleNs:1000000};
 }
 
-// Known sizes never use the all-one VINT_DATA sentinel. All callers have
-// already admitted their bounded int32 output layout. EBML IDs are assigned
-// canonical widths independently of data-size VINT width.
-fn SizeWidth(n:int64)->int32 {
-    var width:int32=1;var limit:int64=128;
-    while(n>=limit-1){width+=1;limit*=128;}
-    return width;
-}
-fn ElementSize(idWidth:int32,n:int64)->int64 {
-    return idWidth as int64+SizeWidth(n) as int64+n;
-}
-// The preflight proves each nonnegative value fits the specified width.
-fn WriteBe(var out:bytes,at:int32,width:int32,value:int64){
-    var n=value;
-    for i in 0..width{
-        out[at+width-1-i]=(n%256) as int32;
-        n/=256;
-    }
-}
-fn Header(var out:bytes,at:int32,id:int64,idWidth:int32,n:int64)->int32 {
-    const width=SizeWidth(n);var marker:int64=1;
-    for i in 0..width{marker*=128;}
-    WriteBe(out,at,idWidth,id);WriteBe(out,at+idWidth,width,marker+n);
-    return at+idWidth+width;
-}
-fn UInt(var out:bytes,at:int32,id:int64,idWidth:int32,n:int64,width:int32)->int32 {
-    const payload=Header(out,at,id,idWidth,width as int64);
-    WriteBe(out,payload,width,n);return payload+width;
-}
-fn CopyData(var out:bytes,at:int32,id:int64,idWidth:int32,source:bytes)->int32 {
-    const payload=Header(out,at,id,idWidth,source.Len() as int64);
-    for i in 0..source.Len(){out[payload+i]=source[i] as int32;}
-    return payload+source.Len();
-}
 fn Seek(var out:bytes,at:int32,targetId:int64,position:int64)->int32 {
-    const payload=Header(out,at,0x4DBB,2,18);
-    const id=UInt(out,payload,0x53AB,2,targetId,4);
-    return UInt(out,id,0x53AC,2,position,8);
+    const payload=EbmlWrite.Header(out,at,0x4DBB,2,18);
+    const id=EbmlWrite.UInt(out,payload,0x53AB,2,targetId,4);
+    return EbmlWrite.UInt(out,id,0x53AC,2,position,8);
 }
 
 // Only the VP8 encoded envelope, not an entropy decode. This lane accepts
@@ -75,14 +43,14 @@ pub fn ValidVisibleVp8Envelope(frame:bytes,validBytes:int32,width:int32,height:i
 fn GroupPayload(packetBytes:int64)->int64 {
     // A1 Block payload: track VINT1, relative signed16, flags1, packet;
     // 9B BlockDuration has one-byte ID/size and eight-byte integer.
-    return ElementSize(1,packetBytes+4)+10;
+    return EbmlWrite.ElementSizeByWidth(1,packetBytes+4)+10;
 }
 fn ClusterPayload(packetBytes:int64)->int64 {
     // E7 Timestamp: ID1 + size1 + uint8 (ten bytes), then one BlockGroup.
-    return 10+ElementSize(1,GroupPayload(packetBytes));
+    return 10+EbmlWrite.ElementSizeByWidth(1,GroupPayload(packetBytes));
 }
 fn ClusterSize(packetBytes:int64)->int64 {
-    return ElementSize(4,ClusterPayload(packetBytes));
+    return EbmlWrite.ElementSizeByWidth(4,ClusterPayload(packetBytes));
 }
 
 pub fn MuxWebmVp8Intra(packets:[bytes],width:int32,height:int32,fpsNumerator:int32,fpsDenominator:int32,maxOutputBytes:int32,maxClusterBytes:int32)->WebmMuxed {
@@ -99,7 +67,7 @@ pub fn MuxWebmVp8Intra(packets:[bytes],width:int32,height:int32,fpsNumerator:int
     // Fixed small cue point: CueTime uint8 total10, CueTrackPositions15,
     // CuePoint header2 -> 27 bytes. No per-frame metadata array.
     if(count>maxOutputBytes as int64/27){return Reject("OutputLimit");}
-    const cuesPayload:int64=count*27;const cuesSize:int64=ElementSize(4,cuesPayload);
+    const cuesPayload:int64=count*27;const cuesSize:int64=EbmlWrite.ElementSizeByWidth(4,cuesPayload);
     const prefix:int64=149+cuesSize; // SeekHead68 + Info44 + Tracks37 + Cues
     if(prefix>maxOutputBytes as int64){return Reject("OutputLimit");}
     var clusterBytes:int64=0;var floor:int64=0;var rem:int64=0;var duration:int64=0;
@@ -118,53 +86,53 @@ pub fn MuxWebmVp8Intra(packets:[bytes],width:int32,height:int32,fpsNumerator:int
         if(next<=duration){return Reject("FrameRateNotRepresentable");}duration=next;
     }
     const segmentPayload:int64=prefix+clusterBytes;
-    const total:int64=36+ElementSize(4,segmentPayload);
+    const total:int64=36+EbmlWrite.ElementSizeByWidth(4,segmentPayload);
     if(total>maxOutputBytes as int64){return Reject("OutputLimit");}
     var out=Bytes.New(total as int32);
-    var at:int32=Header(out,0,0x1A45DFA3,4,31); // EBML finite header
-    at=UInt(out,at,0x4286,2,1,1);at=UInt(out,at,0x42F7,2,1,1);
-    at=UInt(out,at,0x42F2,2,4,1);at=UInt(out,at,0x42F3,2,8,1);
-    at=UInt(out,at,0x4282,2,0x7765626d,4); // textual webm bytes
-    at=UInt(out,at,0x4287,2,4,1);at=UInt(out,at,0x4285,2,2,1);
+    var at:int32=EbmlWrite.Header(out,0,0x1A45DFA3,4,31); // EBML finite header
+    at=EbmlWrite.UInt(out,at,0x4286,2,1,1);at=EbmlWrite.UInt(out,at,0x42F7,2,1,1);
+    at=EbmlWrite.UInt(out,at,0x42F2,2,4,1);at=EbmlWrite.UInt(out,at,0x42F3,2,8,1);
+    at=EbmlWrite.UInt(out,at,0x4282,2,0x7765626d,4); // textual webm bytes
+    at=EbmlWrite.UInt(out,at,0x4287,2,4,1);at=EbmlWrite.UInt(out,at,0x4285,2,2,1);
     if(at!=36){return Reject("InternalLayout");}
-    const segment:int32=Header(out,at,0x18538067,4,segmentPayload);
-    at=Header(out,segment,0x114D9B74,4,63); // SeekHead
+    const segment:int32=EbmlWrite.Header(out,at,0x18538067,4,segmentPayload);
+    at=EbmlWrite.Header(out,segment,0x114D9B74,4,63); // SeekHead
     at=Seek(out,at,0x1549A966,68);at=Seek(out,at,0x1654AE6B,112);at=Seek(out,at,0x1C53BB6B,149);
     if(at!=segment+68){return Reject("InternalLayout");}
-    at=Header(out,at,0x1549A966,4,39); // Info
-    at=UInt(out,at,0x2AD7B1,3,1000000,4);
-    at=UInt(out,at,0x4489,2,Math.Float64ToBits(duration as float64) as int64,8); // Duration in ticks as Float64 bits
+    at=EbmlWrite.Header(out,at,0x1549A966,4,39); // Info
+    at=EbmlWrite.UInt(out,at,0x2AD7B1,3,1000000,4);
+    at=EbmlWrite.UInt(out,at,0x4489,2,Math.Float64ToBits(duration as float64) as int64,8); // Duration in ticks as Float64 bits
     const app=Crypto.HexDecodeBytes("77616e672d6176"); // wang-av
-    at=CopyData(out,at,0x4D80,2,app);at=CopyData(out,at,0x5741,2,app);
+    at=EbmlWrite.CopyData(out,at,0x4D80,2,app);at=EbmlWrite.CopyData(out,at,0x5741,2,app);
     if(at!=segment+112){return Reject("InternalLayout");}
-    at=Header(out,at,0x1654AE6B,4,32);at=Header(out,at,0xAE,1,30);
-    at=UInt(out,at,0xD7,1,1,1);at=UInt(out,at,0x73C5,2,1,1);
-    at=UInt(out,at,0x83,1,1,1);at=UInt(out,at,0x9C,1,0,1);
+    at=EbmlWrite.Header(out,at,0x1654AE6B,4,32);at=EbmlWrite.Header(out,at,0xAE,1,30);
+    at=EbmlWrite.UInt(out,at,0xD7,1,1,1);at=EbmlWrite.UInt(out,at,0x73C5,2,1,1);
+    at=EbmlWrite.UInt(out,at,0x83,1,1,1);at=EbmlWrite.UInt(out,at,0x9C,1,0,1);
     const codec=Crypto.HexDecodeBytes("565f565038"); // V_VP8, no CodecPrivate
-    at=CopyData(out,at,0x86,1,codec);
-    at=Header(out,at,0xE0,1,8);at=UInt(out,at,0xB0,1,width as int64,2);at=UInt(out,at,0xBA,1,height as int64,2);
+    at=EbmlWrite.CopyData(out,at,0x86,1,codec);
+    at=EbmlWrite.Header(out,at,0xE0,1,8);at=EbmlWrite.UInt(out,at,0xB0,1,width as int64,2);at=EbmlWrite.UInt(out,at,0xBA,1,height as int64,2);
     if(at!=segment+149){return Reject("InternalLayout");}
-    var cue:int32=Header(out,at,0x1C53BB6B,4,cuesPayload);
+    var cue:int32=EbmlWrite.Header(out,at,0x1C53BB6B,4,cuesPayload);
     var cluster:int32=segment+(prefix as int32);
     floor=0;rem=0;var pts:int64=0;
     for i in 0..packets.Len(){
         const packet=packets.Get(i);const n:int64=packet.Len() as int64;
         const clusterStart:int32=cluster;
-        cue=Header(out,cue,0xBB,1,25);cue=UInt(out,cue,0xB3,1,pts,8);
-        cue=Header(out,cue,0xB7,1,13);cue=UInt(out,cue,0xF7,1,1,1);
-        cue=UInt(out,cue,0xF1,1,(clusterStart-segment) as int64,8);
+        cue=EbmlWrite.Header(out,cue,0xBB,1,25);cue=EbmlWrite.UInt(out,cue,0xB3,1,pts,8);
+        cue=EbmlWrite.Header(out,cue,0xB7,1,13);cue=EbmlWrite.UInt(out,cue,0xF7,1,1,1);
+        cue=EbmlWrite.UInt(out,cue,0xF1,1,(clusterStart-segment) as int64,8);
         rem+=remainderStep;var inc:int64=step;
         if(rem>=rate){rem-=rate;inc+=1;}floor+=inc;
         var next:int64=floor;if(rem>=(rate+1)/2){next+=1;}
-        cluster=Header(out,cluster,0x1F43B675,4,ClusterPayload(n));
-        cluster=UInt(out,cluster,0xE7,1,pts,8);
-        cluster=Header(out,cluster,0xA0,1,GroupPayload(n));
-        cluster=Header(out,cluster,0xA1,1,n+4);
+        cluster=EbmlWrite.Header(out,cluster,0x1F43B675,4,ClusterPayload(n));
+        cluster=EbmlWrite.UInt(out,cluster,0xE7,1,pts,8);
+        cluster=EbmlWrite.Header(out,cluster,0xA0,1,GroupPayload(n));
+        cluster=EbmlWrite.Header(out,cluster,0xA1,1,n+4);
         out[cluster]=129; // TrackNumber VINT 0x81; relative timestamp and flags zero from Bytes.New
         cluster+=4;
         for j in 0..packet.Len(){out[cluster+j]=packet[j] as int32;}
         cluster+=packet.Len();
-        cluster=UInt(out,cluster,0x9B,1,next-pts,8); // exact block duration, no ReferenceBlock -> actual intra
+        cluster=EbmlWrite.UInt(out,cluster,0x9B,1,next-pts,8); // exact block duration, no ReferenceBlock -> actual intra
         if((cluster-clusterStart) as int64!=ClusterSize(n)){return Reject("InternalLayout");}
         pts=next;
     }

@@ -34,3 +34,8 @@ fn Feed(raw:bytes,chunkSize:int32,maxFrames:int32,maxSample:int32)->int32{
     const c=Webm.CreateWebmDemux(4096,3,391,1551);const e=c.Push(raw,0);Assert(e.Ok&&c.PendingSample());Assert(c.Cancel()&&!c.Take().Ok&&!c.Finish());
     const trailing=Bytes.New(1552);for i in 0..1551{trailing[i]=raw[i];}trailing[1551]=1;AssertEq(Feed(trailing,9,3,391),-1);
 }
+@Test fn SameOriginalFiniteMuxBytesAfterWriterRefactor(){
+    const original=Raw();const first=original.Slice(303,694);const second=original.Slice(730,1121);const third=original.Slice(1157,1541);
+    const m=Webm.MuxWebmVp8Intra([first,second,third],16,16,30000,1001,65536,16384);Assert(m.Ok&&m.Data.Len()==1551&&m.FrameCount==3&&m.DurationTicks==100&&m.TimestampScaleNs==1000000);
+    AssertEq(Crypto.HexEncode(m.Data),Crypto.HexEncode(original));AssertEq(Crypto.Sha256Hex(Crypto.HexEncode(m.Data)),"7dfec375bb02cbf50fcf6bbb939c8a19bbe3d229fa50ccf83677a2d59d686df3");
+}
