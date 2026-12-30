@@ -158,3 +158,7 @@ VP9/AV1/帧间编码，不验证全部熵编码。调用方必须提供真实压
 ### 开发源码：同一 init 的 HLS fMP4 顺序轨道时钟
 
 [CreateFmp4TrackTimeline](docs/Fmp4TrackTimeline.md) 复用唯一 init 与增量片段解析，精确清单 map、字节范围、序号/attempt，同轨 DTS==PTS，精确整型微秒时长。PrepareFinish 只验证；调用方显式唯一 Ack，检查实际 LastAck 回执后 CommitPrepared。失败前缀必须丢弃、不得推断进度，不宣称跨 owner 原子事务。受影响24项三种模式实际通过，独立真实连续两片合成不透明 fMP4 且第二片重试，精确2秒。不代表网络、编解码、重排、DRM 或通用播放，稳定 AV0.8 不变。
+
+## 根包 0.9.0 候选版本
+
+统一新增范围：有界 HLS 媒体清单游标、单轨自包含空样本表 fMP4 init 元数据/明确不透明样本条目标识、无舍入整型时长换算、同一 init 的顺序片段轨道时钟。PrepareFinish 后由调用方执行唯一 Cursor.Ack，再检查实际 LastAck 回执 CommitPrepared；失败前缀必须丢弃，不宣称跨 owner 原子事务。可选 Streaming0.3 本地 HLS map/range/样本验证另行保留，非根包传输能力。实际官方 Wang1.0.11 CWANG=0 Mac ARM64 严格467/24零诊断，22文件64项，三种执行模式共192次全部通过，原精确根依赖锁不变。[聚合回执](docs/Av090AggregateReceipt.json)。独立实际安装不可变新标签的代表性验证通过后才发布；原稳定 AV0.8 与 AVMux0.1/streaming/secure 标签及依赖锁不改动。无通用 HLS/MP4、编解码、重排帧、DRM、设备或外部直播声明，开发独立样本验证工具非运行时依赖。

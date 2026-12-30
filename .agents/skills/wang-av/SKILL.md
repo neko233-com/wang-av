@@ -8,7 +8,7 @@ description: "Inspect Wang audio/video container metadata, PCM samples and simpl
 
 Use the exact package API, not a guessed standard-library equivalent.
 
-- Package: `wang-av`, manifest version `0.8.0`, entry `src/Av.wang`.
+- Package: `wang-av`, manifest version `0.9.0` (qualified candidate), entry `src/Av.wang`.
 - Stable source revision: `b7d257da5779e44ad2a18d6fe28a016d4bc820ac` (`v0.8.0`), exact independently tag-installed actual. Previous v0.7.0 immutable.
 - Catalog source evidence: `not catalogued (not a runtime proof)` (historical proof may differ from the source revision).
 - Declared dependency aliases: ByteCodec, WangJson. Preserve a checked lock and the configured shared cache.
@@ -103,3 +103,5 @@ Root 0.8.0 candidate actual strict401/21, 53 cases each Source/WBC/native across
 - Development fMP4 initialization: ParseFmp4Init and ExactFmp4DurationUs use bounded complete one-track self-contained empty-table profile, explicit opaque sample-entry ID/declared geometry and exact nonnegative tick duration (no rounding). Actual affected13×3 and real synthetic video1s/AAC init metadata-only developer oracle. Do not infer codec support, general moov/DRM or use implicit trex defaults. See docs/Fmp4Init.md.
 
 - Development sequential Fmp4TrackTimeline: same parsed init/rendition/epoch and exact HLS byte-range lease, contiguous DTS==PTS and exact declared duration. PrepareFinish, caller sole cursor Ack, then verify concrete LastAck in CommitPrepared before committing track clocks. Never interleave another cursor action after Ack until CommitPrepared; discard failed provisional prefix, retry with exact next attempt. No cross-owner transaction, no network/codec/reorder/DRM. Actual24×3 and independent real two-fragment synthetic2s with second retry. See docs/Fmp4TrackTimeline.md.
+
+Root0.9 candidate exact official strict467/24, actual64×3/22 files with unchanged lock and no skip/unsupported. Four precise new capabilities: selected HLS snapshot cursor, finite empty-table single-track fMP4 init metadata, exact nonnegative duration µs, sequential same-init DTS==PTS track clock with explicit caller sole Ack and actual LastAck receipt commit. Independent immutable tag-installed consumer pending source release; prior stable AV0.8 and optional tags/pins unchanged. See docs/Av090AggregateReceipt.json. No runtime external, general codec/transport/DRM or cross-owner atomic claim.
