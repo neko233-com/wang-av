@@ -1,0 +1,6 @@
+[package]
+name="avmux-independent"
+version="0.1.0"
+entry="Main.wang"
+[dependencies]
+Mux={git_package={origin="https://github.com/neko233-com/wang-av",tag="avmux-v0.1.0",subdir="avmux"}}

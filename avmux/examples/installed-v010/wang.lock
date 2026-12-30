@@ -1,0 +1,37 @@
+version = 3
+
+[[packages]]
+name = "Mux"
+git = "https://github.com/neko233-com/wang-av"
+selector = "tag"
+tag = "avmux-v0.1.0"
+subdir = "avmux"
+commit = "52b9e81a265b9e1597a9c5b9790c8616f148c6c3"
+
+[[packages]]
+name = "Audio"
+git = "https://github.com/neko233-com/wang-audio"
+selector = "tag"
+tag = "v0.9.0"
+commit = "c4b03896364027bc87d5727d4bac5918bfe95202"
+
+[[packages]]
+name = "ByteCodec"
+git = "https://github.com/neko233-com/wang-bytes"
+selector = "branch"
+tag = "main"
+commit = "e5fda831df8bcdfb8f518cdf58fb2223ad042fce"
+
+[[packages]]
+name = "Av"
+git = "https://github.com/neko233-com/wang-av"
+selector = "tag"
+tag = "v0.8.0"
+commit = "b7d257da5779e44ad2a18d6fe28a016d4bc820ac"
+
+[[packages]]
+name = "WangJson"
+git = "https://github.com/neko233-com/wang-json"
+selector = "branch"
+tag = "main"
+commit = "773cb30ac82968053c8108b3193bffce6f522b84"

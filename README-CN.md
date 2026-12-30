@@ -149,4 +149,4 @@ VP9/AV1/帧间编码，不验证全部熵编码。调用方必须提供真实压
 
 ## 可选独立 VP8 + 调用方预编码 Opus 有限 WebM 封装（开发源码）
 
-独立 [avmux](avmux/README.md) 使用稳定 AV0.8 与 Audio0.9，不改变根包依赖。明确 mapping0、preSkip、尾部裁剪及音视频精确40ms对齐，共享有限 EBML 检查写入与 Opus 包结构验证。实际3项三种模式全通过，独立解码真实956B WebM 的视频与 PCM 精确一致。不宣称 PCM→Opus 编码、通用解码/播放器/跳转、RTMP 音频或直播。独立组件标签安装验证尚待完成。
+独立 [avmux](avmux/README.md) 使用稳定 AV0.8 与 Audio0.9，不改变根包依赖。明确 mapping0、preSkip、尾部裁剪及音视频精确40ms对齐，共享有限 EBML 检查写入与 Opus 包结构验证。实际3项三种模式全通过，独立解码真实956B WebM 的视频与 PCM 精确一致。不宣称 PCM→Opus 编码、通用解码/播放器/跳转、RTMP 音频或直播。稳定 [avmux-v0.1.0](https://github.com/neko233-com/wang-av/releases/tag/avmux-v0.1.0)，精确52b9e81a，独立实际安装标签，严格755/42零诊断，三种模式各1项通过及真实 marker（[独立示例](avmux/examples/installed-v010/README.md)）；根包 Latest AV0.8 不变。

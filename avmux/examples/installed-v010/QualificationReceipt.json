@@ -1,0 +1,44 @@
+{
+  "commit": "52b9e81a265b9e1597a9c5b9790c8616f148c6c3",
+  "compiler_sha256": "da1e03b7ec26f5a51114ba8cb23aaad987791f16a361fcdc2c4cd2a0422f9f9b",
+  "lock_unchanged": true,
+  "marker": "avmux-v010-exact-tag-installed-ok",
+  "raw_sha256": {
+    "install.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "install.out": "d9f5d290e793ec596f2b7bf605dac3ede2f151c6bd3d12b2e3a3f500e43231d6",
+    "locked.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "locked.out": "d9f5d290e793ec596f2b7bf605dac3ede2f151c6bd3d12b2e3a3f500e43231d6",
+    "marker.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "marker.out": "8c0cead1c8d0583aec354c2b0c273f9ca9b2ecce983e46a5071c98b90b8f4f49",
+    "native.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "native.out": "e496211035c5ac0db0e530f603f30feb8158115cf912d332955f817a4fd69ecb",
+    "source.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "source.out": "fe20cae22222c3d8aa9df27fbfd737e0ec0e035a190f55074c28425ea436b33c",
+    "strict.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "strict.json": "98c4eedf2fe6c0df0790d0b2208cab0ccc3cbc81d42ce17ca396beff7ceb976a",
+    "wbc.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "wbc.out": "9f72a4672bf687609a55e13c1d8946356c9f28abd6933f4ca582a6b437ea0033"
+  },
+  "scope": "Actual independent exact tag-installed stock Wang1.0.11 Mac ARM64; bounded synthetic VP8 and caller-preencoded Opus trimmed and no-trim mux checks, no runtime codec, device or external broadcast.",
+  "source": {
+    "Main.wang": "0097cf640bc47aa5ce6b0d3265d37c637c8d7fba50908a98004f504163303210",
+    "wang-toolchain.toml": "393ee1301547e9c5fb952f9daa9531eef91db7ae57c2796e5238b7bf45282af3",
+    "wang.lock": "d4298f3b507a790139c789450945531ae0b18dd2495a258d73321dbbdad44552",
+    "wang.toml": "c5f68f4e0d4e0bf79d3be529f2ee04608b71b07fc98d97b9d72620ec8199bf79"
+  },
+  "strict": {
+    "diagnostics": [],
+    "format": "wang-check/1",
+    "functions": 755,
+    "modules": 42,
+    "ok": true,
+    "ownership": "strict"
+  },
+  "tag": "avmux-v0.1.0",
+  "tests": {
+    "native": 1,
+    "source": 1,
+    "wbc": 1
+  },
+  "tree": "879fcebf57fd3d6e296e87140085e0be9df7e1a1"
+}
