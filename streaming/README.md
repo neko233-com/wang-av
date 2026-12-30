@@ -13,3 +13,7 @@ The independent localhost developer fixture is `examples/transport-loopback/Main
 ## Actual scoped evidence
 
 Official Wang 1.0.11 Mac ARM64 (SHA256 `da1e03b7ec26f5a51114ba8cb23aaad987791f16a361fcdc2c4cd2a0422f9f9b`), CWANG=0: exact WangHttp v3 lock, strict0, four focused tests each VM/WBC/native. Actual native derived fixture and independent localhost peer passed all eight modes: full, range, wrong range refused before body, truncated, cancel, deadline, connected clock regression and Take-only deadline. Last two require Connect then no request bytes and peer accepted EOF. See `docs/LoopbackReceipt.json`; no WAN, TLS, integrated playlist playback, physical device or throughput proof.
+
+## Encoded live packet queue
+
+Independent owner-local fixed byte/descriptor ring with explicit generation and keyframe restart, bounded backpressure and one detached lease. See [LiveQueue](docs/LiveQueue.md). No network broadcast or cross-track A/V synchronization.

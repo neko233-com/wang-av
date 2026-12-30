@@ -1,0 +1,99 @@
+// Owner-local encoded game-stream packet queue. Not a codec or transport.
+// Fixed byte ring + fixed descriptor ring; one detached in-flight lease.
+// CaptureUs is monotonic within a caller-owned session, distinct from track
+// PTS/DTS/duration ticks. Exact media timescales are configured per track.
+const MaxI64:int64=9223372036854775807;
+const Fields:int32=10;
+const Video:int32=1;
+const Audio:int32=2;
+pub class LivePacket{
+    readonly Ok:bool;readonly Error:string;readonly Epoch:int64;readonly Sequence:int64;
+    readonly Kind:int32;readonly CaptureUs:int64;readonly Pts:int64;readonly Dts:int64;readonly Duration:int64;
+    readonly Timescale:int32;readonly Keyframe:bool;readonly Discontinuity:bool;readonly Data:bytes;
+}
+fn BadPacket(code:string)->LivePacket{return new LivePacket{Ok:false,Error:code,Epoch:0,Sequence:0,Kind:0,CaptureUs:0,Pts:0,Dts:0,Duration:0,Timescale:0,Keyframe:false,Discontinuity:false,Data:Bytes.New(0)};}
+pub class LiveQueue{
+    private Valid:bool;private Active:bool;private Slots:int32;private Capacity:int32;private MaxPacket:int32;
+    private VideoScale:int32;private AudioScale:int32;private Ring:bytes;private Rows:List<int64>;
+    private Head:int32;private Tail:int32;private CountValue:int32;private ReadAt:int32;private WriteAt:int32;private Used:int32;
+    private Gen:int64;private NextSeq:int64;private LeaseSeq:int64;
+    private VideoEnd:int64;private AudioEnd:int64;
+    // Retain only scalar capture high-water across reconnects, never bytes.
+    private VideoCapture:int64;private AudioCapture:int64;
+    pub fn Ready()->bool{return self.Valid;}
+    pub fn Epoch()->int64{return self.Gen;}
+    pub fn Count()->int32{return self.CountValue;}
+    pub fn BytesUsed()->int32{return self.Used;}
+    pub fn HasLease()->bool{return self.LeaseSeq!=0;}
+    fn Advance(at:int32,n:int32)->int32{const x=at+n;if(x>=self.Capacity){return x-self.Capacity;}return x;}
+    fn Erase(at:int32,n:int32){var first=n;if(first>self.Capacity-at){first=self.Capacity-at;}for i in 0..first{self.Ring[at+i]=0;}for i in 0..(n-first){self.Ring[i]=0;}}
+    fn RetireAll(){
+        if(self.Used>0){self.Erase(self.ReadAt,self.Used);}
+        for i in 0..self.Rows.Len(){self.Rows.Set(i,0);}
+        self.Head=0;self.Tail=0;self.CountValue=0;self.ReadAt=0;self.WriteAt=0;self.Used=0;self.LeaseSeq=0;
+        self.NextSeq=1;self.VideoEnd= -1;self.AudioEnd= -1;
+    }
+    // Explicit generation transition, never retry/replay old queued bytes.
+    // A prior detached lease remains caller-owned and must be discarded by
+    // the sink; its old epoch/sequence can no longer be acknowledged here.
+    pub fn BeginEpoch(epoch:int64)->bool{
+        if(!self.Valid||epoch<=0||epoch<=self.Gen){return false;}
+        self.RetireAll();self.Gen=epoch;self.Active=true;return true;
+    }
+    pub fn Close(epoch:int64)->bool{if(!self.Active||epoch!=self.Gen){return false;}self.RetireAll();self.Active=false;return true;}
+    // 1 accepted, 0 backpressure (all state unchanged), -1 invalid,
+    // -2 stale/closed epoch or sequence, -3 restart needs first keyframe.
+    // Caller declares actual encoded bytes; no codec authenticity is inferred.
+    pub fn Offer(epoch:int64,sequence:int64,kind:int32,captureUs:int64,pts:int64,dts:int64,duration:int64,keyframe:bool,discontinuity:bool,payload:bytes)->int32{
+        if(!self.Valid||!self.Active||epoch!=self.Gen||sequence!=self.NextSeq||sequence>=MaxI64){return -2;}
+        const n=payload.Len();if(n<1||n>self.MaxPacket||captureUs<0||pts<0||dts<0||duration<1||dts>MaxI64-duration||pts>MaxI64-duration){return -1;}
+        if(kind!=Video&&kind!=Audio||kind==Audio&&(self.AudioScale==0||keyframe)){return -1;}
+        var end=self.VideoEnd;var priorCapture=self.VideoCapture;
+        if(kind==Audio){end=self.AudioEnd;priorCapture=self.AudioCapture;if(self.VideoEnd<0){return -3;}}
+        if(end<0){
+            if(!discontinuity||kind==Video&&!keyframe){return -3;}
+            // New generation cannot reuse an old track capture timestamp.
+            if(priorCapture>=0&&captureUs<=priorCapture){return -1;}
+        }else{
+            if(captureUs<priorCapture||dts<end||dts>end&&!discontinuity){return -1;}
+            if(kind==Video&&discontinuity&&!keyframe){return -3;}
+        }
+        if(self.CountValue>=self.Slots||n>self.Capacity-self.Used){return 0;}
+        // All caller-controlled checks completed. Two contiguous byte copies
+        // handle wrap; no allocation proportional to payload on Offer.
+        var first=n;if(first>self.Capacity-self.WriteAt){first=self.Capacity-self.WriteAt;}
+        for i in 0..first{self.Ring[self.WriteAt+i]=payload[i];}for i in 0..(n-first){self.Ring[i]=payload[first+i];}
+        const at=self.Tail*Fields;self.Rows.Set(at,sequence);self.Rows.Set(at+1,kind as int64);self.Rows.Set(at+2,captureUs);self.Rows.Set(at+3,pts);self.Rows.Set(at+4,dts);self.Rows.Set(at+5,duration);
+        var flags:int64=0;if(keyframe){flags+=1;}if(discontinuity){flags+=2;}self.Rows.Set(at+6,flags);self.Rows.Set(at+7,self.WriteAt as int64);self.Rows.Set(at+8,n as int64);self.Rows.Set(at+9,epoch);
+        self.WriteAt=self.Advance(self.WriteAt,n);self.Used+=n;self.CountValue+=1;self.Tail=(self.Tail+1)%self.Slots;self.NextSeq+=1;
+        if(kind==Video){self.VideoEnd=dts+duration;self.VideoCapture=captureUs;}else{self.AudioEnd=dts+duration;self.AudioCapture=captureUs;}
+        return 1;
+    }
+    // One detached lease at a time. A sink sends the exact bytes, then Ack.
+    // No repeated Lease while in flight and no implicit destructive dequeue.
+    pub fn Lease(epoch:int64)->LivePacket{
+        if(!self.Active||epoch!=self.Gen){return BadPacket("StaleEpoch");}
+        if(self.LeaseSeq!=0){return BadPacket("LeaseBusy");}
+        if(self.CountValue==0){return BadPacket("Empty");}
+        const at=self.Head*Fields;const seq=self.Rows.Get(at);const kind=self.Rows.Get(at+1) as int32;const offset=self.Rows.Get(at+7) as int32;const n=self.Rows.Get(at+8) as int32;
+        if(self.Rows.Get(at+9)!=epoch||seq<=0||offset!=self.ReadAt||n<1||n>self.Used||n>self.MaxPacket||kind!=Video&&kind!=Audio){return BadPacket("QueueInvariant");}
+        const owned=Bytes.New(n);var first=n;if(first>self.Capacity-offset){first=self.Capacity-offset;}
+        for i in 0..first{owned[i]=self.Ring[offset+i];}for i in 0..(n-first){owned[first+i]=self.Ring[i];}
+        const flags=self.Rows.Get(at+6);var scale=self.VideoScale;if(kind==Audio){scale=self.AudioScale;}
+        self.LeaseSeq=seq;
+        return new LivePacket{Ok:true,Error:"",Epoch:epoch,Sequence:seq,Kind:kind,CaptureUs:self.Rows.Get(at+2),Pts:self.Rows.Get(at+3),Dts:self.Rows.Get(at+4),Duration:self.Rows.Get(at+5),Timescale:scale,Keyframe:flags%2==1,Discontinuity:flags>=2,Data:owned};
+    }
+    pub fn Ack(epoch:int64,sequence:int64)->bool{
+        if(!self.Active||epoch!=self.Gen||sequence<=0||sequence!=self.LeaseSeq||self.CountValue==0){return false;}
+        const at=self.Head*Fields;const offset=self.Rows.Get(at+7) as int32;const n=self.Rows.Get(at+8) as int32;
+        if(self.Rows.Get(at)!=sequence||self.Rows.Get(at+9)!=epoch||offset!=self.ReadAt||n<1||n>self.Used||n>self.MaxPacket){return false;}
+        self.Erase(offset,n);for i in 0..Fields{self.Rows.Set(at+i,0);}
+        self.ReadAt=self.Advance(self.ReadAt,n);self.Used-=n;self.CountValue-=1;self.Head=(self.Head+1)%self.Slots;self.LeaseSeq=0;return true;
+    }
+}
+pub fn CreateLiveQueue(maxPackets:int32,maxQueuedBytes:int32,maxPacketBytes:int32,videoTimescale:int32,audioTimescale:int32)->LiveQueue{
+    const valid=maxPackets>=1&&maxPackets<=256&&maxQueuedBytes>=1&&maxQueuedBytes<=67108864&&maxPacketBytes>=1&&maxPacketBytes<=maxQueuedBytes&&videoTimescale>=1&&videoTimescale<=1000000000&&audioTimescale>=0&&audioTimescale<=1000000000;
+    var slots:int32=0;var cap:int32=0;if(valid){slots=maxPackets;cap=maxQueuedBytes;}
+    const rows:List<int64> = List.New();for i in 0..(slots*Fields){rows.Push(0);}
+    return new LiveQueue{Valid:valid,Active:false,Slots:slots,Capacity:cap,MaxPacket:maxPacketBytes,VideoScale:videoTimescale,AudioScale:audioTimescale,Ring:Bytes.New(cap),Rows:rows,Head:0,Tail:0,CountValue:0,ReadAt:0,WriteAt:0,Used:0,Gen:0,NextSeq:1,LeaseSeq:0,VideoEnd:-1,AudioEnd:-1,VideoCapture:-1,AudioCapture:-1};
+}

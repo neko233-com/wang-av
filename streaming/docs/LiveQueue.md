@@ -1,0 +1,7 @@
+# Owner-local live encoded packet queue
+
+`CreateLiveQueue(maxPackets,maxQueuedBytes,maxPacketBytes,videoTimescale,audioTimescale)` preallocates up to 256 descriptors and 64 MiB of encoded bytes; an audio timescale of zero disables audio. CaptureUs uses a caller-owned monotonic microsecond clock; PTS, DTS and duration are separately checked per-track ticks. BeginEpoch requires a strictly increasing positive generation. The first video must be a keyframe with discontinuity, and audio waits for a video anchor. Track gaps require explicit discontinuity and video restart needs a keyframe. This is not cross-track A/V synchronization or codec validation.
+
+Offer returns 1 accepted, 0 backpressure (unchanged), -1 invalid, -2 stale/closed generation or sequence, -3 restart needs keyframe/anchor. Sequence starts at 1 per epoch. Lease returns one detached owned packet; exactly matching Ack retires it and zeroes its ring bytes. A sink must only Ack after its own successful send. BeginEpoch or Close retires pending bytes and invalidates old lease authority; the caller must discard any detached stale lease. No implicit retry, replay, socket, protocol, broadcast, capture or codec. The API is owner-local; synchronize separately rather than sharing concurrent mutable state.
+
+Actual Wang 1.0.11 Mac ARM64 CWANG=0 strict0 and three focused tests each VM/WBC/native both direct source and public facade graph. Tests cover bounded capacity, wrap/lease retirement, timestamp/discontinuity refusal and reconnect stale-byte refusal. No throughput or device claim.

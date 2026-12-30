@@ -1,0 +1,38 @@
+import "../src/SegmentFetch.wang" as Live;
+fn B(h:string)->bytes{return Crypto.HexDecodeBytes(h);}
+@Test
+fn TwoRingsBackpressureAndDetachedExactLease(){
+    const q=Live.CreateLiveQueue(2,10,6,90000,48000);Assert(q.Ready());Assert(q.BeginEpoch(1));
+    var video=B("0102030405");AssertEq(q.Offer(1,1,1,10,0,0,3000,true,true,video),1);video[0]=99;
+    AssertEq(q.Offer(1,2,2,11,0,0,480,false,true,B("11121314")),1);AssertEq(q.Count(),2);AssertEq(q.BytesUsed(),9);
+    AssertEq(q.Offer(1,3,1,20,3000,3000,3000,true,false,B("212223")),0);AssertEq(q.Count(),2);AssertEq(q.BytesUsed(),9);
+    const first=q.Lease(1);Assert(first.Ok&&first.Keyframe&&first.Discontinuity);AssertEq(first.Sequence,1);AssertEq(first.Timescale,90000);AssertEq(first.CaptureUs,10);AssertEq(Crypto.HexEncode(first.Data),"0102030405");
+    Assert(q.HasLease());AssertEq(q.Lease(1).Error,"LeaseBusy");Assert(!q.Ack(1,2));first.Data[0]=88;
+    Assert(q.Ack(1,1));Assert(!q.Ack(1,1));AssertEq(q.BytesUsed(),4);
+    AssertEq(q.Offer(1,3,1,20,3000,3000,3000,true,false,B("212223")),1);AssertEq(q.BytesUsed(),7);
+    const audio=q.Lease(1);Assert(audio.Ok&&!audio.Keyframe&&audio.Discontinuity);AssertEq(audio.Kind,2);AssertEq(audio.Timescale,48000);AssertEq(audio.Duration,480);AssertEq(Crypto.HexEncode(audio.Data),"11121314");Assert(q.Ack(1,2));
+    const wrap=q.Lease(1);Assert(wrap.Ok);AssertEq(wrap.Sequence,3);AssertEq(Crypto.HexEncode(wrap.Data),"212223");AssertEq(wrap.Pts,3000);AssertEq(wrap.Dts,3000);Assert(q.Ack(1,3));AssertEq(q.BytesUsed(),0);AssertEq(q.Count(),0);AssertEq(q.Lease(1).Error,"Empty");
+}
+@Test
+fn ReconnectDropsOldGenerationAndRequiresFreshVideoAnchor(){
+    const q=Live.CreateLiveQueue(3,12,6,1000,48000);Assert(q.BeginEpoch(8));
+    AssertEq(q.Offer(8,1,2,9,0,0,480,false,true,B("11")),-3);
+    AssertEq(q.Offer(8,1,1,10,0,0,33,false,true,B("aa")),-3);
+    AssertEq(q.Offer(8,1,1,10,0,0,33,true,true,B("aa")),1);AssertEq(q.Offer(8,2,2,11,0,0,480,false,true,B("bb")),1);
+    const old=q.Lease(8);Assert(old.Ok);Assert(q.BeginEpoch(9));AssertEq(q.Count(),0);AssertEq(q.BytesUsed(),0);Assert(!q.HasLease());Assert(!q.Ack(8,1));AssertEq(q.Lease(8).Error,"StaleEpoch");AssertEq(Crypto.HexEncode(old.Data),"aa");
+    Assert(!q.BeginEpoch(9));AssertEq(q.Offer(8,3,1,20,33,33,33,true,true,B("cc")),-2);AssertEq(q.Offer(9,1,1,10,0,0,33,true,true,B("cc")),-1);
+    AssertEq(q.Offer(9,1,1,20,0,0,33,true,true,B("cc")),1);AssertEq(q.Offer(9,2,2,11,0,0,480,false,true,B("dd")),-1);AssertEq(q.Offer(9,2,2,21,0,0,480,false,true,B("dd")),1);
+    const now=q.Lease(9);Assert(now.Ok);AssertEq(now.Sequence,1);AssertEq(Crypto.HexEncode(now.Data),"cc");Assert(q.Close(9));AssertEq(q.Count(),0);Assert(!q.Ack(9,1));Assert(!q.Close(9));Assert(q.BeginEpoch(10));AssertEq(q.Lease(10).Error,"Empty");
+}
+@Test
+fn ExactTimeGapFlagsAndBoundedVirtualLimits(){
+    Assert(!Live.CreateLiveQueue(257,16,8,1000,0).Ready());Assert(!Live.CreateLiveQueue(1,2147483647,1,1000,0).Ready());Assert(!Live.CreateLiveQueue(1,8,9,1000,0).Ready());
+    const q=Live.CreateLiveQueue(4,8,2,1000,0);Assert(q.BeginEpoch(1));
+    AssertEq(q.Offer(1,1,1,1,9223372036854775807,0,1,true,true,B("01")),-1);
+    AssertEq(q.Offer(1,1,1,1,0,0,1,true,true,B("010203")),-1);AssertEq(q.Offer(1,1,1,1,0,0,1,true,true,B("01")),1);
+    AssertEq(q.Offer(1,2,1,0,1,1,1,true,false,B("02")),-1);AssertEq(q.Offer(1,2,1,2,0,0,1,true,false,B("02")),-1);
+    AssertEq(q.Offer(1,2,2,2,0,0,1,false,true,B("02")),-1);
+    AssertEq(q.Offer(1,2,1,2,3,3,1,true,false,B("02")),-1);AssertEq(q.Offer(1,2,1,2,3,3,1,false,true,B("02")),-3);
+    AssertEq(q.Offer(1,2,1,2,3,3,1,true,true,B("02")),1);AssertEq(q.Count(),2);
+    const a=q.Lease(1);Assert(a.Ok);Assert(q.Ack(1,a.Sequence));const b=q.Lease(1);Assert(b.Ok&&b.Discontinuity);AssertEq(b.Dts,3);Assert(q.Ack(1,b.Sequence));AssertEq(q.BytesUsed(),0);
+}

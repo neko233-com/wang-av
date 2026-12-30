@@ -3,6 +3,7 @@
 // fallback, decompression, full response accumulation or codec inference.
 import WangHttp;
 import Uri;
+import "./LivePacketQueue.wang" as LivePacketQueue;
 
 pub class SegmentRequest{
     readonly Ok:bool;readonly Error:string;readonly Url:string;readonly Endpoint:string;
@@ -157,4 +158,9 @@ pub fn CreateSegmentFetch(baseUrl:string,reference:string,allowedEndpoint:string
     var scratch=chunkBytes;if(scratch<1||scratch>65536){scratch=1;}var phase:int32=0;var headBytes:int32=65536;if(error!=""){phase=6;headBytes=0;}
     return new SegmentFetch{request:prepared.Wire.Slice(0,prepared.Wire.Len()),endpoint:prepared.Endpoint,rangeStart:rangeStart,rangeLength:rangeLength,cap:maxBodyBytes,timeoutMs:timeoutMs,deadline:0,lastNow:0,socket:-1,phase:phase,error:error,sent:0,
         head:Bytes.New(headBytes),used:0,scratch:Bytes.New(scratch),expected:-1,total:-1,received:0,delivered:0,pendingStart:0,pendingCount:0};
+}
+
+// Independent owner-local encoded packet queue: no transport or codec inference.
+pub fn CreateLiveQueue(maxPackets:int32,maxQueuedBytes:int32,maxPacketBytes:int32,videoTimescale:int32,audioTimescale:int32)->LivePacketQueue.LiveQueue {
+    return LivePacketQueue.CreateLiveQueue(maxPackets,maxQueuedBytes,maxPacketBytes,videoTimescale,audioTimescale);
 }
