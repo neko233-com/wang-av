@@ -16,3 +16,5 @@ disposable synthetic localhost peer; WBC/native provider parity unavailable.
 Native HTTPS uses exact locked portable Streaming request/response prep; caller owns explicit CA/host and deadline. Final body chunk withheld until verified TLS close_notify and outgoing drain; discard incomplete prefixes on refusal. No redirect, decompression, chunked response, RTMPS or external broadcast claim.
 
 Native RTMPS binds expected name/endpoint/CA before RTMP wire bytes, one owner and actual portable epoch/token/media lease. Local send drain is distinct from remote ACK. Explicit one-shot close/cancel, no stale replay or external broadcast. No broad protocol/audio/physical/WBC claim.
+
+Native secure0.4 candidate: official exact stable portable0.3 dependency lock9fc35bef, native source unchanged, actual scoped local HTTPS9 and RTMPS5 on official1.0.11; independent installed gate pending. Prior secure0.3 immutable; no old/new alias mix in one graph. No external broadcast or portable WBC.

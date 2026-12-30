@@ -4,9 +4,9 @@ version = 3
 name = "Streaming"
 git = "https://github.com/neko233-com/wang-av"
 selector = "tag"
-tag = "streaming-v0.2.0"
+tag = "streaming-v0.3.0"
 subdir = "streaming"
-commit = "28cd8905090c4ca99bfe50641d3fafdadac72313"
+commit = "da79c4bdcea3ed22999e594fc2a26e563e0700cd"
 
 [[packages]]
 name = "WangHttp"
