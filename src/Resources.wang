@@ -9,7 +9,7 @@ pub class Validation {
 }
 
 pub fn ManifestJson() -> string {
-    return r#"{"name":"wang-av","version":"0.3.0","kind":"second-party","entry":"src/Av.wang","capabilities":["wav","pcm16","resample","mp4-box","mvhd","aac-adts","aac-audio-specific-config","h264-annexb","h264-sps-pps","h264-avcc","h264-idr"]}"#;
+    return r#"{"name":"wang-av","version":"0.4.0","kind":"second-party","entry":"src/Av.wang","capabilities":["wav","pcm16","resample","mp4-box","mvhd","aac-adts","aac-audio-specific-config","h264-annexb","h264-sps-pps","h264-avcc","h264-idr","avi-rgb24-encode","mov-argb32-encode","webm-vp8-intra-mux"]}"#;
 }
 
 pub fn ValidateManifest(text: string) -> Validation {

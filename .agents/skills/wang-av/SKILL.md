@@ -8,7 +8,7 @@ description: "Inspect Wang audio/video container metadata, PCM samples and simpl
 
 Use the exact package API, not a guessed standard-library equivalent.
 
-- Package: `wang-av`, manifest version `0.3.0`, entry `src/Av.wang`.
+- Package: `wang-av`, manifest version `0.4.0`, entry `src/Av.wang`.
 - Source revision: `f684901867e7da3110c1002953f231e154f09e7b` (reviewed source, not a release tag).
 - Catalog source evidence: `not catalogued (not a runtime proof)` (historical proof may differ from the source revision).
 - Declared dependency aliases: ByteCodec, WangJson. Preserve a checked lock and the configured shared cache.
