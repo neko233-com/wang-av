@@ -1,0 +1,237 @@
+{
+  "compilerSha256": "da1e03b7ec26f5a51114ba8cb23aaad987791f16a361fcdc2c4cd2a0422f9f9b",
+  "cwang": 0,
+  "developerOnlyFfmpegSha256": "591260c945d0eef150e3bf82b0ef988bd36a9cecc18ff05d6679617159f0a95e",
+  "format": "wang-av-fmp4-init/1",
+  "package": {
+    "actual": {
+      "audio": {
+        "assetSha256": "91837bded2749f14a463740c2bd59757a4db14d503fae379c408eb61cf184e7f",
+        "declaredChannels": 1,
+        "declaredHeight": 0,
+        "declaredSampleRate": 48000,
+        "declaredWidth": 0,
+        "handlerHex": "736f756e",
+        "initBytes": 728,
+        "initSha256": "bfdbe4ba44e2dc8c69fc82e6ba845378881fcaf9029df69185f5344d4dcce83a",
+        "majorBrandHex": "69736f35",
+        "sampleEntryBytes": 110,
+        "sampleEntryHex": "6d703461",
+        "sampleEntryOffset": 413,
+        "timescale": 48000,
+        "trackId": 1
+      },
+      "durationTicks": 16384,
+      "durationUs": 1000000,
+      "fragmentSha256": "f0ed803f10e0baff0ee79fd20615511e8e1358825aa9babda89112635f371730",
+      "output": [
+        "video,1,16384,76696465,6d703476,417,217,69736f35,16,16,0,0",
+        "audio,1,48000,736f756e,6d703461,413,110,69736f35,0,0,1,48000",
+        "packet,120,0,0,8192,321,5622f0bd087d809b3288864384edb1823fd21af751bff7fa754b66bacfa3b927",
+        "packet,441,8192,8192,8192,217,cbd25c9470ef08ca87f65bb51619e7edd8b14903498bd613bd889f86af6eab9c",
+        "duration,16384,1000000"
+      ],
+      "scope": "developer-only synthetic real video and silent AAC init sample-entry metadata; opaque codec bytes and exact video sample clock, no audio PCM decode/encode or runtime program",
+      "source": {
+        "Fmp4Fragment.wang": "66dc00e613b7f0eaa1d03986b3d12aaa205ead2d5a92d35ccd905369591b38a3",
+        "Fmp4Init.wang": "fbf32c7ebf9f9b9bc7d9d51e20cc2fd980377d0a87741ab745beebcba5922dc4",
+        "Fmp4SampleDemux.wang": "482ee4d37df1c8d07303743267d903428db9bbe71f743c0db8723393b8ebf635",
+        "IsoBmffStream.wang": "bafc93a50a54b453b8b9f5c3bdf3e90f47a5fffdd8f063e42799444270deacc8"
+      },
+      "sourceNativeIdentical": true,
+      "strict": {
+        "diagnostics": [],
+        "format": "wang-check/1",
+        "functions": 58,
+        "modules": 5,
+        "ok": true,
+        "ownership": "strict"
+      },
+      "video": {
+        "assetSha256": "17127441546babba7bc4743eb7c4d1711cc81f74e07e942d5d6211eb92167812",
+        "declaredChannels": 0,
+        "declaredHeight": 16,
+        "declaredSampleRate": 0,
+        "declaredWidth": 16,
+        "handlerHex": "76696465",
+        "initBytes": 839,
+        "initSha256": "d7bc6aa67c9e7cc9acd6766883f74e243cd7e3533633b84abb3340ef698bb16e",
+        "majorBrandHex": "69736f35",
+        "sampleEntryBytes": 217,
+        "sampleEntryHex": "6d703476",
+        "sampleEntryOffset": 417,
+        "timescale": 16384,
+        "trackId": 1
+      }
+    },
+    "records": [
+      {
+        "exit": 0,
+        "name": "locked",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_sha256": "4f3d593c020b5c298a9ab78ccba0800376b9d8459a56833ddc625f8699503eee"
+      },
+      {
+        "exit": 0,
+        "name": "strict",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_sha256": "dc03004849baec65721d35a75c15d0f914ce69c11ab7c40873222f516ddd2dff"
+      },
+      {
+        "exit": 0,
+        "name": "source",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_sha256": "31baec1b3a072f66457654f6c411fd69899a63dcc4b5806b4326c7cec8411044"
+      },
+      {
+        "exit": 0,
+        "name": "wbc",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_sha256": "1d3a9bf1c09edb438b6b0ac88adcdd5baf0c051f1a2a8568e3c8a708ac93f79a"
+      },
+      {
+        "exit": 0,
+        "name": "native",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_sha256": "3ca397660c3d32895737ffaa97d3135a239b002fe2c7d06bd2ca7a8638965cad"
+      },
+      {
+        "exit": 0,
+        "name": "independent",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_sha256": "ff319da7715d4ad78404d72c1f401696e9cadd06306ef48305539c0aa816ec87"
+      }
+    ],
+    "source": {
+      "scripts/make-fmp4-init-fixtures.py": "6dc2896afa2a531ea814790bd52fa11348838a41d7bcc5ab8eaa54212a0fe6ea",
+      "scripts/verify-fmp4-init.py": "b444eeaf8227127d5e781b38bdefd045a055376a977479cb53c49a942ef61e35",
+      "src/Av.wang": "829dc1fdf090158d9d4d72904b55411a6c83f8c4f7f8457043c133c00f45d4fc",
+      "src/Fmp4Fragment.wang": "66dc00e613b7f0eaa1d03986b3d12aaa205ead2d5a92d35ccd905369591b38a3",
+      "src/Fmp4Init.wang": "fbf32c7ebf9f9b9bc7d9d51e20cc2fd980377d0a87741ab745beebcba5922dc4",
+      "src/Fmp4SampleDemux.wang": "482ee4d37df1c8d07303743267d903428db9bbe71f743c0db8723393b8ebf635",
+      "src/IsoBmffStream.wang": "bafc93a50a54b453b8b9f5c3bdf3e90f47a5fffdd8f063e42799444270deacc8",
+      "tests/Fmp4Fragment.test.wang": "345a758920dea1c3c94e38322e4d1f696187433f0937a1087529a7dd98854522",
+      "tests/Fmp4Init.test.wang": "cb1304fc61909c43d528b3bffb1d9c14c2d1d526de3d2a57e297a099640fb7d5",
+      "tests/Fmp4SampleDemux.test.wang": "c1752b14e34337b42b75eb0065842038cc6436b6c6fc95e82e13ed77981c39cc",
+      "tests/IsoBmffStream.test.wang": "c5208f74c6016d8ff14029d709134d5dddf420d5a2752456b5d8c7701f6cc4f0",
+      "wang.lock": "0da12978087afbd45e8fc0f8529f185ad44c7ba92269c37048cfe557e7ad6bda"
+    },
+    "strict": {
+      "diagnostics": [],
+      "format": "wang-check/1",
+      "functions": 441,
+      "modules": 23,
+      "ok": true,
+      "ownership": "strict"
+    }
+  },
+  "scope": "development finite one-track init metadata only, exact existing video clock/sample extraction, real silent AAC init sample-entry metadata only, no runtime codec/DRM or generalized moov",
+  "standalone": {
+    "actual": {
+      "audio": {
+        "assetSha256": "91837bded2749f14a463740c2bd59757a4db14d503fae379c408eb61cf184e7f",
+        "declaredChannels": 1,
+        "declaredHeight": 0,
+        "declaredSampleRate": 48000,
+        "declaredWidth": 0,
+        "handlerHex": "736f756e",
+        "initBytes": 728,
+        "initSha256": "bfdbe4ba44e2dc8c69fc82e6ba845378881fcaf9029df69185f5344d4dcce83a",
+        "majorBrandHex": "69736f35",
+        "sampleEntryBytes": 110,
+        "sampleEntryHex": "6d703461",
+        "sampleEntryOffset": 413,
+        "timescale": 48000,
+        "trackId": 1
+      },
+      "durationTicks": 16384,
+      "durationUs": 1000000,
+      "fragmentSha256": "f0ed803f10e0baff0ee79fd20615511e8e1358825aa9babda89112635f371730",
+      "output": [
+        "video,1,16384,76696465,6d703476,417,217,69736f35,16,16,0,0",
+        "audio,1,48000,736f756e,6d703461,413,110,69736f35,0,0,1,48000",
+        "packet,120,0,0,8192,321,5622f0bd087d809b3288864384edb1823fd21af751bff7fa754b66bacfa3b927",
+        "packet,441,8192,8192,8192,217,cbd25c9470ef08ca87f65bb51619e7edd8b14903498bd613bd889f86af6eab9c",
+        "duration,16384,1000000"
+      ],
+      "scope": "developer-only synthetic real video and silent AAC init sample-entry metadata; opaque codec bytes and exact video sample clock, no audio PCM decode/encode or runtime program",
+      "source": {
+        "Fmp4Fragment.wang": "66dc00e613b7f0eaa1d03986b3d12aaa205ead2d5a92d35ccd905369591b38a3",
+        "Fmp4Init.wang": "fbf32c7ebf9f9b9bc7d9d51e20cc2fd980377d0a87741ab745beebcba5922dc4",
+        "Fmp4SampleDemux.wang": "482ee4d37df1c8d07303743267d903428db9bbe71f743c0db8723393b8ebf635",
+        "IsoBmffStream.wang": "bafc93a50a54b453b8b9f5c3bdf3e90f47a5fffdd8f063e42799444270deacc8"
+      },
+      "sourceNativeIdentical": true,
+      "strict": {
+        "diagnostics": [],
+        "format": "wang-check/1",
+        "functions": 58,
+        "modules": 5,
+        "ok": true,
+        "ownership": "strict"
+      },
+      "video": {
+        "assetSha256": "17127441546babba7bc4743eb7c4d1711cc81f74e07e942d5d6211eb92167812",
+        "declaredChannels": 0,
+        "declaredHeight": 16,
+        "declaredSampleRate": 0,
+        "declaredWidth": 16,
+        "handlerHex": "76696465",
+        "initBytes": 839,
+        "initSha256": "d7bc6aa67c9e7cc9acd6766883f74e243cd7e3533633b84abb3340ef698bb16e",
+        "majorBrandHex": "69736f35",
+        "sampleEntryBytes": 217,
+        "sampleEntryHex": "6d703476",
+        "sampleEntryOffset": 417,
+        "timescale": 16384,
+        "trackId": 1
+      }
+    },
+    "records": [
+      {
+        "exit": 0,
+        "name": "strict",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_sha256": "2f422601de15b23046d7e195ec34da6f98be0dde6a2ba342e69aea12e9efc0d2"
+      },
+      {
+        "exit": 0,
+        "name": "source",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_sha256": "3612825721449e6821b3e4b8e3527db11ae58c900839fe3b9fef508410e7a49b"
+      },
+      {
+        "exit": 0,
+        "name": "wbc",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_sha256": "8f88e8cb98e6eb75e11651f285eec2a1415700381163bb0f0f91c893c57af08e"
+      },
+      {
+        "exit": 0,
+        "name": "native",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_sha256": "0efdd15eb19690b1c7afeb890a36071f42230f96472640c5da59c996bdff1a8a"
+      },
+      {
+        "exit": 0,
+        "name": "independent",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_sha256": "ff319da7715d4ad78404d72c1f401696e9cadd06306ef48305539c0aa816ec87"
+      }
+    ],
+    "source": {
+      "MakeFixtures.py": "1277a215148b5989a3dc1143f890e65ccb50c335435dd481422723c6c9039b52",
+      "VerifyActualInit.py": "0ceb399d6bac7eac68b8fdacf53267b191052f301ea0b287113f75171266ee5c",
+      "src/Fmp4Init.wang": "fbf32c7ebf9f9b9bc7d9d51e20cc2fd980377d0a87741ab745beebcba5922dc4",
+      "tests/Fmp4Init.test.wang": "84029add38fdd0e36e46ade6ec75ca27356e6abae12595cc5a0551bcc607dd6c"
+    },
+    "strict": {
+      "diagnostics": [],
+      "format": "wang-check/1",
+      "functions": 28,
+      "modules": 2,
+      "ok": true,
+      "ownership": "strict"
+    }
+  }
+}

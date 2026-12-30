@@ -1,0 +1,124 @@
+// Bounded complete single-track fragmented MP4 initialization metadata.
+// Strict finite ordinary boxes, empty sample tables, self-contained reference.
+// Sample entry and codec-private bytes are opaque, never decoded or retained.
+fn U16(b:bytes,at:int32)->int64{return 256*(b[at] as int64)+(b[at+1] as int64);}
+fn U32(b:bytes,at:int32)->int64{return 16777216*(b[at] as int64)+65536*(b[at+1] as int64)+256*(b[at+2] as int64)+(b[at+3] as int64);}
+fn Zero(b:bytes,at:int32,n:int32)->bool{for i in at..(at+n){if(b[i]!=0){return false;}}return true;}
+class Child{readonly Ok:bool;readonly Start:int32;readonly End:int32;readonly Type:int64;}
+fn BadChild()->Child{return new Child{Ok:false,Start:0,End:0,Type:0};}
+fn Box(b:bytes,at:int32,limit:int32)->Child{
+    if(at<0||limit<at||limit>b.Len()||limit-at<8){return BadChild();}
+    const size=U32(b,at);if(size<8||size>(limit-at) as int64){return BadChild();}
+    return new Child{Ok:true,Start:at,End:at+(size as int32),Type:U32(b,at+4)};
+}
+class Children{
+    readonly Ok:bool;private readonly Rows:List<int64>;
+    pub fn Find(kind:int64)->Child{
+        for i in 0..(self.Rows.Len()/3){const at=(i*3) as int32;if(self.Rows.Get(at)==kind){return new Child{Ok:true,Start:self.Rows.Get(at+1) as int32,End:self.Rows.Get(at+2) as int32,Type:kind};}}
+        return BadChild();
+    }
+    pub fn Count()->int32{return (self.Rows.Len()/3) as int32;}
+}
+fn BadChildren()->Children{return new Children{Ok:false,Rows:List.New()};}
+// Closed allowlist per container, no duplicate or hidden/unbounded child.
+fn Scan(b:bytes,start:int32,end:int32,allowed:[int64])->Children{
+    if(start<0||end<start||end>b.Len()||allowed.Len()<1||allowed.Len()>16){return BadChildren();}
+    const rows:List<int64> = List.New();var at=start;
+    while(at<end){
+        if(rows.Len()>=48){return BadChildren();}
+        const c=Box(b,at,end);if(!c.Ok){return BadChildren();}
+        var found=false;for kind in allowed{if(kind==c.Type){found=true;}}
+        if(!found){return BadChildren();}
+        for i in 0..(rows.Len()/3){if(rows.Get((i*3) as int32)==c.Type){return BadChildren();}}
+        rows.Push(c.Type);rows.Push(c.Start as int64);rows.Push(c.End as int64);at=c.End;
+    }
+    return new Children{Ok:true,Rows:rows};
+}
+pub class InitTrack{
+    readonly Ok:bool;readonly Error:string;readonly TrackId:int64;readonly Timescale:int64;
+    readonly HandlerHex:string;readonly SampleEntryHex:string;readonly SampleEntryOffset:int32;readonly SampleEntryBytes:int32;
+    readonly MajorBrandHex:string;readonly DeclaredWidth:int32;readonly DeclaredHeight:int32;readonly DeclaredChannels:int32;readonly DeclaredSampleRate:int64;
+}
+fn Bad(code:string)->InitTrack{return new InitTrack{Ok:false,Error:code,TrackId:0,Timescale:0,HandlerHex:"",SampleEntryHex:"",SampleEntryOffset:0,SampleEntryBytes:0,MajorBrandHex:"",DeclaredWidth:0,DeclaredHeight:0,DeclaredChannels:0,DeclaredSampleRate:0};}
+fn TrackId(b:bytes,c:Child)->int64{
+    if(!c.Ok||c.End-c.Start<12){return 0;}const at=c.Start;
+    const version=b[at+8];if(!Zero(b,at+9,2)){return 0;}
+    const flags=b[at+11];if(flags!=3&&flags!=7){return 0;}
+    if(version==0&&c.End-at==92&&Zero(b,at+24,8)){return U32(b,at+20);}
+    if(version==1&&c.End-at==104&&Zero(b,at+32,12)){return U32(b,at+28);}
+    return 0;
+}
+fn Timescale(b:bytes,c:Child)->int64{
+    if(!c.Ok||c.End-c.Start<12||!Zero(b,c.Start+9,3)){return 0;}
+    const at=c.Start;const version=b[at+8];
+    if(version==0&&c.End-at==32&&Zero(b,at+24,4)){return U32(b,at+20);}
+    if(version==1&&c.End-at==44&&Zero(b,at+32,8)){return U32(b,at+28);}
+    return 0;
+}
+fn FullyEmpty(b:bytes,c:Child,expected:int32)->bool{return c.Ok&&c.End-c.Start==expected&&Zero(b,c.Start+8,expected-8);}
+pub fn ParseFmp4Init(raw:bytes,maxBytes:int32)->InitTrack{
+    if(maxBytes<16||maxBytes>1048576||raw.Len()<16||raw.Len()>maxBytes){return Bad("InitLimit");}
+    const f=Box(raw,0,raw.Len());if(!f.Ok||f.Type!=0x66747970||f.End<16||(f.End-16)%4!=0){return Bad("Ftyp");}
+    const moov=Box(raw,f.End,raw.Len());if(!moov.Ok||moov.Type!=0x6d6f6f76||moov.End!=raw.Len()){return Bad("FiniteMoov");}
+    const rootAllowed:[int64]=[0x6d766864,0x7472616b,0x6d766578,0x75647461];
+    const root=Scan(raw,moov.Start+8,moov.End,rootAllowed);if(!root.Ok){return Bad("MoovChildren");}
+    const mvhd=root.Find(0x6d766864);const trak=root.Find(0x7472616b);const mvex=root.Find(0x6d766578);
+    if(!mvhd.Ok||!trak.Ok||!mvex.Ok||mvhd.End-mvhd.Start<12){return Bad("InitRequiredBoxes");}
+    const movieVersion=raw[mvhd.Start+8];
+    if(!Zero(raw,mvhd.Start+9,3)||!(movieVersion==0&&mvhd.End-mvhd.Start==108||movieVersion==1&&mvhd.End-mvhd.Start==120)){return Bad("MvhdExtent");}
+    // Empty-duration initialization movie; no edit-list or generic moov claim.
+    if(movieVersion==0&&(U32(raw,mvhd.Start+20)==0||!Zero(raw,mvhd.Start+24,4))||movieVersion==1&&(U32(raw,mvhd.Start+28)==0||!Zero(raw,mvhd.Start+32,8))){return Bad("MvhdDuration");}
+    const trackAllowed:[int64]=[0x746b6864,0x6d646961];
+    const tc=Scan(raw,trak.Start+8,trak.End,trackAllowed);if(!tc.Ok||tc.Count()!=2){return Bad("TrackChildren");}
+    const track=TrackId(raw,tc.Find(0x746b6864));const mdia=tc.Find(0x6d646961);if(track<1||!mdia.Ok){return Bad("TrackId");}
+    const extAllowed:[int64]=[0x74726578];const xc=Scan(raw,mvex.Start+8,mvex.End,extAllowed);const trex=xc.Find(0x74726578);
+    if(!xc.Ok||xc.Count()!=1||!trex.Ok||trex.End-trex.Start!=32||U32(raw,trex.Start+8)!=0||U32(raw,trex.Start+12)!=track||U32(raw,trex.Start+16)!=1){return Bad("TrexTrack");}
+    // Trex values are not admitted as implicit fragment defaults by this API.
+    const mediaAllowed:[int64]=[0x6d646864,0x68646c72,0x6d696e66];
+    const mc=Scan(raw,mdia.Start+8,mdia.End,mediaAllowed);if(!mc.Ok||mc.Count()!=3){return Bad("MediaChildren");}
+    const scale=Timescale(raw,mc.Find(0x6d646864));const h=mc.Find(0x68646c72);const minf=mc.Find(0x6d696e66);
+    if(scale<1||!h.Ok||!minf.Ok||h.End-h.Start<32||!Zero(raw,h.Start+8,8)||!Zero(raw,h.Start+20,12)){return Bad("MediaHeader");}
+    const handler=U32(raw,h.Start+16);const video=handler==0x76696465;if(!video&&handler!=0x736f756e){return Bad("Handler");}
+    const infAllowed:[int64]=[0x766d6864,0x736d6864,0x64696e66,0x7374626c];
+    const ic=Scan(raw,minf.Start+8,minf.End,infAllowed);if(!ic.Ok||ic.Count()!=3){return Bad("MediaInfo");}
+    const dinf=ic.Find(0x64696e66);const stbl=ic.Find(0x7374626c);const vmhd=ic.Find(0x766d6864);const smhd=ic.Find(0x736d6864);
+    if(!dinf.Ok||!stbl.Ok){return Bad("MediaInfo");}
+    if(video){if(!vmhd.Ok||smhd.Ok||vmhd.End-vmhd.Start!=20||U32(raw,vmhd.Start+8)!=1){return Bad("VideoMediaHeader");}}
+    else{if(!smhd.Ok||vmhd.Ok||smhd.End-smhd.Start!=16||U32(raw,smhd.Start+8)!=0){return Bad("SoundMediaHeader");}}
+    const dinfAllowed:[int64]=[0x64726566];
+    const dc=Scan(raw,dinf.Start+8,dinf.End,dinfAllowed);const dataRef=dc.Find(0x64726566);
+    if(!dc.Ok||dc.Count()!=1||!dataRef.Ok||dataRef.End-dataRef.Start!=28||U32(raw,dataRef.Start+8)!=0||U32(raw,dataRef.Start+12)!=1){return Bad("DataReference");}
+    const url=Box(raw,dataRef.Start+16,dataRef.End);
+    if(!url.Ok||url.Type!=0x75726c20||url.End!=dataRef.End||url.End-url.Start!=12||U32(raw,url.Start+8)!=1){return Bad("SelfContainedOnly");}
+    const tableAllowed:[int64]=[0x73747364,0x73747473,0x73747363,0x7374737a,0x7374636f,0x636f3634];
+    const sc=Scan(raw,stbl.Start+8,stbl.End,tableAllowed);const stsd=sc.Find(0x73747364);
+    if(!sc.Ok||sc.Count()!=5||!stsd.Ok||stsd.End-stsd.Start<24||U32(raw,stsd.Start+8)!=0||U32(raw,stsd.Start+12)!=1||
+        !FullyEmpty(raw,sc.Find(0x73747473),16)||!FullyEmpty(raw,sc.Find(0x73747363),16)||!FullyEmpty(raw,sc.Find(0x7374737a),20)){return Bad("EmptySampleTables");}
+    const stco=sc.Find(0x7374636f);const co64=sc.Find(0x636f3634);
+    if(stco.Ok==co64.Ok||stco.Ok&&!FullyEmpty(raw,stco,16)||co64.Ok&&!FullyEmpty(raw,co64,16)){return Bad("EmptyChunkOffsets");}
+    const e=Box(raw,stsd.Start+16,stsd.End);
+    if(!e.Ok||e.End!=stsd.End||e.End-e.Start<16||!Zero(raw,e.Start+8,6)||U16(raw,e.Start+14)!=1){return Bad("SampleEntry");}
+    var width:int32=0;var height:int32=0;var channels:int32=0;var rate:int64=0;
+    // Only known explicit unencrypted sample-entry identifiers. The remaining
+    // sample-entry fields and codec-private bytes are opaque (never decoded).
+    if(video){
+        if(!(e.Type==0x6d703476||e.Type==0x61766331||e.Type==0x61766333||e.Type==0x76703038||e.Type==0x76703039||e.Type==0x61763031)||e.End-e.Start<86){return Bad("VideoSampleEntry");}
+        width=U16(raw,e.Start+32) as int32;height=U16(raw,e.Start+34) as int32;
+        if(width<1||height<1||width>16383||height>16383){return Bad("VideoGeometry");}
+    }else{
+        if(!(e.Type==0x6d703461||e.Type==0x4f707573||e.Type==0x664c6143)||e.End-e.Start<36||!Zero(raw,e.Start+16,8)){return Bad("AudioSampleEntry");}
+        channels=U16(raw,e.Start+24) as int32;const fixed=U32(raw,e.Start+32);
+        if(channels<1||channels>2||fixed%65536!=0||fixed<65536){return Bad("AudioGeometry");}rate=fixed/65536;
+    }
+    return new InitTrack{Ok:true,Error:"",TrackId:track,Timescale:scale,HandlerHex:Crypto.HexEncode(raw.Slice(h.Start+16,h.Start+20)),SampleEntryHex:Crypto.HexEncode(raw.Slice(e.Start+4,e.Start+8)),SampleEntryOffset:e.Start,SampleEntryBytes:e.End-e.Start,MajorBrandHex:Crypto.HexEncode(raw.Slice(8,12)),DeclaredWidth:width,DeclaredHeight:height,DeclaredChannels:channels,DeclaredSampleRate:rate};
+}
+
+// Exact nonnegative duration conversion; no rounded PTS or guessed timescale.
+pub fn ExactDurationUs(ticks:int64,timescale:int64)->int64{
+    if(ticks<0||timescale<1||timescale>4294967295){return -1;}
+    const whole=ticks/timescale;const remainder=ticks%timescale;
+    if(whole>9223372036854){return -1;}
+    const numerator=remainder*1000000;if(numerator%timescale!=0){return -1;}
+    const fraction=numerator/timescale;const scaled=whole*1000000;
+    if(fraction>9223372036854775807-scaled){return -1;}return scaled+fraction;
+}

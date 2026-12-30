@@ -171,3 +171,7 @@ Stable [v0.8.0](https://github.com/neko233-com/wang-av/releases/tag/v0.8.0) exac
 ## Optional independent finite VP8 + caller-preencoded Opus WebM mux (development)
 
 Separate [avmux package](avmux/README.md) uses exact stable AV0.8 and Audio0.9, no dependency change to root AV. Explicit mapping0 OpusHead, preSkip/final discard and exact audible end equal contiguous video µs, shared checked finite EBML writer and Opus framing. Actual3×3 and independent decoded 40ms video/PCM from same exact 956B finite WebM. No PCM→Opus encoder, general codec/player/seek/broadcast/RTMP audio. Stable [avmux-v0.1.0](https://github.com/neko233-com/wang-av/releases/tag/avmux-v0.1.0), exact 52b9e81a, independent exact tag-installed strict755/42 and1×3 plus marker ([example](avmux/examples/installed-v010/README.md)); root AV0.8 Latest unchanged.
+
+### Development single-track fragmented MP4 init metadata
+
+[ParseFmp4Init and ExactFmp4DurationUs](docs/Fmp4Init.md) add bounded complete self-contained single-track empty-table init metadata, exact declared timescale and entry identity, checked nonnegative rational duration. Actual affected13×3, independent same real HLS video map→two sample ticks→1s and tiny silent AAC init metadata only. Opaque sample-entry codec bytes; no general moov/decode/DRM, stable AV0.8 unchanged.
