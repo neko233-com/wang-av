@@ -10,3 +10,5 @@ Use the separate LiveQueue API for encoded packet staging only. Respect exact ep
 RTMP primitives only: exact simple handshake echo, complete serial fmt0/fmt3 message, explicit caps. Never infer authentication or publish; no external broadcast or runtime tools.
 
 RTMP publish-command phase only after caller-owned simple handshake. Bind exact generation, drain/ack complete wire lease, enforce hard peer window/current chunk and exact AMF status. Require actual server `vp08` decode/forward capability, not local encode-only. Separate VP8 payload constructors and synthetic localhost proof do not make a complete network publisher or capture pipeline. Unsupported profile must fail closed.
+
+Named owner candidate streaming0.3: `CreateLiveQueueHandle` returns `Streaming.LiveQueueHandle`, `.Lease(epoch)` returns `Streaming.LiveLease`, exact same existing sole queue and detached fields; no extra authority/explicit byte copy, no allocator/zero-copy claim. Always validate epoch/sequence before sink, explicit Ack only after accepted bytes; actual aggregate21×3, independent installed gate pending. Native secure0.3 retains portable0.2 pin.

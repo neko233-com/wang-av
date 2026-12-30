@@ -1,0 +1,16 @@
+import "../src/SegmentFetch.wang" as Streaming;
+class Owner{private Queue:Streaming.LiveQueueHandle;
+    pub fn Start(epoch:int64)->bool{return self.Queue.BeginEpoch(epoch);}
+    pub fn Offer(epoch:int64,seq:int64,at:int64,disc:bool,p:bytes)->int32{return self.Queue.Offer(epoch,seq,1,at,at,at,33333,true,disc,p);}
+    pub fn Lease(epoch:int64)->Streaming.LiveLease{return self.Queue.Lease(epoch);}
+    pub fn Ack(epoch:int64,seq:int64)->bool{return self.Queue.Ack(epoch,seq);}
+    pub fn Close(epoch:int64)->bool{return self.Queue.Close(epoch);}
+    pub fn Count()->int32{return self.Queue.Count();}
+}
+@Test fn NamedOwnerDetachedPacketAndPressure(){
+    const q=Streaming.CreateLiveQueueHandle(1,16,16,1000000,0);Assert(q.Ready());const o=new Owner{Queue:q};Assert(o.Start(1));
+    const a=Crypto.HexDecodeBytes("010203");Assert(o.Offer(1,1,0,true,a)==1);a[0]=99;
+    Assert(o.Offer(1,2,33333,false,Crypto.HexDecodeBytes("04"))==0);const p=o.Lease(1);Assert(p.Ok&&p.Sequence==1&&p.Timescale==1000000&&p.Discontinuity&&p.Keyframe);AssertEq(Crypto.HexEncode(p.Data),"010203");
+    Assert(!o.Lease(1).Ok&&!o.Ack(1,2)&&o.Ack(1,1));Assert(o.Offer(1,2,66666,true,Crypto.HexDecodeBytes("050607"))==1);const next=o.Lease(1);Assert(next.Ok&&next.Pts==66666&&next.Sequence==2);AssertEq(Crypto.HexEncode(next.Data),"050607");AssertEq(Crypto.HexEncode(p.Data),"010203");
+    Assert(o.Close(1)&&o.Count()==0&&!o.Ack(1,2)&&!o.Lease(1).Ok);Assert(o.Start(2));Assert(o.Offer(2,1,66666,true,Crypto.HexDecodeBytes("08"))<0);Assert(o.Offer(2,1,100000,true,Crypto.HexDecodeBytes("09"))==1);Assert(o.Ack(2,1)==false);
+}

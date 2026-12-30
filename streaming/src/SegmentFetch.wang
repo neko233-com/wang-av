@@ -227,3 +227,33 @@ pub fn CreateRtmpSecurePublisher(endpoint:string,expectedName:string,app:string,
     const value=RtmpPublishSession.CreateSecurePublisher(endpoint,expectedName,app,streamName,requireVp8);
     return new RtmpPublisherHandle{Value:value};
 }
+
+// Public named owner for independent clients. One existing queue is the
+// only byte/sequence authority; existing inferred factory remains unchanged.
+pub class LiveLease{
+    readonly Ok:bool;readonly Error:string;readonly Epoch:int64;readonly Sequence:int64;
+    readonly Kind:int32;readonly CaptureUs:int64;readonly Pts:int64;readonly Dts:int64;readonly Duration:int64;
+    readonly Timescale:int32;readonly Keyframe:bool;readonly Discontinuity:bool;readonly Data:bytes;
+}
+pub class LiveQueueHandle{
+    private Value:LivePacketQueue.LiveQueue;
+    pub fn Ready()->bool{return self.Value.Ready();}
+    pub fn Epoch()->int64{return self.Value.Epoch();}
+    pub fn Count()->int32{return self.Value.Count();}
+    pub fn BytesUsed()->int32{return self.Value.BytesUsed();}
+    pub fn HasLease()->bool{return self.Value.HasLease();}
+    pub fn BeginEpoch(epoch:int64)->bool{return self.Value.BeginEpoch(epoch);}
+    pub fn Close(epoch:int64)->bool{return self.Value.Close(epoch);}
+    pub fn Offer(epoch:int64,sequence:int64,kind:int32,captureUs:int64,pts:int64,dts:int64,duration:int64,keyframe:bool,discontinuity:bool,payload:bytes)->int32{
+        return self.Value.Offer(epoch,sequence,kind,captureUs,pts,dts,duration,keyframe,discontinuity,payload);
+    }
+    pub fn Lease(epoch:int64)->LiveLease{
+        const p=self.Value.Lease(epoch);
+        return new LiveLease{Ok:p.Ok,Error:p.Error,Epoch:p.Epoch,Sequence:p.Sequence,Kind:p.Kind,CaptureUs:p.CaptureUs,Pts:p.Pts,Dts:p.Dts,Duration:p.Duration,Timescale:p.Timescale,Keyframe:p.Keyframe,Discontinuity:p.Discontinuity,Data:p.Data};
+    }
+    pub fn Ack(epoch:int64,sequence:int64)->bool{return self.Value.Ack(epoch,sequence);}
+}
+pub fn CreateLiveQueueHandle(maxPackets:int32,maxQueuedBytes:int32,maxPacketBytes:int32,videoTimescale:int32,audioTimescale:int32)->LiveQueueHandle{
+    const value=LivePacketQueue.CreateLiveQueue(maxPackets,maxQueuedBytes,maxPacketBytes,videoTimescale,audioTimescale);
+    return new LiveQueueHandle{Value:value};
+}

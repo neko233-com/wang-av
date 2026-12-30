@@ -30,7 +30,7 @@ Exact installed distinct root+component source replay: [synthetic local VP8 publ
 
 ## Independent native secure transport (development)
 
-[wang-av-secure](secure/README.md) is a separate native-only package. Its stock TLS1.3 pipe is not imported by this portable Streaming entry, so the existing pure Source/WBC/native protocol graph remains independent. Stable native-only source tag secure-v0.1.0 exact f30ef983 has ten local cases plus independent installed local consumer. New pure [HTTPS request preparation](docs/HttpsPrepare.md) qualifies wire-only Source/WBC/native; actual native fixed-length HTTPS is separate [secure-v0.2.0](secure/examples/https-loopback/README.md), exact0b2539d. Separate newer [native RTMPS development](secure/examples/rtmps-loopback/README.md) actual local verified VP8 cases, not this portable source or external broadcast.
+[wang-av-secure](secure/README.md) is a separate native-only package. Its stock TLS1.3 pipe is not imported by this portable Streaming entry, so the existing pure Source/WBC/native protocol graph remains independent. Stable native-only source tag secure-v0.1.0 exact f30ef983 has ten local cases plus independent installed local consumer. New pure [HTTPS request preparation](docs/HttpsPrepare.md) qualifies wire-only Source/WBC/native; actual native fixed-length HTTPS is separate [secure-v0.2.0](secure/examples/https-loopback/README.md), exact0b2539d. Separate stable [native RTMPS secure-v0.3.0](https://github.com/neko233-com/wang-av/releases/tag/secure-v0.3.0) actual local verified VP8 cases, not this portable source or external broadcast.
 
 ## Portable streaming0.2.0 stable source component
 
@@ -42,3 +42,7 @@ consumer1×each at exact source28cd890, now immutable streaming-v0.2.0.
 See [exact installed proof](examples/installed-v020/README.md); no post-tag
 runtime repeat. streaming-v0.1.0 remains immutable.
 No native RTMPS or external broadcast qualification is implied.
+
+## Portable streaming0.3.0 candidate
+
+[Named LiveQueueHandle/LiveLease](docs/LiveQueueHandle.md) provides an external typed owner around the sole existing bounded queue, same detached lease fields and explicit pressure/epoch/Ack semantics. Actual full portable strict467/14 and 21×3, zero unsupported/skipped. Independent installed consumer required before immutable tag. Existing native secure-v0.3.0 remains exact pinned portable0.2, no runtime repin or external transport claim.

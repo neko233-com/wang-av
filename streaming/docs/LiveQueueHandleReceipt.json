@@ -1,0 +1,39 @@
+{
+  "format": "wang-av.streaming-live-handle/1",
+  "compilerSha256": "da1e03b7ec26f5a51114ba8cb23aaad987791f16a361fcdc2c4cd2a0422f9f9b",
+  "scope": "single existing bounded queue named owner+detached lease, no explicit extra payload copy or runtime allocation guarantee",
+  "files": {
+    "src/SegmentFetch.wang": "b7113b2fd8b80f77043f1e9a9500d5294d4be968591faae673a72e3f1f6335bd",
+    "src/LivePacketQueue.wang": "2d10bee765d2ddb1dd73ab541f9c8c068548c204fc1af0bb70704248c7534277",
+    "tests/LiveQueueHandle.test.wang": "ed28a03d30ad3bd5f5798aed49ab0d19a59a3a8b4475bf78f1941c513fb41b2e",
+    "wang.toml": "5a3d4c3b6670de9fd9e108a2b25a991b2cc5aef4a34b239a6da6e2b76b233122",
+    "wang.lock": "3b3c629bb4ac89518c70f2250dc4915f2c752394250b2343e48e67945cecadf9"
+  },
+  "raw": {
+    "strict.json": "068f56b0de1f68cf68798e9925a71b37384451df7f30d41e0c9d619ac1650a66",
+    "strict.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "source.out": "597b4ee84071df761c67c6fd7e739626c52a0dcc16f8e1e3c023bb0a9bd638d7",
+    "source.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "wbc.out": "44af8828b57c7c0345e798a7fbd11c435c4ce0fa4784bec9847e49a90ea3e4c0",
+    "wbc.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "native.out": "47b442fc7df54c46d5810aada8761ff1aeb0e5ebbbca99c934678808eaf4838f",
+    "native.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "locked.out": "d966199a163b3881c89907dd78c1419bd1d20fe08e4943ca282301603105fc59",
+    "locked.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "strict": {
+    "diagnostics": [],
+    "format": "wang-check/1",
+    "functions": 467,
+    "modules": 14,
+    "ok": true,
+    "ownership": "strict"
+  },
+  "cases": {
+    "source": 21,
+    "wbc": 21,
+    "native": 21,
+    "unsupported": 0,
+    "skipped": 0
+  }
+}
