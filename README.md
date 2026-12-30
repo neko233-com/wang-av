@@ -43,8 +43,15 @@ It does not write a file, preserve alpha, encode compressed video/audio, or supp
 OpenDML, VFR, MOV, WebM, or streaming/large-file publication. The caller owns storage.
 
 Example: `Av.EncodeAviRgb24([rgbaFrame], 3, 2, 30000, 1001, 0x204060, 280)`.
-Focused 3×2 Wang VM tests and generated fixture passed on a pre-release compiler
-candidate; external player and previous official-compiler compatibility are separately
-checked by the manual public ARM64 `avi-interop.yml` workflow. No player compatibility
-claim until actual hosted success. FFmpeg/ffprobe are test-only independent oracles,
-not shipped dependencies. The second 7×5 input exercises padding and alpha edges.
+Focused 3×2 Wang VM tests (2/2) and generated fixture passed on a pre-release compiler
+candidate. The [manual public ARM64 hosted receipt](https://github.com/neko233-com/wang-av/actions/runs/52719885388)
+independently parsed and decoded the actual 376-byte Wang-generated AVI: exact RGB pixels,
+three frames, timestamps 0/1001/30000/2002/30000 seconds (0, 1001/30000, 2002/30000),
+duration 1001/10000 seconds. AVI SHA256 `8af903044ae4ec3c46a51e381e4d89dc117a64e0d0a5e17bdd85efea1da05a90`;
+decoded RGB SHA256 `ad7c5f9ac08464821b5fbc29eed002256417067cc38a402040352f4d6390a6f3`.
+FFmpeg/ffprobe are test-only independent oracles, not shipped dependencies.
+Official Wang 1.0.10 ARM64 archive/checksum/ISA/version acquisition passed, but
+its source check failed on the canonical Binary builtin and missing cold typed
+ByteCodec Git cache. No old compiler compatibility claim. The generated 7×5 input
+and current official-compiler qualification remain pending 1.0.11; materialize
+exact locked dependencies without updating pins, and verify lock bytes before/after.

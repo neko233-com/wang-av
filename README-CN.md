@@ -35,5 +35,10 @@ Current canonical source entry `src/Av.wang`; exact v3 lock ByteCodec e5fda831 a
 输出为经典单视频流 RIFF AVI 1.0，BGR24 自底向上、每行对齐补零、`idx1` 索引和有理数恒定帧率。
 分配前检查尺寸、帧长度、帧率、字节率和调用方输出上限，失败返回空字节。
 暂不支持透明视频、压缩编码、音频、OpenDML、VFR、MOV、WebM、流式/大型文件写入；文件由调用方保存。
-3×2 定向 Wang VM 测试已通过预发布编译器，独立播放器和旧正式编译器兼容性由手动 ARM64
-`avi-interop.yml` 验证；未实际通过前不宣称播放器兼容。FFmpeg 仅用于测试，不是运行依赖。
+3×2 定向 Wang VM 测试在预发布编译器上 2/2 通过。[公开 ARM64 实测](https://github.com/neko233-com/wang-av/actions/runs/52719885388)
+用独立 FFprobe/FFmpeg 解码真实 Wang 生成的 376 字节 AVI，三帧 RGB 逐像素一致，
+时间戳 0、1001/30000、2002/30000 秒，总时长 1001/10000 秒。
+正式 1.0.10 ARM64 编译器下载包、校验和、架构及版本验证通过，但源码检查因旧编译器不识别
+Binary 及 ByteCodec 冷缓存缺失而失败；不宣称旧版兼容。7×5 实际生成和当前正式编译器验证
+等待 1.0.11 发布，届时仅物化现有精确锁定依赖，不更新依赖 pin，并校验锁文件字节不变。
+FFmpeg 仅用于测试，不是运行依赖。
