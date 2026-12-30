@@ -2,6 +2,7 @@
 // WAV: 16-bit PCM RIFF writer + header parser. MP4: ISO BMFF box listing + mvhd duration.
 
 import ByteCodec;
+import Binary;
 
 pub class WavInfo {
     Ok: bool;
@@ -651,4 +652,129 @@ pub fn HasIdrFrame(hex: string) -> bool {
     var i: int32 = 0;
     while (i < nals.Len()) { if (nals.Get(i).Type == 5) { return true; } i += 1; }
     return false;
+}
+
+// Deterministic classic AVI 1.0, one BI_RGB24 constant-rate video stream.
+// Input frames are contiguous top-down RGBA8, with an explicit RGB matte.
+// The caller owns input frames and the exact maximum output budget; this pure
+// encoder allocates only the checked final byte count and never writes a file.
+pub class AviEncoded {
+    Ok: bool;
+    Error: string;
+    Data: bytes;
+    Width: int32;
+    Height: int32;
+    FrameCount: int32;
+    FpsNumerator: int32;
+    FpsDenominator: int32;
+}
+
+fn AviRejected(code:string)->AviEncoded {
+    return new AviEncoded{Ok:false,Error:code,Data:Bytes.New(0),Width:0,Height:0,FrameCount:0,FpsNumerator:0,FpsDenominator:0};
+}
+
+pub fn EncodeAviRgb24(frames:[bytes],width:int32,height:int32,fpsNumerator:int32,fpsDenominator:int32,matteRgb:int64,maxOutputBytes:int32)->AviEncoded {
+    // AVIStreamHeader.rcFrame uses signed 16-bit coordinates. The Wang bytes
+    // carrier is int32-sized. Check the full layout before allocating or
+    // multiplying by the caller's number of frames.
+    if(width<1||height<1||width>32767||height>32767||frames.Len()<1){return AviRejected("InvalidDimensionsOrFrameCount");}
+    if(fpsNumerator<1||fpsDenominator<1){return AviRejected("InvalidFrameRate");}
+    if(matteRgb<0||matteRgb>16777215){return AviRejected("InvalidMatte");}
+    if(maxOutputBytes<232){return AviRejected("OutputLimit");}
+    const rate:int64=fpsNumerator as int64;const scale:int64=fpsDenominator as int64;
+    const microsNumerator:int64=1000000*scale;
+    if(rate>microsNumerator){return AviRejected("FrameRateOutOfRange");}
+    const micros:int64=(microsNumerator+rate/2)/rate;
+    if(micros<1||micros>4294967295){return AviRejected("FrameRateOutOfRange");}
+    const rgbaSize:int64=(width as int64)*(height as int64)*4;
+    if(rgbaSize>2147483647){return AviRejected("InputFrameLimit");}
+    const rowBytes:int64=(width as int64)*3;
+    const stride:int64=((rowBytes+3)/4)*4;
+    const payload:int64=stride*(height as int64);
+    // RIFF header 12 + hdrl LIST 200 + movi LIST prefix 12 + idx1 header 8;
+    // each frame contains one 8-byte chunk header and one 16-byte index row.
+    const perFrame:int64=payload+24;
+    const count:int64=frames.Len() as int64;
+    if(perFrame>maxOutputBytes as int64-232||count>(maxOutputBytes as int64-232)/perFrame){return AviRejected("OutputLimit");}
+    const total:int64=232+count*perFrame;
+    // Conservative byte rate includes frame/index overhead; exact CFR timing
+    // is represented by dwRate/dwScale (the avih microsecond field is rounded).
+    const maxRate:int64=(perFrame*rate+scale-1)/scale;
+    if(maxRate>4294967295){return AviRejected("ByteRateOutOfRange");}
+    for i in 0..frames.Len(){if(frames.Get(i).Len() as int64!=rgbaSize){return AviRejected("InvalidFrameLength");}}
+    const out=Bytes.New(total as int32);
+    // FourCC values are the little-endian words of the displayed ASCII tags.
+    Binary.write_le(out,0,4,0x46464952); // RIFF
+    Binary.write_le(out,4,4,total-8);
+    Binary.write_le(out,8,4,0x20495641); // "AVI "
+    Binary.write_le(out,12,4,0x5453494c); // LIST
+    Binary.write_le(out,16,4,192);
+    Binary.write_le(out,20,4,0x6c726468); // hdrl
+    Binary.write_le(out,24,4,0x68697661); // avih
+    Binary.write_le(out,28,4,56);
+    Binary.write_le(out,32,4,micros);
+    Binary.write_le(out,36,4,maxRate);
+    Binary.write_le(out,44,4,16); // AVIF_HASINDEX
+    Binary.write_le(out,48,4,count);
+    Binary.write_le(out,56,4,1); // one video stream
+    Binary.write_le(out,60,4,payload);
+    Binary.write_le(out,64,4,width as int64);
+    Binary.write_le(out,68,4,height as int64);
+    Binary.write_le(out,88,4,0x5453494c); // LIST
+    Binary.write_le(out,92,4,116);
+    Binary.write_le(out,96,4,0x6c727473); // strl
+    Binary.write_le(out,100,4,0x68727473); // strh
+    Binary.write_le(out,104,4,56);
+    Binary.write_le(out,108,4,0x73646976); // vids
+    Binary.write_le(out,112,4,0x20424944); // "DIB "
+    Binary.write_le(out,128,4,scale);
+    Binary.write_le(out,132,4,rate);
+    Binary.write_le(out,140,4,count);
+    Binary.write_le(out,144,4,payload);
+    Binary.write_le(out,148,4,4294967295); // default quality
+    Binary.write_le(out,160,2,width as int64);
+    Binary.write_le(out,162,2,height as int64);
+    Binary.write_le(out,164,4,0x66727473); // strf
+    Binary.write_le(out,168,4,40);
+    Binary.write_le(out,172,4,40); // BITMAPINFOHEADER
+    Binary.write_le(out,176,4,width as int64);
+    Binary.write_le(out,180,4,height as int64); // positive: bottom-up DIB
+    Binary.write_le(out,184,2,1);
+    Binary.write_le(out,186,2,24); // BI_RGB (compression=0)
+    Binary.write_le(out,192,4,payload);
+    const chunkSize:int64=8+payload;
+    Binary.write_le(out,212,4,0x5453494c); // LIST
+    Binary.write_le(out,216,4,4+count*chunkSize);
+    Binary.write_le(out,220,4,0x69766f6d); // movi
+    const indexStart:int64=224+count*chunkSize;
+    Binary.write_le(out,indexStart as int32,4,0x31786469); // idx1
+    Binary.write_le(out,(indexStart+4) as int32,4,count*16);
+    const matteR:int64=(matteRgb/65536)%256;const matteG:int64=(matteRgb/256)%256;const matteB:int64=matteRgb%256;
+    for i in 0..frames.Len(){
+        const frame=frames.Get(i);
+        const chunk:int64=224+(i as int64)*chunkSize;
+        Binary.write_le(out,chunk as int32,4,0x62643030); // 00db, uncompressed video
+        Binary.write_le(out,(chunk+4) as int32,4,payload);
+        for y in 0..height{
+            const sourceRow:int64=((height-1-y) as int64)*(width as int64)*4;
+            const destRow:int64=chunk+8+(y as int64)*stride;
+            for x in 0..width{
+                const at:int32=(sourceRow+(x as int64)*4) as int32;
+                const dest:int32=(destRow+(x as int64)*3) as int32;
+                const alpha:int64=frame[at+3] as int64;const opposite:int64=255-alpha;
+                out[dest]=(((frame[at+2] as int64)*alpha+matteB*opposite+127)/255) as int32;
+                out[dest+1]=(((frame[at+1] as int64)*alpha+matteG*opposite+127)/255) as int32;
+                out[dest+2]=(((frame[at] as int64)*alpha+matteR*opposite+127)/255) as int32;
+            }
+            for k in rowBytes..stride{out[(destRow+k) as int32]=0;}
+        }
+        const entry:int64=indexStart+8+(i as int64)*16;
+        Binary.write_le(out,entry as int32,4,0x62643030);
+        Binary.write_le(out,(entry+4) as int32,4,16); // AVIIF_KEYFRAME
+        // Classic idx1 offsets point to the chunk header, relative to the
+        // movi FOURCC (the first frame therefore has offset four).
+        Binary.write_le(out,(entry+8) as int32,4,chunk-220);
+        Binary.write_le(out,(entry+12) as int32,4,payload);
+    }
+    return new AviEncoded{Ok:true,Error:"",Data:out,Width:width,Height:height,FrameCount:frames.Len(),FpsNumerator:fpsNumerator,FpsDenominator:fpsDenominator};
 }

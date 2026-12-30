@@ -27,3 +27,13 @@ wang test --native tests/Av.test.wang
 - 新增 API：`WavSamples16(hex)`、`ResampleList16(samples, fromRate, toRate)`
 
 Current canonical source entry `src/Av.wang`; exact v3 lock ByteCodec e5fda831 and WangJson2251a7d, normal named-source installation. Focused stock0 VM/native each 6/6 on b7c9 primary compiler.
+
+## AVI RGB24（开发阶段）
+
+`Av.EncodeAviRgb24(frames, width, height, fpsNumerator, fpsDenominator, matteRgb, maxOutputBytes)`
+接收连续自顶向下 RGBA8 帧，必须明确指定 RGB 底色，返回 `AviEncoded.Ok/Error/Data`。
+输出为经典单视频流 RIFF AVI 1.0，BGR24 自底向上、每行对齐补零、`idx1` 索引和有理数恒定帧率。
+分配前检查尺寸、帧长度、帧率、字节率和调用方输出上限，失败返回空字节。
+暂不支持透明视频、压缩编码、音频、OpenDML、VFR、MOV、WebM、流式/大型文件写入；文件由调用方保存。
+3×2 定向 Wang VM 测试已通过预发布编译器，独立播放器和旧正式编译器兼容性由手动 ARM64
+`avi-interop.yml` 验证；未实际通过前不宣称播放器兼容。FFmpeg 仅用于测试，不是运行依赖。

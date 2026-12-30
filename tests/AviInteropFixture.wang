@@ -1,0 +1,23 @@
+import "../src/Av.wang" as Av;
+
+fn InteropFrame(frame:int32)->bytes {
+    const pixels=Bytes.New(140);
+    const alpha=[0,64,128,255];
+    for y in 0..5 {
+        for x in 0..7 {
+            const at=(y*7+x)*4;
+            pixels[at]=(17+71*frame+29*x+11*y)%256;
+            pixels[at+1]=(39+43*frame+7*x+37*y)%256;
+            pixels[at+2]=(101+19*frame+13*x+23*y)%256;
+            pixels[at+3]=alpha.Get((x+y+frame)%4);
+        }
+    }
+    return pixels;
+}
+
+fn main(){
+    const a=InteropFrame(0);const b=InteropFrame(1);const c=InteropFrame(2);
+    const result=Av.EncodeAviRgb24([a,b,c],7,5,30000,1001,0x204060,664);
+    Assert(result.Ok);AssertEq(result.Data.Len(),664);
+    Io.Println(Crypto.HexEncode(result.Data));
+}

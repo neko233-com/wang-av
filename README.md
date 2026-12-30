@@ -29,3 +29,22 @@ wang test --native tests/Av.test.wang
 Current canonical source entry `src/Av.wang`; exact v3 lock ByteCodec e5fda831 and WangJson2251a7d, normal named-source installation. Focused stock0 VM/native each 6/6 on b7c9 primary compiler.
 
 Container bounds: PCM WAV parser requires complete RIFF length, one PCM fmt/data sequence, checked unsigned chunk lengths and required odd-chunk pad, consistent rate/block/frame alignment; malformed buffers return `Ok=false`. Writer rejects invalid channels/rate/sample width/frame alignment. ISO BMFF top-level listing checks complete 32-bit or extended 64-bit size against actual input before narrowing; `HeaderSize` is 8/16 plus UUID user-type bytes, invalid/truncated ranges return an empty list (not partial success). `MvhdDurationMs` honors v0/v1 child header/type and unsigned 64-bit duration, exact division by scale and returns zero for malformed/unrepresentable milliseconds. Tiny high-word and virtual duration tests use header bytes only. Not full media decode.
+
+## AVI RGB24 (development checkpoint)
+
+`Av.EncodeAviRgb24(frames, width, height, fpsNumerator, fpsDenominator, matteRgb, maxOutputBytes)`
+accepts a nonempty list of contiguous top-down RGBA8 frames, with an explicit 24-bit RGB matte.
+It returns `AviEncoded` with a checked `Ok/Error` and complete binary `Data`.
+Classic single-stream RIFF AVI 1.0 stores bottom-up BGR24 with zero row padding and an
+`idx1` keyframe index. Frame timestamps are constant rational FPS (for example 30000/1001).
+The encoder checks dimensions (1–32767), exact frame lengths, timing, byte rate, and total
+output against the caller cap before allocation. It returns empty data on rejection.
+It does not write a file, preserve alpha, encode compressed video/audio, or support
+OpenDML, VFR, MOV, WebM, or streaming/large-file publication. The caller owns storage.
+
+Example: `Av.EncodeAviRgb24([rgbaFrame], 3, 2, 30000, 1001, 0x204060, 280)`.
+Focused 3×2 Wang VM tests and generated fixture passed on a pre-release compiler
+candidate; external player and previous official-compiler compatibility are separately
+checked by the manual public ARM64 `avi-interop.yml` workflow. No player compatibility
+claim until actual hosted success. FFmpeg/ffprobe are test-only independent oracles,
+not shipped dependencies. The second 7×5 input exercises padding and alpha edges.

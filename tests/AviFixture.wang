@@ -1,0 +1,8 @@
+import "../src/Av.wang" as Av;
+fn main(){
+    const a=Crypto.HexDecodeBytes("ff0000ff00ff00800000ff00ffffffff000000ff0a141e80");
+    const b=Crypto.HexDecodeBytes("112233ff445566ff778899ffaabbccffddeeffff000000ff");
+    const c=Crypto.HexDecodeBytes("000000000000000000000000000000000000000000000000");
+    const result=Av.EncodeAviRgb24([a,b,c],3,2,30000,1001,0x204060,376);
+    Assert(result.Ok);Io.Println(Crypto.HexEncode(result.Data));
+}

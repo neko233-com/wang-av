@@ -34,3 +34,9 @@ Use the exact package API, not a guessed standard-library equivalent.
 Canonical current exact v3 lock: ByteCodec `e5fda831df8bcdfb8f518cdf58fb2223ad042fce`, WangJson `2251a7db0924db050484e8675f1cb55cd154744f`. Keep distribution origins and current Pascal aliases; normal exact install only. No native codec/system OCR dependency.
 
 Parse RIFF/ISO BMFF only after complete checked buffer ranges; no partial box success after malformed tail, `HeaderSize` carries actual 8/16/UUID header. Virtual 64-bit mvhd arithmetic uses exact limbs; no large media fixture needed. Current affected stock0 VM/native8/8 on b7c9, new strict19f26890 root ownership0.
+
+## Bounded AVI RGB24
+
+- `EncodeAviRgb24`: explicit contiguous top-down RGBA8 frames, width/height, exact positive rational FPS, RGB matte, caller maximum output bytes. Check `Ok` before consuming `Data`; on failure data is empty. No implicit file writes or alpha retention.
+- One classic RIFF AVI 1.0 BGR24 video stream, bottom-up/padded rows and idx1; no codec/audio/OpenDML/VFR/MOV/WebM/streaming claim.
+- Affected source tests: `tests/Avi.test.wang`. Independently verify actual generated tiny 3×2 and 7×5 fixtures on manual standard public ARM64 workflow `avi-interop.yml`; FFmpeg is oracle-only. Prior actual VM candidate receipt is not external player or release proof. Prefer hosted verification, no routine local heavy tests.

@@ -1,0 +1,37 @@
+import "../src/Av.wang" as Av;
+import Binary;
+
+@Version("1")
+
+fn Fixture()->[bytes]{
+    const first=Crypto.HexDecodeBytes("ff0000ff00ff00800000ff00ffffffff000000ff0a141e80");
+    const second=Crypto.HexDecodeBytes("112233ff445566ff778899ffaabbccffddeeffff000000ff");
+    const third=Crypto.HexDecodeBytes("000000000000000000000000000000000000000000000000");
+    return [first,second,third];
+}
+
+@Test
+fn uncompressed_avi_riff_index_and_rational_rate(){
+    const frames=Fixture();const encoded=Av.EncodeAviRgb24(frames,3,2,30000,1001,0x204060,376);
+    Assert(encoded.Ok);AssertEq(encoded.Data.Len(),376);AssertEq(encoded.FrameCount,3);
+    AssertEq(encoded.FpsNumerator,30000);AssertEq(encoded.FpsDenominator,1001);
+    const d=encoded.Data;AssertEq(d.Slice(0,4).AsString(),"RIFF");AssertEq(Binary.read_le(d,4,4),368);AssertEq(d.Slice(8,12).AsString(),"AVI ");
+    AssertEq(Binary.read_le(d,32,4),33367);AssertEq(Binary.read_le(d,48,4),3);
+    AssertEq(Binary.read_le(d,128,4),1001);AssertEq(Binary.read_le(d,132,4),30000);
+    AssertEq(Binary.read_le(d,184,2),1);AssertEq(Binary.read_le(d,186,2),24);AssertEq(Binary.read_le(d,188,4),0);AssertEq(Binary.read_le(d,192,4),24);
+    AssertEq(d.Slice(220,224).AsString(),"movi");AssertEq(d.Slice(224,228).AsString(),"00db");AssertEq(Binary.read_le(d,228,4),24);
+    AssertEq(Crypto.HexEncode(d.Slice(232,256)),"ffffff0000003f2a150000000000ff30a010604020000000");
+    AssertEq(d.Slice(320,324).AsString(),"idx1");AssertEq(Binary.read_le(d,324,4),48);
+    for i in 0..3{const index=328+i*16;AssertEq(d.Slice(index,index+4).AsString(),"00db");AssertEq(Binary.read_le(d,index+4,4),16);AssertEq(Binary.read_le(d,index+8,4),4+i*32);AssertEq(Binary.read_le(d,index+12,4),24);}
+}
+
+@Test
+fn avi_refuses_invalid_inputs_before_output(){
+    const frames=Fixture();const short=Av.EncodeAviRgb24(frames,3,2,30000,1001,0x204060,375);Assert(!short.Ok);AssertEq(short.Error,"OutputLimit");AssertEq(short.Data.Len(),0);
+    Assert(!Av.EncodeAviRgb24(frames,0,2,30,1,0,376).Ok);
+    Assert(!Av.EncodeAviRgb24(frames,3,2,0,1,0,376).Ok);
+    Assert(!Av.EncodeAviRgb24(frames,3,2,2000000,1,0,376).Ok);
+    Assert(!Av.EncodeAviRgb24(frames,3,2,30,1,16777216,376).Ok);
+    Assert(!Av.EncodeAviRgb24(frames,32767,32767,30,1,0,376).Ok);
+    const bad=Av.EncodeAviRgb24([Bytes.New(23)],3,2,30,1,0,376);Assert(!bad.Ok);AssertEq(bad.Error,"InvalidFrameLength");AssertEq(bad.Data.Len(),0);
+}
