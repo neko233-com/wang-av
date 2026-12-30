@@ -144,3 +144,5 @@ VP9/AV1/帧间编码，不验证全部熵编码。调用方必须提供真实压
 ## 根包 0.8.0 候选版本
 
 本阶段包含显式 I420→不透明 RGBA8、受限 VP8 有限 WebM 定时播放、共享有限 EBML 检查写入（原视频封装字节完全一致）、以及只读 `Av.VisibleVp8Envelope`（仅检查可见 VP8 包外层，不验证熵编码）。旧 v0.7.0 与独立 streaming/native 标签保持不变。官方 Wang1.0.11 Mac ARM64 CWANG=0 严格检查401/21零诊断，19文件53项三种模式实际全部通过，无跳过/不支持；[全量凭证](docs/Av080AggregateReceipt.json)。稳定发布仍须独立精确标签安装验证，不宣称音频轨封装或通用视频解码/播放器、物理显示或直播。
+
+稳定 [v0.8.0](https://github.com/neko233-com/wang-av/releases/tag/v0.8.0)，精确提交 b7d257da5779e44ad2a18d6fe28a016d4bc820ac；在打标签之后实际独立安装该标签，严格检查405/22零诊断，三种执行模式各1项通过及真实 marker，精确三代 Git 依赖。[独立验证](examples/installed-v080/README.md)。原 v0.7.0 和 streaming/secure 标签不改动，无新音频轨封装、通用解码/播放器或实际设备声明。

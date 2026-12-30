@@ -1,0 +1,43 @@
+{
+  "compilerSha256": "da1e03b7ec26f5a51114ba8cb23aaad987791f16a361fcdc2c4cd2a0422f9f9b",
+  "externalRuntime": false,
+  "format": "wang-av.ExactTagInstalled/1",
+  "marker": "av-v080-exact-tag-installed-ok",
+  "nativeCases": 1,
+  "raw": {
+    "install.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "install.out": "35b20d3a2f0ed6a2c3e860818720e86754b1e7a6a095a186e5d6662e0fc850f2",
+    "locked.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "locked.out": "35b20d3a2f0ed6a2c3e860818720e86754b1e7a6a095a186e5d6662e0fc850f2",
+    "marker.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "marker.out": "fba89aa2f237d6d2a6b43e454fba730a2ba913410ebb4d2fe05443a25bb08fca",
+    "native.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "native.out": "416fbeab1bdabe1d9cdbf8dccab73b062a76e7f214747ad722b4161d9aeea96d",
+    "source.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "source.out": "3d494eb68c44c47e435452b7fbb4451dcff8c3936847bf48da1c9f2bee74c228",
+    "strict.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "strict.json": "f3bf71c6755f832f1c89f7eba1c9faf45114abaddfb6e907821ca5bd22d05edb",
+    "wbc.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "wbc.out": "3afa2f0e93ecab7d0dd907fa721205879b54e5afb750463592b55e3f54371a4b"
+  },
+  "scope": "immutable exact AV0.8 tag installed after tagging; synthetic finite restricted VP8 playback/checked writer/inverse/envelope; no physical or runtime external",
+  "source": {
+    "Main.wang": "d9408d0acedf0800e74ed379872711fe176dd4f6bd40bb644f223d3fe7b4ec3e",
+    "wang-toolchain.toml": "393ee1301547e9c5fb952f9daa9531eef91db7ae57c2796e5238b7bf45282af3",
+    "wang.lock": "965179eb19fd4fe327f87b899d1bfb842da8a52fa9c5ec2e497d7c90035c8839",
+    "wang.toml": "94cdf87006ada4e6a5f47db1bd15f2374ba089aebe5f3a31d83877a42ed4bf65"
+  },
+  "sourceCases": 1,
+  "sourceCommit": "b7d257da5779e44ad2a18d6fe28a016d4bc820ac",
+  "sourceTree": "8f255dd1a0fdc1e183e3d551cf35bedf96b9b13e",
+  "strict": {
+    "diagnostics": [],
+    "format": "wang-check/1",
+    "functions": 405,
+    "modules": 22,
+    "ok": true,
+    "ownership": "strict"
+  },
+  "tag": "v0.8.0",
+  "wbcCases": 1
+}

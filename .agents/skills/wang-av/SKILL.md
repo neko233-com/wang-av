@@ -8,8 +8,8 @@ description: "Inspect Wang audio/video container metadata, PCM samples and simpl
 
 Use the exact package API, not a guessed standard-library equivalent.
 
-- Package: `wang-av`, manifest version `0.8.0` development candidate, entry `src/Av.wang`.
-- Previous stable source revision (immutable): `3b469b2cbe811442bd36b12976ec3390502b2dfa` (`v0.7.0`).
+- Package: `wang-av`, manifest version `0.8.0`, entry `src/Av.wang`.
+- Stable source revision: `b7d257da5779e44ad2a18d6fe28a016d4bc820ac` (`v0.8.0`), exact independently tag-installed actual. Previous v0.7.0 immutable.
 - Catalog source evidence: `not catalogued (not a runtime proof)` (historical proof may differ from the source revision).
 - Declared dependency aliases: ByteCodec, WangJson. Preserve a checked lock and the configured shared cache.
 - Read `wang.toml`, `src/Av.wang`, and `README.md` before implementing a consumer; exact signatures and limitations live there. Relative imports are case-sensitive.
@@ -97,4 +97,4 @@ Root 0.7.0 stable adds four scoped actual capability labels; official Wang1.0.11
 
 `Av.FiniteEbmlElementSize`, `WriteFiniteEbmlHeader`, `WriteFiniteEbmlUInt`, `WriteFiniteEbmlBinary` development after AV0.7: sole checked canonical finite EBML writer, virtual size no allocation, full extent before any mutation, caller exclusive output and separate borrowed input/schema. Old exact video-only mux1551 bytes unchanged, affected14×3 actual. No generic Matroska/audio track mux or live unknown-size claim. docs/EbmlWrite.md.
 
-Root 0.8.0 candidate actual strict401/21, 53 cases each Source/WBC/native across19 files; no skips/unsupported. Independent exact tagged install still pending; `VisibleVp8Envelope` only delegates existing visible packet envelope, not entropy. docs/Av080AggregateReceipt.json.
+Root 0.8.0 candidate actual strict401/21, 53 cases each Source/WBC/native across19 files; no skips/unsupported. Independent exact tagged install actual strict405/22 and1×3 plus marker; `VisibleVp8Envelope` only delegates existing visible packet envelope, not entropy. docs/Av080AggregateReceipt.json.
