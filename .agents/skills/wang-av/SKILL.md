@@ -8,8 +8,8 @@ description: "Inspect Wang audio/video container metadata, PCM samples and simpl
 
 Use the exact package API, not a guessed standard-library equivalent.
 
-- Package: `wang-av`, manifest version `0.5.0`, entry `src/Av.wang`.
-- Source revision: `f684901867e7da3110c1002953f231e154f09e7b` (reviewed source, not a release tag).
+- Package: `wang-av`, manifest version `0.6.0`, entry `src/Av.wang`.
+- Stable source revision: `ce78e394b3b0dacbb9a7a97558ed8ab373c25062` (`v0.6.0`).
 - Catalog source evidence: `not catalogued (not a runtime proof)` (historical proof may differ from the source revision).
 - Declared dependency aliases: ByteCodec, WangJson. Preserve a checked lock and the configured shared cache.
 - Read `wang.toml`, `src/Av.wang`, and `README.md` before implementing a consumer; exact signatures and limitations live there. Relative imports are case-sensitive.
@@ -39,7 +39,7 @@ Parse RIFF/ISO BMFF only after complete checked buffer ranges; no partial box su
 
 - `EncodeAviRgb24`: explicit contiguous top-down RGBA8 frames, width/height, exact positive rational FPS, RGB matte, caller maximum output bytes. Check `Ok` before consuming `Data`; on failure data is empty. No implicit file writes or alpha retention.
 - One classic RIFF AVI 1.0 BGR24 video stream, bottom-up/padded rows and idx1; no codec/audio/OpenDML/VFR/MOV/WebM/streaming claim.
-- Affected source tests: `tests/Avi.test.wang`. Independently verify actual generated tiny 3×2 and 7×5 fixtures on manual standard public ARM64 workflow `avi-interop.yml`; FFmpeg is oracle-only. Actual 3×2 candidate VM 2/2 and independent hosted RGB decode passed ([receipt](https://github.com/neko233-com/wang-av/actions/runs/52719885388)); official 1.0.10 rejects canonical Binary and lacks cold typed ByteCodec cache. 7×5 actual generation and official current compiler proof remain pending 1.0.11. Materialize exact locked dependencies without update and verify lock bytes before/after. Prefer hosted verification, no routine local heavy tests.
+- Affected source tests: `tests/Avi.test.wang`. Independently verify actual generated tiny 3×2 and 7×5 fixtures on manual standard public ARM64 workflow `avi-interop.yml`; FFmpeg is oracle-only. Actual 3×2 candidate VM 2/2 and independent hosted RGB decode passed ([receipt](https://github.com/neko233-com/wang-av/actions/runs/52719885388)); official 1.0.10 rejects canonical Binary and lacks cold typed ByteCodec cache. At that historical checkpoint, 7×5 actual generation and official compiler proof were pending; current v0.6.0 official aggregate includes the affected source tests. Materialize exact locked dependencies without update and verify lock bytes before/after. Prefer hosted verification, no routine local heavy tests.
 
 - `Av.EncodeMovArgb32(frames,width,height,fpsNumerator,fpsDenominator,matteRgb,maxOutputBytes)` produces a genuine raw ARGB32 QuickTime video-only track with exact rational timing, top-down frames, and explicit straight-alpha matte composition. Budget and exact frame lengths checked before output; no audio/compressed video claim, no external codec runtime. See `src/Mov.wang`, `docs/MovVerification.md`; keep AVI and dependency pins unchanged.
 
@@ -79,4 +79,4 @@ Parse RIFF/ISO BMFF only after complete checked buffer ranges; no partial box su
 
 `Av.CreateFmp4SampleDemux`: isolated ordinary moof then finite mdat, exact single-run sample metadata, fixed sample scratch, one detached sample; honor consumed input, pending Take, exact Finish and Cancel. Do not infer general MP4, codec or complete fragment from prefix. See docs/Fmp4SampleDemux.md and actual affected 10×3 evidence.
 
-Root 0.6.0 candidate includes restricted VP8 keyframe decode and isolated single-run fMP4 incremental sample extraction; final aggregate and independently installed consumer gate pending. Optional streaming components remain independent.
+Root 0.6.0 stable includes restricted VP8 keyframe decode and isolated single-run fMP4 incremental sample extraction; actual aggregate 37×3 and independent installed 1×3 passed on exact tagged source. Optional streaming components remain independent.

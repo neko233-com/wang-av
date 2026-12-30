@@ -1,0 +1,22 @@
+version = 3
+
+[[packages]]
+name = "Av"
+git = "https://github.com/neko233-com/wang-av"
+selector = "branch"
+tag = "main"
+commit = "ce78e394b3b0dacbb9a7a97558ed8ab373c25062"
+
+[[packages]]
+name = "ByteCodec"
+git = "https://github.com/neko233-com/wang-bytes"
+selector = "branch"
+tag = "main"
+commit = "e5fda831df8bcdfb8f518cdf58fb2223ad042fce"
+
+[[packages]]
+name = "WangJson"
+git = "https://github.com/neko233-com/wang-json"
+selector = "branch"
+tag = "main"
+commit = "773cb30ac82968053c8108b3193bffce6f522b84"

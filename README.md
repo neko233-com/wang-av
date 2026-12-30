@@ -53,7 +53,7 @@ FFmpeg/ffprobe are test-only independent oracles, not shipped dependencies.
 Official Wang 1.0.10 ARM64 archive/checksum/ISA/version acquisition passed, but
 its source check failed on the canonical Binary builtin and missing cold typed
 ByteCodec Git cache. No old compiler compatibility claim. The generated 7×5 input
-and current official-compiler qualification remain pending 1.0.11; materialize
+were pending at that historical checkpoint. The current v0.6.0 official aggregate includes affected source tests; materialize
 exact locked dependencies without updating pins, and verify lock bytes before/after.
 
 ## Raw QuickTime MOV export
@@ -126,6 +126,6 @@ Actual Wang-native entropy and I420 reconstruction for the existing independent 
 
 `Av.CreateFmp4SampleDemux` reads a bounded isolated one-moof/one-mdat, single-track/run fragment with fixed sample scratch and one detached pending sample. Exact offsets and native track ticks, explicit Finish/Cancel and incomplete-prefix policy. Actual 10×3 affected tests and independent two-packet byte/timing extraction; no general MP4, codec decoding or complete streaming player. See [scope and evidence](docs/Fmp4SampleDemux.md). Immutable v0.5.0 predates this payload demux.
 
-## Root package 0.6.0 candidate
+## Root package 0.6.0 stable
 
-Adds the already independently verified restricted VP8 keyframe decoder and isolated single-run fMP4 sample extraction to 0.5.0. See the precise profile limits above. Final aggregate and independent installed consumer required before a stable source tag. Optional portable and native streaming components retain separate versions and locks. No full VP8/MP4, generic decode, external runtime or broadcast claim.
+Adds the already independently verified restricted VP8 keyframe decoder and isolated single-run fMP4 sample extraction to 0.5.0. See the precise profile limits above. Actual strict 306/14, 37 tests each Source/WBC/native and independent installed 1×3 passed. [Stable source v0.6.0](https://github.com/neko233-com/wang-av/releases/tag/v0.6.0) exact ce78e394b3b0dacbb9a7a97558ed8ab373c25062; branch runtime was not repeated after tagging. Optional portable and native streaming components retain separate versions and locks. No full VP8/MP4, generic decode, external runtime or broadcast claim.

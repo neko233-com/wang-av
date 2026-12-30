@@ -88,7 +88,8 @@ encode-only/CA/name/echo refusal. See
 broadcast or generic protocol/WBC transport claim. Stable secure-v0.2.0
 remains immutable and does not include this later source.
 
-Native secure0.3.0 is a development version candidate only. The prior stable
-secure-v0.2.0 remains immutable; actual independent installed native RTMPS
-consumer and scoped source release are pending. Source and exact portable
-streaming-v0.2.0 lock unchanged from the native RTMPS five-case proof.
+The initial native secure0.3.0 development candidate retained the source and exact
+portable streaming-v0.2.0 lock from the native RTMPS five-case proof. The
+prior secure-v0.2.0 remains immutable; the new stable proof follows.
+
+Stable [secure-v0.3.0](https://github.com/neko233-com/wang-av/releases/tag/secure-v0.3.0) exact50b619350117ed0f37fd6222ccdbc02eb0f9a4f5: independent installed strict550/20 and native synthetic local verified publish/badCA two cases; actual 391B VP8 decoded by independent developer oracle to exact384B I420, remote ACK705 of722 wire bytes, reciprocal close_notify, badCA zero application/media. Exact generated lock53aa01df2def55af55337ab20d61ff73728e810ff1efc097cf9e05297f306afd; branch runtime not repeated after immutable tag. Native-only separate component, no external broadcast or portable WBC.

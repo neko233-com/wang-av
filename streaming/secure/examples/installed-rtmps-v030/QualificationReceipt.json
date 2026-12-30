@@ -1,0 +1,52 @@
+{
+  "format": "wang-av.installed-source/1",
+  "sourceCommit": "50b619350117ed0f37fd6222ccdbc02eb0f9a4f5",
+  "sourceTree": "6666cfc1c3f1b45cb6c9c9fad00b190d6a6c1daa",
+  "tag": "secure-v0.3.0",
+  "sourceRuntimeBeforeTag": true,
+  "postTagRuntimeRepeated": false,
+  "compilerSha256": "da1e03b7ec26f5a51114ba8cb23aaad987791f16a361fcdc2c4cd2a0422f9f9b",
+  "scope": "Mac ARM64 Wang1.0.11 CWANG=0; exact branch lock verified; no external runtime or device",
+  "files": {
+    "Main.wang": "b68697b676995c41e2d40e4628dd2d2eddb8953a7d6531e8c74fa5726e8fe709",
+    "wang.toml": "b1c2f879e8a79e6952f7eec65365c7340c066b7ed5e2692a9a460f3e70b091eb",
+    "wang.lock": "53aa01df2def55af55337ab20d61ff73728e810ff1efc097cf9e05297f306afd",
+    "wang-toolchain.toml": "393ee1301547e9c5fb952f9daa9531eef91db7ae57c2796e5238b7bf45282af3",
+    "VerifyInstalledRtmps.py": "0b7f480079671cfa539335b337bda29a806c07cf3f66bfd75fb6411a4534c7d3"
+  },
+  "rawReceipts": {
+    "strict.json": "349b5b6b24897bf4c63efcddb3cd64ac160f749f63b3fb77ac4138432f62ab19",
+    "build.out": "eadd17ab9abdeb789fd50679ad65d5efd2d5768d51c636856ad2e0c3105f7272",
+    "actual.json": "386ea72282b72d39beed6b145ad1952272c7764988aa1d3916fd35dda1dcf53b"
+  },
+  "strict": {
+    "diagnostics": [],
+    "format": "wang-check/1",
+    "functions": 550,
+    "modules": 20,
+    "ok": true,
+    "ownership": "strict"
+  },
+  "actual": {
+    "scope": "independent installed native RTMPS serial VP8 local verified publish and authenticated close, no external broadcast",
+    "cases": [
+      {
+        "mode": "publish",
+        "media": true,
+        "packetSha256": "395764f3c49390c41c21b4f09debeb3dfe126e273b32762a5c52f6a60d6cf952",
+        "packetBytes": 391,
+        "peerAckBytes": 705,
+        "wireBytes": 722,
+        "closeNotify": true,
+        "decodedBytes": 384,
+        "decodedSha256": "9a28ebe5322a0d00b8da23457bd9136f6e9bed918a11bfb40f72f099d8647e1a"
+      },
+      {
+        "mode": "bad-ca",
+        "tlsApplicationBytes": 0,
+        "media": false
+      }
+    ],
+    "externalRuntime": false
+  }
+}

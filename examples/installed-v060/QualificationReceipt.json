@@ -1,0 +1,40 @@
+{
+  "format": "wang-av.installed-source/1",
+  "sourceCommit": "ce78e394b3b0dacbb9a7a97558ed8ab373c25062",
+  "sourceTree": "68d0eb4deedf90f6213e42b99e02bc6d117b5208",
+  "tag": "v0.6.0",
+  "sourceRuntimeBeforeTag": true,
+  "postTagRuntimeRepeated": false,
+  "compilerSha256": "da1e03b7ec26f5a51114ba8cb23aaad987791f16a361fcdc2c4cd2a0422f9f9b",
+  "scope": "Mac ARM64 Wang1.0.11 CWANG=0; exact branch lock verified; no external runtime or device",
+  "files": {
+    "Main.wang": "53c2efc614611b08486bcaec88d45d11fa9ade3b69b59a22099bc71e98775052",
+    "wang.toml": "021229908320b79979fa947409c94877570818a5f8f9b49646974389ca5d5129",
+    "wang.lock": "26b3a5b88589c988515fa3dd49dff7a92e300db322155fa6253cddea51eab933",
+    "wang-toolchain.toml": "393ee1301547e9c5fb952f9daa9531eef91db7ae57c2796e5238b7bf45282af3"
+  },
+  "rawReceipts": {
+    "strict.json": "daa7d0b40e53ab8a07db9be08d8ca5cb1f6b05165e2473255387f1e048407801",
+    "source.out": "f5691646a064d7f1cebdcb89cea57f936f5ddbe697554333c8cab27a816c83d4",
+    "exact-source.out": "9750aeaacd8e4d51a633233a712be028f8e0494c54ae7c73ad99dce34932cca1",
+    "exact-wbc.out": "c98e44dd531d9a1e54edf2f1cd7afa9c96056c1d16081842b9aed3786a524abc",
+    "exact-native.out": "4f9960b3db0db78e5fde4cd72b0dbb2a506d070e443bc5c07f67a831ffd98937",
+    "run.out": "9a7815865f4e80a315a01b5cc2f3711c931af5642885422b0320b9430e2bc384"
+  },
+  "strict": {
+    "diagnostics": [],
+    "format": "wang-check/1",
+    "functions": 310,
+    "modules": 15,
+    "ok": true,
+    "ownership": "strict"
+  },
+  "actual": {
+    "source": 1,
+    "wbc": 1,
+    "native": 1,
+    "unsupported": 0,
+    "marker": "av-v060-installed-ok",
+    "initialDiscoveryRefusal": "strict test run has no executed cases; explicit Main.wang qualified"
+  }
+}

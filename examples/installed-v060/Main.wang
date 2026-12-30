@@ -1,0 +1,20 @@
+import Av;
+fn Raw()->bytes{return Crypto.HexDecodeBytes("000000786d6f6f66000000106d6668640000000000000007000000607472616600000010746668640002000000000001000000147466647401000000000000010000007b000000347472756e01000f010000000200000080000000030000000200010000fffffffe000000050000000300000000000000040000000d6d6461740102030405");}
+fn Packet1()->bytes{return Crypto.HexDecodeBytes("3001009d012a20002000000022000000000000feff5747cd57a4f65bf1a17fd6ad517efb3621877621e526a9a536a9bffffd366fffdbcdfffe0cefaf5ffffa6cdfffc8e3fffb767f894f05fe05fefcfe21e43df1d885275c85275c85274a6d534a6ffa61fffd9c0fc57bfe5a086e33f885fa6825373196f7c614c5ab56c520081a398c774149d29b54db51f552ffb0dff143fe7f7e9d9fffc09dff9c448e631df1fffa457a8bbe5fff48af5177cb5a5ffc6d0a0790fffe915ea2ef96acbf067f74fffc48467f6b9fc5cffe0000");}
+@Test fn InstalledSamplesAndKeyframe(){
+    const raw=Raw();const d=Av.CreateFmp4SampleDemux(1024,120,2,3,7);Assert(d.Ready());var at:int32=0;var count:int32=0;
+    while(at<raw.Len()){
+        var end=at+7;if(end>raw.Len()){end=raw.Len();}const chunk=raw.Slice(at,end);const e=d.Push(chunk,0);Assert(e.Ok&&e.Consumed>0);at+=e.Consumed;
+        if(d.PendingSample()){
+            const sample=d.Take();Assert(sample.Ok&&sample.TrackId==1&&sample.Index==count);
+            if(count==0){AssertEq(sample.Pts,4294967417 as int64);AssertEq(Crypto.HexEncode(sample.Data),"0102");}
+            else{AssertEq(sample.Pts,4294967426 as int64);AssertEq(Crypto.HexEncode(sample.Data),"030405");}
+            count+=1;
+        }
+    }
+    Assert(count==2&&d.Finish());
+    const vp=Av.DecodeVp8KeyframeIntraYuv420(Packet1(),1024,205);Assert(vp.Ok&&vp.Width==32&&vp.Height==32&&vp.QIndex==17);
+    AssertEq(Crypto.Sha256Hex(Crypto.HexEncode(vp.I420)),"df8520209559a90ab2f90d713cc5c5138d0a2a2a893a9aa4fda8a4c03d577465");
+    Assert(!Av.DecodeVp8KeyframeIntraYuv420(Packet1(),1023,205).Ok);
+}
+fn main(){InstalledSamplesAndKeyframe();Io.Println("av-v060-installed-ok");}
