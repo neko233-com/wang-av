@@ -145,3 +145,7 @@ Adds the already independently verified restricted VP8 keyframe decoder and isol
 ## Explicit tight RGBA8 to I420 bridge (development source)
 
 `Av.Rgba8ToI420Bt601Limited` is bounded even-geometry, straight RGBA8 over explicit RGB matte, deterministic integer limited BT.601 and one 2×2 chroma rounding, detached planar I420. Actual2×3 and seven independent integer reference inputs. No colour management/display/siting claim; VP8 encoder separately requires aligned16. [Scope](docs/I420Color.md).
+
+## Root package 0.7.0 candidate
+
+Adds actually qualified finite Wang-profile WebM samples, generic finite nested EBML framing, independent finite VP8 SimpleBlock extraction and explicit RGBA8→I420 BT.601 limited integer conversion. Actual official Wang1.0.11 strict0 (372/19), 46 tests each Source/WBC/native, zero unsupported/skipped. Independent installed consumer required before immutable stable tag. Optional streaming/native components independently versioned. No full WebM, lacing/live/inter or complete video player/broadcast/colour management claim.

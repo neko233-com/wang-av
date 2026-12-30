@@ -9,7 +9,7 @@ fn av_manifest_and_format_detection(){
     const m: string = IoStreams.read_all("src/resources/manifest.json");
     Assert(Resources.ValidateManifest(m).Ok);
     AssertEq(m.Trim(), Resources.ManifestJson());
-    Assert(m.Contains(r#""version":"0.6.0""#));
+    Assert(m.Contains(r#""version":"0.7.0""#));
     Assert(m.Contains("avi-rgb24-encode"));
     Assert(m.Contains("mov-argb32-encode"));
     Assert(m.Contains("webm-vp8-intra-mux"));
@@ -22,6 +22,10 @@ fn av_manifest_and_format_detection(){
     Assert(m.Contains("avi-mjpeg-pcm16le-mux"));
     Assert(m.Contains("vp8-visible-keyframe-restricted-decode"));
     Assert(m.Contains("fmp4-single-run-incremental-samples"));
+    Assert(m.Contains("webm-finite-vp8-mux-profile-demux"));
+    Assert(m.Contains("ebml-finite-nested-framing"));
+    Assert(m.Contains("webm-single-vp8-simpleblock-demux"));
+    Assert(m.Contains("rgba8-i420-bt601-limited"));
     AssertEq(Resources.ValidateManifest(r#"{}"#).Error, "name_mismatch");
     AssertEq(Resources.DetectFormat("0000"), "unknown");
     AssertEq(Resources.ValidateMedia("0000").Error, "unknown_format");

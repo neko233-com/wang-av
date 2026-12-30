@@ -8,7 +8,7 @@ description: "Inspect Wang audio/video container metadata, PCM samples and simpl
 
 Use the exact package API, not a guessed standard-library equivalent.
 
-- Package: `wang-av`, manifest version `0.6.0`, entry `src/Av.wang`.
+- Package: `wang-av`, manifest version `0.7.0` (candidate), entry `src/Av.wang`.
 - Stable source revision: `ce78e394b3b0dacbb9a7a97558ed8ab373c25062` (`v0.6.0`).
 - Catalog source evidence: `not catalogued (not a runtime proof)` (historical proof may differ from the source revision).
 - Declared dependency aliases: ByteCodec, WangJson. Preserve a checked lock and the configured shared cache.
@@ -88,3 +88,5 @@ Root 0.6.0 stable includes restricted VP8 keyframe decode and isolated single-ru
 `Av.CreateWebmSimpleVideoReader`: first independent finite one-track V_VP8 keyframe SimpleBlock profile, signed relative PTS, exact scale and optional DefaultDurationNs separate, one detached sample. Recognized optional seek/tag/cue data opaque bounded, not validated seek. Actual2×3 + three independent packets and timing; no lacing/inter/unknown-size/audio/codec claim. docs/WebmSimpleVideo.md.
 
 `Av.Rgba8ToI420Bt601Limited` exact tight even RGBA8, explicit matte, integer limited-range YUV and one-round 2×2 chroma, independent detached planes. VP8 requires aligned16 separately; no display/siting/full colour management or codec claim. Actual2×3 plus seven independent reference fixtures; docs/I420Color.md.
+
+Root 0.7.0 candidate adds four scoped actual capability labels; official Wang1.0.11 aggregate46×3, strict372/19. Independent installed consumer pending stable tag. Preserve exact v3 lock and separate streaming versions.
