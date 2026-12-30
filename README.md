@@ -103,3 +103,7 @@ No runtime external codec or system toolchain. See [actual verification](docs/We
 ## Fragmented MP4 sample metadata source stage
 
 `Av.ParseFmp4Fragment` validates a bounded one-track one-run moof/mdat sample plan with signed CTS, checked absolute offsets and exact tick durations. Real independent packet extraction and time comparison; no payload decoding or full demux claim. See [scope and actual evidence](docs/Fmp4Fragment.md).
+
+## Optional independent streaming package
+
+[`streaming/`](streaming/README.md) is a separate Wang 1.0.11 package with locked WangHttp dependency, explicit monotonic clock, bounded nonblocking literal-IPv4 HTTP full/206 range download, backpressure and cancellation. Actual independent native localhost eight cases, no HTTPS/complete HLS playback.

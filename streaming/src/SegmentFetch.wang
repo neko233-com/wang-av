@@ -1,0 +1,160 @@
+// Exact one-response literal-IPv4 HTTP segment transport. The caller drives
+// the nonblocking state and pending-chunk backpressure. No redirect, TLS
+// fallback, decompression, full response accumulation or codec inference.
+import WangHttp;
+import Uri;
+
+pub class SegmentRequest{
+    readonly Ok:bool;readonly Error:string;readonly Url:string;readonly Endpoint:string;
+    readonly Wire:bytes;readonly RangeStart:int64;readonly RangeLength:int64;
+}
+fn BadRequest(code:string)->SegmentRequest{return new SegmentRequest{Ok:false,Error:code,Url:"",Endpoint:"",Wire:Bytes.New(0),RangeStart:-1,RangeLength:0};}
+fn HexDigit(ch:int32)->bool{return (ch>=48&&ch<=57)||(ch>=65&&ch<=70)||(ch>=97&&ch<=102);}
+fn SafeReference(raw:string)->bool{
+    const data=raw.AsBytes();if(data.Len()<1||data.Len()>2048||raw.StartsWith("//")){return false;}
+    var i:int32=0;while(i<data.Len()){
+        const ch=data[i];if(ch<33||ch>126||ch==35||ch==34||ch==92){return false;}
+        if(ch==37){if(i+2>=data.Len()||!HexDigit(data[i+1])||!HexDigit(data[i+2])){return false;}i+=2;}i+=1;
+    }
+    const lower=raw.ToLower();if(lower.Contains("%00")||lower.Contains("%0d")||lower.Contains("%0a")){return false;}
+    const path=raw.Split("?").Get(0).ToLower();if(path.Contains("%2e")||path.Contains("%2f")||path.Contains("%5c")){return false;}
+    for name in path.Split("/"){if(name=="."||name==".."){return false;}}
+    return true;
+}
+fn ValidRange(offset:int64,length:int64,maxBody:int64)->bool{
+    if(maxBody<1){return false;}if(offset== -1){return length==0;}
+    return offset>=0&&length>0&&length<=maxBody&&offset<=9223372036854775807-length;
+}
+// No network: strict same-origin reference resolution and exact caller-owned
+// literal endpoint. HTTP dependency repeats scheme/host/name/header checks.
+pub fn PrepareSegment(baseUrl:string,reference:string,allowedEndpoint:string,rangeStart:int64,rangeLength:int64,maxBodyBytes:int64)->SegmentRequest{
+    if(!SafeReference(baseUrl)||!SafeReference(reference)||!ValidRange(rangeStart,rangeLength,maxBodyBytes)){return BadRequest("InvalidSegmentRequest");}
+    const base=Uri.parse(baseUrl);if(!base.ok||base.scheme!="http"||base.host==""||base.has_fragment){return BadRequest("HttpLiteralRequired");}
+    const resolved=Uri.resolve(baseUrl,reference);if(!resolved.ok||resolved.has_fragment||!Uri.same_origin(baseUrl,resolved.text(),4096)||!SafeReference(resolved.text())){return BadRequest("CrossOriginRefused");}
+    const headers:Map<string,string> = Map.New();headers.Set("Accept-Encoding","identity");
+    if(rangeStart>=0){headers.Set("Range","bytes="+ToString(rangeStart)+"-"+ToString(rangeStart+rangeLength-1));}
+    const prepared=WangHttp.PrepareHttpBytesRequest("GET",resolved.text(),headers,Bytes.New(0),allowedEndpoint);
+    if(!prepared.Ok){return BadRequest(prepared.Error);}
+    return new SegmentRequest{Ok:true,Error:"",Url:resolved.text(),Endpoint:prepared.Endpoint,Wire:prepared.Wire.Slice(0,prepared.Wire.Len()),RangeStart:rangeStart,RangeLength:rangeLength};
+}
+fn Decimal(text:string,max:int64)->int64{
+    const b=text.AsBytes();if(b.Len()<1||b.Len()>19||max<0){return -1;}var n:int64=0;
+    for ch in b{const digit=(ch-48) as int64;if(digit<0||digit>9||digit>max||n>(max-digit)/10){return -1;}n=n*10+digit;}
+    return n;
+}
+pub class FixedHead{
+    readonly Ok:bool;readonly Error:string;readonly Status:int64;
+    readonly ContentLength:int64;readonly ResourceLength:int64;
+}
+fn BadHead(code:string)->FixedHead{return new FixedHead{Ok:false,Error:code,Status:0,ContentLength:0,ResourceLength:0};}
+// Complete HTTP header only (including CRLFCRLF). Reuse current strict
+// bounded HTTP implementation; independently enforce fixed length and exact
+// range identity before any body span is published.
+pub fn ValidateFixedResponse(head:bytes,rangeStart:int64,rangeLength:int64,maxBodyBytes:int64)->FixedHead{
+    if(head.Len()<4||head.Len()>65536||!ValidRange(rangeStart,rangeLength,maxBodyBytes)){return BadHead("InvalidResponseLimit");}
+    const envelope=WangHttp.FinishBinaryFrame(head,true);if(!envelope.TransportOk||!envelope.Response.Ok){return BadHead("HttpHeaderRefused");}
+    const response=envelope.Response;const headers=response.Headers;
+    if(headers.Has("transfer-encoding")||!headers.Has("content-length")||headers.Has("location")||headers.Has("content-encoding")&&headers.Get("content-encoding").ToLower()!="identity"){return BadHead("FixedLengthOnly");}
+    const length=Decimal(headers.Get("content-length"),maxBodyBytes);if(length<1){return BadHead("ContentLengthLimit");}
+    if(rangeStart<0){if(response.Status!=200||headers.Has("content-range")){return BadHead("UnexpectedFullResponse");}return new FixedHead{Ok:true,Error:"",Status:200,ContentLength:length,ResourceLength:length};}
+    if(response.Status!=206||length!=rangeLength||!headers.Has("content-range")){return BadHead("RangeResponseRequired");}
+    const field=headers.Get("content-range");if(!field.StartsWith("bytes ")||field.Len()>96){return BadHead("InvalidContentRange");}
+    const pair=field.Substr(6,field.Len()-6).Split("/");if(pair.Len()!=2){return BadHead("InvalidContentRange");}
+    const endpoints=pair.Get(0).Split("-");if(endpoints.Len()!=2){return BadHead("InvalidContentRange");}
+    const start=Decimal(endpoints.Get(0),9223372036854775807);const end=Decimal(endpoints.Get(1),9223372036854775807);const total=Decimal(pair.Get(1),9223372036854775807);
+    if(start!=rangeStart||end!=rangeStart+rangeLength-1||total<=end){return BadHead("InvalidContentRange");}
+    return new FixedHead{Ok:true,Error:"",Status:206,ContentLength:length,ResourceLength:total};
+}
+pub class SegmentChunk{
+    readonly Ok:bool;readonly Error:string;readonly Data:bytes;
+    readonly Offset:int64;readonly Last:bool;
+}
+fn BadChunk(code:string)->SegmentChunk{return new SegmentChunk{Ok:false,Error:code,Data:Bytes.New(0),Offset:0,Last:false};}
+pub class SegmentFetch{
+    private request:bytes;private endpoint:string;private rangeStart:int64;private rangeLength:int64;
+    private cap:int64;private timeoutMs:int32;private deadline:int64;private lastNow:int64;
+    private socket:int64;private phase:int32;private error:string;private sent:int32;
+    private head:bytes;private used:int32;private scratch:bytes;
+    private expected:int64;private total:int64;private received:int64;private delivered:int64;
+    private pendingStart:int32;private pendingCount:int32;
+    pub fn Ok()->bool{return self.error=="";}
+    pub fn Error()->string{return self.error;}
+    pub fn Done()->bool{return self.phase==5&&self.error=="";}
+    // Read-only connection phase; no request has been sent on transition to phase2.
+    pub fn Connected()->bool{return self.phase>=2&&self.phase<=4&&self.socket>0&&self.error=="";}
+    pub fn Received()->int64{return self.received;}
+    pub fn Delivered()->int64{return self.delivered;}
+    pub fn ContentLength()->int64{return self.expected;}
+    pub fn ResourceLength()->int64{return self.total;}
+    fn CloseSocket(){if(self.socket>0){Net.Close(self.socket);self.socket= -1;}}
+    fn Fail(code:string)->int32{self.CloseSocket();self.pendingCount=0;self.pendingStart=0;self.error=code;self.phase=6;return -1;}
+    fn Observe(now:int64)->bool{if(now<0||now<self.lastNow){self.Fail("ClockRegression");return false;}self.lastNow=now;return true;}
+    fn Expired(now:int64)->bool{return now>=self.deadline;}
+    // Explicit caller-owned lifecycle. No network in construction.
+    pub fn Start(now:int64)->bool{
+        if(self.phase!=0||self.error!=""){return false;}
+        if(now<0||now>9223372036854775807-(self.timeoutMs as int64)){self.Fail("ClockLimit");return false;}
+        self.lastNow=now;self.deadline=now+(self.timeoutMs as int64);self.socket=Net.TryTcpOpenStart(self.endpoint,self.timeoutMs);
+        if(self.socket<=0){self.Fail("ConnectFailed");return false;}self.phase=1;return true;
+    }
+    fn StorePending(start:int32,count:int32)->int32{
+        if(start<0||count<0||start>self.scratch.Len()||count>self.scratch.Len()-start||(count as int64)>self.expected-self.received){return self.Fail("ContentLengthMismatch");}
+        if(count==0){return 0;}self.pendingStart=start;self.pendingCount=count;self.received+=count as int64;
+        if(self.received==self.expected){self.CloseSocket();}
+        return 1;
+    }
+    // 0 pending/would block, 1 one chunk pending (backpressure), 2 complete,
+    // -1 failed or cancelled. Exactly one network operation per step, aside
+    // from closing the current owned socket on terminal input.
+    pub fn Step(now:int64)->int32{
+        if(self.phase==5){return 2;}if(self.phase==6||self.phase==0){return -1;}
+        if(!self.Observe(now)){return -1;}
+        if(self.received!=self.expected&&self.Expired(now)){return self.Fail("Deadline");}
+        if(self.pendingCount>0){return 1;}
+        if(self.phase==1){const status=Net.TryTcpOpenFinish(self.socket);if(status==0){return 0;}if(status!=1){return self.Fail("ConnectFailed");}self.phase=2;return 0;}
+        if(self.phase==2){
+            const left=self.request.Len()-self.sent;const n=Net.TryTcpSendWindow(self.socket,self.request,self.sent,left);
+            if(n== -1){return 0;}if(n<=0||n>left){return self.Fail("SendFailed");}self.sent+=n;
+            if(self.sent==self.request.Len()){self.phase=3;}return 0;
+        }
+        const n=Net.TryTcpRecvInto(self.socket,self.scratch,0,self.scratch.Len());
+        if(n== -1){return 0;}if(n<=0||n>self.scratch.Len()){return self.Fail("TruncatedResponse");}
+        if(self.phase==4){return self.StorePending(0,n);}
+        var cursor:int32=0;while(cursor<n){
+            if(self.used>=self.head.Len()){return self.Fail("HeaderLimit");}
+            self.head[self.used]=self.scratch[cursor];self.used+=1;cursor+=1;
+            if(self.used>=4&&self.head[self.used-4]==13&&self.head[self.used-3]==10&&self.head[self.used-2]==13&&self.head[self.used-1]==10){
+                const validated=ValidateFixedResponse(self.head.Slice(0,self.used),self.rangeStart,self.rangeLength,self.cap);
+                if(!validated.Ok){return self.Fail(validated.Error);}
+                self.expected=validated.ContentLength;self.total=validated.ResourceLength;self.phase=4;
+                return self.StorePending(cursor,n-cursor);
+            }
+        }
+        return 0;
+    }
+    // One detached caller-owned bytes allocation per delivered chunk (no
+    // complete body retention). No mutable alias of provider scratch escapes.
+    pub fn Take(now:int64)->SegmentChunk{
+        if(self.error!=""){return BadChunk(self.error);}
+        if(self.phase==5||self.phase==0){return BadChunk("NoChunk");}
+        if(!self.Observe(now)){return BadChunk(self.error);}
+        if(self.received!=self.expected&&self.Expired(now)){self.Fail("Deadline");return BadChunk(self.error);}
+        if(self.pendingCount==0){return BadChunk("NoChunk");}
+        const data=self.scratch.Slice(self.pendingStart,self.pendingStart+self.pendingCount);const offset=self.delivered;
+        self.delivered+=self.pendingCount as int64;self.pendingCount=0;self.pendingStart=0;
+        const last=self.delivered==self.expected;
+        if(last){self.CloseSocket();self.phase=5;}
+        return new SegmentChunk{Ok:true,Error:"",Data:data,Offset:offset,Last:last};
+    }
+    pub fn Cancel()->bool{if(self.phase==5||self.phase==6){return false;}self.Fail("Cancelled");return true;}
+}
+// Header and payload scratch are fixed, independent of maxBodyBytes. One
+// explicit caller Start/Cancel or completion owns all socket retirement.
+pub fn CreateSegmentFetch(baseUrl:string,reference:string,allowedEndpoint:string,rangeStart:int64,rangeLength:int64,maxBodyBytes:int64,timeoutMs:int32,chunkBytes:int32)->SegmentFetch{
+    var error="";if(timeoutMs<1||timeoutMs>60000||chunkBytes<1||chunkBytes>65536||maxBodyBytes<1){error="FetchLimits";}
+    const prepared=PrepareSegment(baseUrl,reference,allowedEndpoint,rangeStart,rangeLength,maxBodyBytes);
+    if(error==""&&!prepared.Ok){error=prepared.Error;}
+    var scratch=chunkBytes;if(scratch<1||scratch>65536){scratch=1;}var phase:int32=0;var headBytes:int32=65536;if(error!=""){phase=6;headBytes=0;}
+    return new SegmentFetch{request:prepared.Wire.Slice(0,prepared.Wire.Len()),endpoint:prepared.Endpoint,rangeStart:rangeStart,rangeLength:rangeLength,cap:maxBodyBytes,timeoutMs:timeoutMs,deadline:0,lastNow:0,socket:-1,phase:phase,error:error,sent:0,
+        head:Bytes.New(headBytes),used:0,scratch:Bytes.New(scratch),expected:-1,total:-1,received:0,delivered:0,pendingStart:0,pendingCount:0};
+}

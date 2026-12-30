@@ -1,0 +1,25 @@
+import "../../src/SegmentFetch.wang" as Streaming;
+fn Clock()->int64{const r=Sys.OsMonotonicMs();Assert(Json.AsBool(Json.Get(r,"ok")));const now=Json.AsI64(Json.Get(r,"value"));Assert(now>=0);return now;}
+fn main(){
+    const args=Os.Args();AssertEq(args.Len(),2);const endpoint=args.Get(0);const mode=args.Get(1);Assert(endpoint.StartsWith("127.0.0.1:"));
+    var rangeStart:int64= -1;var rangeLength:int64=0;if(mode=="range"||mode=="bad-range"){rangeStart=5;rangeLength=4;}
+    var timeout:int32=3000;if(mode=="deadline"||mode=="take-deadline"){timeout=100;}
+    const fetch=Streaming.CreateSegmentFetch("http://"+endpoint+"/media/index.m3u8","clip.m4s",endpoint,rangeStart,rangeLength,64,timeout,3);
+    const started=Clock();Assert(fetch.Ok()&&fetch.Start(started));
+    if(mode=="clock-regression"||mode=="take-deadline"){
+        for connectStep in 0..1000{if(fetch.Connected()){break;}AssertEq(fetch.Step(Clock()),0);if(!fetch.Connected()){Time.SleepMs(1);}}
+        Assert(fetch.Connected());
+    }
+    if(mode=="clock-regression"){AssertEq(fetch.Step(started-1),-1);AssertEq(fetch.Error(),"ClockRegression");Assert(!fetch.Take(started).Ok);Io.Println("failed ClockRegression");return;}
+    if(mode=="take-deadline"){Time.SleepMs(140);const chunk=fetch.Take(Clock());Assert(!chunk.Ok&&chunk.Error=="Deadline");AssertEq(fetch.Step(Clock()),-1);Io.Println("failed Deadline");return;}
+    var body="";var chunks:int32=0;
+    for i in 0..4000{
+        const status=fetch.Step(Clock());
+        if(status==1){AssertEq(fetch.Step(Clock()),1);const chunk=fetch.Take(Clock());Assert(chunk.Ok);AssertEq(chunk.Offset,(body.Len()/2) as int64);Assert(chunk.Data.Len()<=3);body+=Crypto.HexEncode(chunk.Data);chunks+=1;
+            if(mode=="cancel"){Assert(fetch.Cancel());AssertEq(fetch.Step(Clock()),-1);AssertEq(fetch.Error(),"Cancelled");Assert(!fetch.Take(Clock()).Ok);Io.Println("cancelled "+body);return;}
+        }else if(status==2){Assert(fetch.Done());AssertEq(fetch.Received(),fetch.Delivered());Assert(chunks>1);Io.Println("done "+body);return;}
+        else if(status== -1){Assert(!fetch.Done());if(mode=="bad-range"){AssertEq(fetch.Received(),0);AssertEq(fetch.Delivered(),0);AssertEq(body,"");}Io.Println("failed "+fetch.Error()+" "+body);return;}
+        else{Time.SleepMs(1);}
+    }
+    fetch.Cancel();Panic("loopback fixture step limit");
+}
