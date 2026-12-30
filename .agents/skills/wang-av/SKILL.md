@@ -60,3 +60,5 @@ Parse RIFF/ISO BMFF only after complete checked buffer ranges; no partial box su
 - `EncodeVp8KeyframeIntraYuv420` is the actual bounded DC+AC I420 keyframe source stage; retain the separate DC-only API. No VP8 decoder or inter-frame codec claim. Refer to docs/Vp8Ac.md and use independent FFmpeg only as a developer test oracle, never runtime.
 
 - `CreateIsoBoxReader` streams exact bounded top-level ISO BMFF headers and caller-byte spans, no complete payload buffering or sample demux. Explicit Finish/Cancel; do not infer codec or sample timing from a box type alone.
+
+- `ParseFmp4Fragment` checks only actual framed contiguous one-moof/one-mdat single-track sample metadata; require exact framing custody, no implicit trex/init/default offset or encrypted/general demux. Track tick values stay exact without invented seconds. Independent FFmpeg only developer synthetic oracle.

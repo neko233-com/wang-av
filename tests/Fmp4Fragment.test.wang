@@ -1,0 +1,32 @@
+import "../src/Av.wang" as Fmp4;
+fn Explicit()->bytes{return Crypto.HexDecodeBytes("000000786d6f6f66000000106d6668640000000000000007000000607472616600000010746668640002000000000001000000147466647401000000000000010000007b000000347472756e01000f010000000200000080000000030000000200010000fffffffe00000005000000030000000000000004");}
+fn Defaulted()->bytes{return Crypto.HexDecodeBytes("000000646d6f6f66000000106d66686400000000000000080000004c747261660000001c74666864000200380000000200000004000000020000000000000010746664740000000000000000000000187472756e00000005000000020000007400010000");}
+@Test
+fn ExplicitSignedCompositionAndVirtual64BitOffsets(){
+    const raw=Explicit();const origin:int64=4294967296;const data=origin+128;
+    const p=Fmp4.ParseFmp4Fragment(raw,origin,origin+120,8,13,120,2);
+    Assert(p.Ok);AssertEq(p.Sequence,7);AssertEq(p.TrackId,1);AssertEq(p.BaseDecodeTime,origin+123);AssertEq(p.DecodeEnd,origin+131);AssertEq(p.MdatStart,data);AssertEq(p.MdatEnd,data+5);AssertEq(p.SampleCount(),2);
+    const a=p.SampleAt(0);const b=p.SampleAt(1);Assert(a.Ok&&b.Ok&&!a.Sync&&b.Sync);AssertEq(a.Offset,data);AssertEq(a.Size,2);AssertEq(a.Dts,origin+123);AssertEq(a.Duration,3);AssertEq(a.Pts,origin+121);AssertEq(a.Flags,65536);
+    AssertEq(b.Offset,data+2);AssertEq(b.Size,3);AssertEq(b.Dts,origin+126);AssertEq(b.Duration,5);AssertEq(b.Pts,origin+130);AssertEq(b.Flags,0);Assert(!p.SampleAt(-1).Ok&&!p.SampleAt(2).Ok);
+}
+@Test
+fn TfhdDefaultsAndFirstSampleOverride(){
+    const p=Fmp4.ParseFmp4Fragment(Defaulted(),0,100,16,20,100,2);Assert(p.Ok);AssertEq(p.Sequence,8);AssertEq(p.TrackId,2);AssertEq(p.DecodeEnd,8);AssertEq(p.SampleCount(),2);
+    const a=p.SampleAt(0);const b=p.SampleAt(1);Assert(!a.Sync&&b.Sync);AssertEq(a.Offset,116);AssertEq(b.Offset,118);AssertEq(a.Size,2);AssertEq(b.Size,2);AssertEq(a.Pts,0);AssertEq(b.Pts,4);AssertEq(b.Duration,4);
+}
+fn Refused(raw:bytes,origin:int64,mdat:int64,header:int32,size:int64,cap:int32,count:int32){
+    const p=Fmp4.ParseFmp4Fragment(raw,origin,mdat,header,size,cap,count);Assert(!p.Ok);AssertEq(p.SampleCount(),0);Assert(!p.SampleAt(0).Ok);
+}
+@Test
+fn ExactMalformedAndLimitRefusals(){
+    const raw=Explicit();const origin:int64=4294967296;
+    Refused(raw,origin,origin+120,8,13,119,2);Refused(raw,origin,origin+120,8,13,120,1);
+    Refused(raw,9223372036854775802,0,8,13,120,2);Refused(raw,origin,origin+121,8,13,120,2);
+    Refused(raw,origin,origin+120,8,12,120,2);Refused(raw,origin,origin+120,8,14,120,2);Refused(raw,origin,origin+120,16,21,120,2);
+    Refused(raw.Slice(0,119),origin,origin+119,8,13,120,2);
+    var changed=Explicit();changed[41]=0;Refused(changed,origin,origin+120,8,13,120,2); // remove default-base-is-moof
+    changed=Explicit();changed[43]=1;Refused(changed,origin,origin+120,8,13,120,2); // explicit base-data-offset refused
+    changed=Explicit();changed[60]=128;Refused(changed,origin,origin+120,8,13,120,2); // tfdt signed64 overflow
+    changed=Explicit();changed[87]=129;Refused(changed,origin,origin+120,8,13,120,2); // wrong run data start
+    changed=Explicit();changed[95]=0;Refused(changed,origin,origin+120,8,13,120,2); // zero sample size
+}
