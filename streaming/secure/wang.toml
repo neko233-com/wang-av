@@ -5,4 +5,4 @@ entry = "src/Secure.wang"
 description = "Independent native stock TLS1.3 and fixed HTTPS segment transport; no plaintext fallback or external runtime"
 
 [dependencies]
-Streaming = { git_package = { origin = "https://github.com/neko233-com/wang-av", branch = "main", subdir = "streaming" } }
+Streaming = { git_package = { origin = "https://github.com/neko233-com/wang-av", tag = "streaming-v0.2.0", subdir = "streaming" } }

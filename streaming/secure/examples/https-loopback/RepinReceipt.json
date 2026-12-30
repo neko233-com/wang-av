@@ -1,0 +1,111 @@
+{
+  "cwang": 0,
+  "dependencyCommit": "28cd8905090c4ca99bfe50641d3fafdadac72313",
+  "dependencyTag": "streaming-v0.2.0",
+  "dependencyTree": "099ccabbd0d80dda1cc8ff443e764ded6282791d",
+  "fixture": {
+    "diagnostics": 0,
+    "functions": 521,
+    "modules": 19,
+    "peer": {
+      "cases": [
+        {
+          "closeNotify": true,
+          "delivered": 32769,
+          "error": "",
+          "mode": "full",
+          "requestBytes": 104
+        },
+        {
+          "closeNotify": true,
+          "delivered": 8193,
+          "error": "",
+          "mode": "range",
+          "requestBytes": 127
+        },
+        {
+          "delivered": 0,
+          "error": "TlsFeed",
+          "mode": "name",
+          "requestBytes": 0
+        },
+        {
+          "delivered": 0,
+          "error": "TlsFeed",
+          "mode": "ca",
+          "requestBytes": 0
+        },
+        {
+          "delivered": 0,
+          "error": "TlsFeed",
+          "mode": "alpn",
+          "requestBytes": 0
+        },
+        {
+          "delivered": 28679,
+          "error": "TruncatedTls",
+          "mode": "truncated",
+          "requestBytes": 104
+        },
+        {
+          "delivered": 28679,
+          "error": "ContentLengthMismatch",
+          "mode": "extra",
+          "requestBytes": 104
+        },
+        {
+          "delivered": 0,
+          "error": "InvalidContentRange",
+          "mode": "bad-range",
+          "requestBytes": 127
+        },
+        {
+          "delivered": 0,
+          "error": "HttpHeaderRefused",
+          "mode": "redirect",
+          "requestBytes": 104
+        }
+      ],
+      "externalRuntime": false,
+      "scope": "synthetic localhost TLS1.3 HTTP1 fixed-length range and authenticated final chunk"
+    },
+    "peerSha256": "b8b4cdcfe9171e3b32eaf9abb2ffa8e516d1f3c9ab13f8002963aec785813711",
+    "strictSha256": "64cb7725e8c0fb0952a82078b1b734ef743e37721a943d9e8dd4ab2f10ab3202"
+  },
+  "format": "wang-av-secure-v020-repin/1",
+  "manifestSha256": "470aa6f0a2758b6b73107544b79303f3932ccdb468b837fd28709684d7f8f720",
+  "newLockSha256": "623c4085a668bba92b5ccd19bde57d489ff0db2b096b1fb96295aad92ab8e135",
+  "oldLockSha256": "115aa51b95e8c96d548b72131d38b0429749548896fa7b9b5b3922e452a69610",
+  "previousIndependentBranchRefusalSha256": "a454061b4da2d575148718f216ede677e782661786d78e594051e59f2c097f30",
+  "raw": {
+    "build.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "build.out": "a16bc0604a1bd9afeb5faf482975d65594ed03a63ef2fb62c6b9881feb53493f",
+    "fixture-check.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "fixture-check.json": "64cb7725e8c0fb0952a82078b1b734ef743e37721a943d9e8dd4ab2f10ab3202",
+    "install.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "install.out": "349e0e79b914fefa07de2f36678bc247279f3f9f86d9e68b18f7b7a5ffe34754",
+    "lock.after": "0eeb1d2904cc9de876388759d415741e499e88dce8d46f655f7dd3ce561b9900",
+    "lock.before": "0eeb1d2904cc9de876388759d415741e499e88dce8d46f655f7dd3ce561b9900",
+    "locked.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "locked.out": "349e0e79b914fefa07de2f36678bc247279f3f9f86d9e68b18f7b7a5ffe34754",
+    "old.lock": "115aa51b95e8c96d548b72131d38b0429749548896fa7b9b5b3922e452a69610",
+    "package.toml": "470aa6f0a2758b6b73107544b79303f3932ccdb468b837fd28709684d7f8f720",
+    "peer.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "peer.json": "b8b4cdcfe9171e3b32eaf9abb2ffa8e516d1f3c9ab13f8002963aec785813711",
+    "seed.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "seed.out": "86316c370472ae2adf05df17dcf2a772f6d2a86f07760af5d500e8ad0e98431b",
+    "strict.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "strict.json": "a887ca3f465adfb5e789d93ec6b7e80d670df30123aedb587464e5e9237538fd"
+  },
+  "scope": "native HTTPS affected dependency regression 9 synthetic localhost cases, not external installed source or RTMPS",
+  "sourcePackageVersion": "0.2.0",
+  "sourceUnchanged": true,
+  "strict": {
+    "diagnostics": 0,
+    "functions": 519,
+    "modules": 18,
+    "sha256": "a887ca3f465adfb5e789d93ec6b7e80d670df30123aedb587464e5e9237538fd"
+  },
+  "target": "aarch64-apple-darwin",
+  "toolchain": "Wang 1.0.11"
+}

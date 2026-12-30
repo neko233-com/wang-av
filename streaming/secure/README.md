@@ -70,3 +70,11 @@ cases, strict0 485/18 and fixture487/19. See
 HLS player, external network media or portable WBC claim.
 
 Native package version0.2.0 is a development candidate only; prior stable secure-v0.1.0 remains immutable. Actual independent installed HTTPS consumer and release qualification pending. Source and dependency lock unchanged from exact native HTTPS proof.
+
+The 0.2.0 candidate now pins immutable portable component
+streaming-v0.2.0 (28cd890) via actual generated lock623c4085. Native
+HTTPS affected regression actual strict0 519/18, fixture521/19 and
+all nine local cases identical. Previous independent branch/transitive
+acquisition failed the Wang1.0.11 grouped-pin boundary; no hand lock.
+Independent installed consumer using this exact tag dependency remains
+pending; see examples/https-loopback/RepinReceipt.json. No RTMPS claim.
