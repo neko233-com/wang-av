@@ -92,3 +92,7 @@ VP9/AV1/帧间编码，不验证全部熵编码。调用方必须提供真实压
 `Av.MuxAviMjpeg` 接收实际基线 JPEG 包并封装为有理数恒定帧率的经典 AVI 1.0 单视频流；限制输出大小及 JPEG 结构，不是 JPEG 熵解码器，不含音频或外部运行时转码工具。独立像素及时序证据见 [MJPEG AVI](docs/MjpegAvi.md)。
 
 `Av.MuxAviMjpegPcm16` 增加精确 PCM16LE 单/双声道音轨封装，按有理数帧边界分配样本，不自动重采样或丢弃音频；见 [范围](docs/MjpegPcmAvi.md)。
+
+## 0.5.0 源码范围
+
+根包新增有界 VP8 可见关键帧（DC/DC+AC）、HLS 清单解析、ISO BMFF 顶层分块、单轨单 run fMP4 样本元数据、MJPEG AVI 与显式 PCM16LE 音轨封装。不是通用解码器、帧间编码器或完整 HLS/RTMP 播放/推流客户端。独立 `streaming/` 包仍为 0.1.0，不与根包版本捆绑。原 v0.4.0 标签不变。
