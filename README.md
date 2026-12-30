@@ -107,3 +107,7 @@ No runtime external codec or system toolchain. See [actual verification](docs/We
 ## Optional independent streaming package
 
 [`streaming/`](streaming/README.md) is a separate Wang 1.0.11 package with locked WangHttp dependency, explicit monotonic clock, bounded nonblocking literal-IPv4 HTTP full/206 range download, backpressure and cancellation. Actual independent native localhost eight cases, no HTTPS/complete HLS playback.
+
+## Bounded MJPEG AVI (development source)
+
+`Av.MuxAviMjpeg` writes genuine baseline JPEG packet streams into classic video-only AVI 1.0 with exact rational rate, bounded output and packet structure admission. No audio or JPEG entropy decoder implied. See [scope and independent decode](docs/MjpegAvi.md).

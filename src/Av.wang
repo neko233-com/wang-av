@@ -9,6 +9,7 @@ import "./Vp8Dc.wang" as Vp8Dc;
 import "./Hls.wang" as Hls;
 import "./IsoBmffStream.wang" as IsoBmffStream;
 import "./Fmp4Fragment.wang" as Fmp4Fragment;
+import "./MjpegAvi.wang" as MjpegAvi;
 
 pub class WavInfo {
     Ok: bool;
@@ -818,4 +819,12 @@ pub fn CreateIsoBoxReader(maxStreamBytes:int64,maxBoxBytes:int64,maxBoxes:int32,
 // Bounded single-track contiguous fMP4 sample metadata.
 pub fn ParseFmp4Fragment(moof:bytes,moofStart:int64,mdatStart:int64,mdatHeader:int32,mdatSize:int64,maxMetadataBytes:int32,maxSamples:int32)->Fmp4Fragment.FragmentPlan {
     return Fmp4Fragment.ParseFmp4Fragment(moof,moofStart,mdatStart,mdatHeader,mdatSize,maxMetadataBytes,maxSamples);
+}
+
+// Complete baseline JPEG packets -> classic finite video-only MJPG AVI.
+pub fn MuxAviMjpeg(frames:[bytes],width:int32,height:int32,fpsNumerator:int32,fpsDenominator:int32,maxOutputBytes:int32)->MjpegAvi.MjpegEncoded {
+    return MjpegAvi.MuxAviMjpeg(frames,width,height,fpsNumerator,fpsDenominator,maxOutputBytes);
+}
+pub fn ValidBaselineJpeg(frame:bytes,width:int32,height:int32)->bool {
+    return MjpegAvi.ValidBaselineJpeg(frame,width,height);
 }

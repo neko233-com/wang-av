@@ -1,0 +1,106 @@
+// Genuine classic AVI 1.0 MJPG: complete independently encoded baseline JPEG
+// pictures, one constant-rate video stream, compressed 00dc chunks + idx1.
+// No JPEG pixel decode/encode, audio, OpenDML, external media runtime.
+import Binary;
+pub class MjpegEncoded{
+    readonly Ok:bool;readonly Error:string;readonly Data:bytes;
+    readonly Width:int32;readonly Height:int32;readonly FrameCount:int32;
+    readonly FpsNumerator:int32;readonly FpsDenominator:int32;
+}
+fn Bad(e:string)->MjpegEncoded{return new MjpegEncoded{Ok:false,Error:e,Data:Bytes.New(0),Width:0,Height:0,FrameCount:0,FpsNumerator:0,FpsDenominator:0};}
+fn Be16(raw:bytes,at:int32)->int32{return (raw[at] as int32)*256+(raw[at+1] as int32);}
+// Narrow structural admission of the original baseline, single interleaved
+// 3-component 8-bit JPEG profile. Validate tables/IDs/scan boundaries and
+// stuffing; NOT an entropy decoder or proof every Huffman-coded pixel is valid.
+pub fn ValidBaselineJpeg(raw:bytes,width:int32,height:int32)->bool{
+    const n=raw.Len();if(width<1||height<1||width>32767||height>32767||n<4||n>16777216||raw[0]!=255||raw[1]!=216){return false;}
+    const qt=Bytes.New(4);const dc=Bytes.New(4);const ac=Bytes.New(4);const componentQ=Bytes.New(3);const seen=Bytes.New(256);
+    var sof=false;var at:int32=2;
+    while(at<n){
+        if(n-at<4||raw[at]!=255){return false;}
+        while(at<n&&raw[at]==255){at+=1;}
+        if(n-at<3){return false;}
+        const marker=raw[at];at+=1;const len=Be16(raw,at);if(len<2||len>n-at){return false;}const last=at+len;var pos=at+2;
+        if(marker==219){ // DQT, baseline 8 bit, exact table bytes
+            while(pos<last){const id=raw[pos];pos+=1;if(id>3||qt[id]!=0||last-pos<64){return false;}for i in 0..64{if(raw[pos+i]==0){return false;}}qt[id]=1;pos+=64;}
+            if(pos!=last||len==2){return false;}
+        }else if(marker==196){ // DHT, exact bounded canonical counts
+            while(pos<last){
+                const id=raw[pos];pos+=1;const kind=id/16;const table=id%16;
+                if(kind>1||table>3||last-pos<16||kind==0&&dc[table]!=0||kind==1&&ac[table]!=0){return false;}
+                var count:int32=0;var left:int32=1;
+                for depth in 0..16{const subtotal=raw[pos+depth] as int32;left=left*2-subtotal;count+=subtotal;if(left<0||count>256){return false;}}
+                pos+=16;if(count<1||left==0||last-pos<count){return false;}
+                for i in 0..256{seen[i]=0;}
+                for i in 0..count{const symbol=raw[pos+i];if(seen[symbol]!=0){return false;}seen[symbol]=1;
+                    if(kind==0&&symbol>11||kind==1&&(symbol%16>10||symbol%16==0&&symbol!=0&&symbol!=240)){return false;}}
+                if(kind==0){dc[table]=1;}else{ac[table]=1;}pos+=count;
+            }
+            if(pos!=last||len==2){return false;}
+        }else if(marker==192){ // SOF0 baseline, exact dimensions and components
+            if(sof||len!=17||raw[pos]!=8||Be16(raw,pos+1)!=height||Be16(raw,pos+3)!=width||raw[pos+5]!=3){return false;}
+            var blocks:int32=0;
+            for i in 0..3{const row=pos+6+3*i;const sampling=raw[row+1];const h=sampling/16;const v=sampling%16;const id=raw[row+2];
+                if(raw[row]!=i+1||h<1||h>4||v<1||v>4||id>3){return false;}blocks+=(h*v) as int32;componentQ[i]=id;
+            }
+            if(blocks>10){return false;}sof=true;
+        }else if(marker==218){ // SOS, all three components one scan
+            if(!sof||len!=12||raw[pos]!=3){return false;}
+            for i in 0..3{const row=pos+1+2*i;const tables=raw[row+1];const d=tables/16;const a=tables%16;
+                if(raw[row]!=i+1||d>3||a>3||dc[d]!=1||ac[a]!=1||qt[componentQ[i]]!=1){return false;}}
+            if(raw[pos+7]!=0||raw[pos+8]!=63||raw[pos+9]!=0){return false;}
+            // Complete one entropy scan, literal 0xff only FF00, exact EOI.
+            // Restart/DRI and multiple/progressive scans are not admitted.
+            pos=last;var amount:int32=0;
+            while(pos<n){if(raw[pos]!=255){amount+=1;pos+=1;}else{if(n-pos<2){return false;}
+                const next=raw[pos+1];if(next==0){amount+=1;pos+=2;}else if(next==217){return amount>0&&pos+2==n;}else{return false;}}}
+            return false;
+        }else if(marker>=224&&marker<=239||marker==254){ // bounded APPn/COM
+            // Opaque metadata skipped by its exact declared extent.
+        }else{return false;}
+        at=last;
+    }
+    return false;
+}
+// Caller owns exact complete JPEG frames. Scan structural eligibility and
+// all packet/layout limits before allocating the sole final RIFF output.
+pub fn MuxAviMjpeg(frames:[bytes],width:int32,height:int32,fpsNumerator:int32,fpsDenominator:int32,maxOutputBytes:int32)->MjpegEncoded{
+    if(width<1||height<1||width>32767||height>32767||(width as int64)*(height as int64)>16777216||frames.Len()<1||frames.Len()>65535){return Bad("DimensionsOrFrameCount");}
+    if(fpsNumerator<1||fpsDenominator<1||maxOutputBytes<232||maxOutputBytes>67108864){return Bad("FrameRateOrLimit");}
+    const rate=fpsNumerator as int64;const scale=fpsDenominator as int64;const microsNumerator=1000000*scale;
+    if(rate>microsNumerator){return Bad("FrameRate");}const micros=(microsNumerator+rate/2)/rate;
+    if(micros<1||micros>4294967295){return Bad("FrameRate");}
+    var movi:int64=0;var maxFrame:int64=0;var total:int64=232;
+    for i in 0..frames.Len(){const frame=frames.Get(i);const n=frame.Len() as int64;
+        if(n<1||n>16777216||24+n+n%2>maxOutputBytes as int64-total){return Bad("OutputLimit");}
+        if(!ValidBaselineJpeg(frame,width,height)){return Bad("JpegProfile");}
+        total+=24+n+n%2;movi+=8+n+n%2;if(n>maxFrame){maxFrame=n;}
+    }
+    const maxRate=((maxFrame+24+maxFrame%2)*rate+scale-1)/scale;if(maxRate>4294967295){return Bad("ByteRate");}
+    const count=frames.Len() as int64;const out=Bytes.New(total as int32);
+    Binary.write_le(out,0,4,0x46464952);Binary.write_le(out,4,4,total-8);Binary.write_le(out,8,4,0x20495641);
+    Binary.write_le(out,12,4,0x5453494c);Binary.write_le(out,16,4,192);Binary.write_le(out,20,4,0x6c726468);
+    Binary.write_le(out,24,4,0x68697661);Binary.write_le(out,28,4,56);Binary.write_le(out,32,4,micros);Binary.write_le(out,36,4,maxRate);
+    Binary.write_le(out,44,4,16);Binary.write_le(out,48,4,count);Binary.write_le(out,56,4,1);Binary.write_le(out,60,4,maxFrame);Binary.write_le(out,64,4,width as int64);Binary.write_le(out,68,4,height as int64);
+    Binary.write_le(out,88,4,0x5453494c);Binary.write_le(out,92,4,116);Binary.write_le(out,96,4,0x6c727473);
+    Binary.write_le(out,100,4,0x68727473);Binary.write_le(out,104,4,56);Binary.write_le(out,108,4,0x73646976);Binary.write_le(out,112,4,0x47504a4d); // MJPG
+    Binary.write_le(out,128,4,scale);Binary.write_le(out,132,4,rate);Binary.write_le(out,140,4,count);Binary.write_le(out,144,4,maxFrame);Binary.write_le(out,148,4,4294967295);
+    Binary.write_le(out,160,2,width as int64);Binary.write_le(out,162,2,height as int64);
+    Binary.write_le(out,164,4,0x66727473);Binary.write_le(out,168,4,40);Binary.write_le(out,172,4,40);Binary.write_le(out,176,4,width as int64);Binary.write_le(out,180,4,height as int64);
+    Binary.write_le(out,184,2,1);Binary.write_le(out,186,2,24);Binary.write_le(out,188,4,0x47504a4d);Binary.write_le(out,192,4,maxFrame);
+    Binary.write_le(out,212,4,0x5453494c);Binary.write_le(out,216,4,4+movi);Binary.write_le(out,220,4,0x69766f6d);
+    const indexStart=224+movi;Binary.write_le(out,indexStart as int32,4,0x31786469);Binary.write_le(out,(indexStart+4) as int32,4,count*16);
+    var at:int64=224;
+    for i in 0..frames.Len(){const frame=frames.Get(i);const n=frame.Len() as int64;
+        Binary.write_le(out,at as int32,4,0x63643030); // 00dc compressed video
+        Binary.write_le(out,(at+4) as int32,4,n);
+        if(!Binary.copy(out,(at+8) as int32,frame,0,n as int32)){return Bad("CopyInvariant");}
+        if(n%2!=0){out[(at+8+n) as int32]=0;}
+        const row=indexStart+8+(i as int64)*16;
+        Binary.write_le(out,row as int32,4,0x63643030);Binary.write_le(out,(row+4) as int32,4,16); // keyframe
+        Binary.write_le(out,(row+8) as int32,4,at-220);Binary.write_le(out,(row+12) as int32,4,n);
+        at+=8+n+n%2;
+    }
+    if(at!=indexStart){return Bad("LayoutInvariant");}
+    return new MjpegEncoded{Ok:true,Error:"",Data:out,Width:width,Height:height,FrameCount:frames.Len(),FpsNumerator:fpsNumerator,FpsDenominator:fpsDenominator};
+}

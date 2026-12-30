@@ -86,3 +86,7 @@ VP9/AV1/帧间编码，不验证全部熵编码。调用方必须提供真实压
 ## 独立流媒体传输子包
 
 [`streaming/`](streaming/README.md) 采用精确 WangHttp 锁、显式单调时钟和非阻塞有界 HTTP 分片读取。真实本机独立对端八项验证通过，暂不代表 HTTPS 或完整 HLS 播放。
+
+## MJPEG AVI（开发源码）
+
+`Av.MuxAviMjpeg` 接收实际基线 JPEG 包并封装为有理数恒定帧率的经典 AVI 1.0 单视频流；限制输出大小及 JPEG 结构，不是 JPEG 熵解码器，不含音频或外部运行时转码工具。独立像素及时序证据见 [MJPEG AVI](docs/MjpegAvi.md)。

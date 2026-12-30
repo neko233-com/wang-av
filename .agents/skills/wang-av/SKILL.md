@@ -64,3 +64,7 @@ Parse RIFF/ISO BMFF only after complete checked buffer ranges; no partial box su
 - `ParseFmp4Fragment` checks only actual framed contiguous one-moof/one-mdat single-track sample metadata; require exact framing custody, no implicit trex/init/default offset or encrypted/general demux. Track tick values stay exact without invented seconds. Independent FFmpeg only developer synthetic oracle.
 
 - Optional `streaming/` package has its own exact WangHttp lock and explicit nonblocking SegmentFetch; literal IPv4 HTTP only, caller clock, backpressure/cancel, no hidden HTTPS, retries, complete HLS or codec inference. Use its own package skill and actual localhost fixture.
+
+## Bounded MJPEG AVI
+
+`Av.MuxAviMjpeg` accepts actual complete baseline JPEG packets and emits classic video-only MJPG/00dc AVI with exact rational rate and idx1. Do not claim JPEG entropy validation, audio, general AVI demux, or external runtime converters. Use exact maxOutputBytes and preserve all malformed/budget controls.
