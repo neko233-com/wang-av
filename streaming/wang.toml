@@ -1,6 +1,6 @@
 [package]
 name = "wang-av-streaming"
-version = "0.1.0"
+version = "0.2.0"
 entry = "src/SegmentFetch.wang"
 description = "Bounded nonblocking HTTP segment transport, encoded live queue and narrow serial RTMP publish-command primitives; no external runtime fallback"
 
