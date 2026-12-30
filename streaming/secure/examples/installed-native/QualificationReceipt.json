@@ -1,0 +1,52 @@
+{
+  "compilerSha256": "da1e03b7ec26f5a51114ba8cb23aaad987791f16a361fcdc2c4cd2a0422f9f9b",
+  "consumerSha256": "7c18510c7d4c5c2585c290c487739786e52dcedf5c2759166675a67f4ca9627f",
+  "cwang": 0,
+  "format": "wang-av-secure-external/1",
+  "lockSha256": "0b253543bc8f0f552c38b75955e4782dd1ac097ae7075903fc5254915a4c08bb",
+  "oracleSha256": "d4e39a4c68b39cc407cd20c060a54df61118bd9c02933939d2fcf0a5b9a76c8a",
+  "package": {
+    "actualTagReadback": "secure-v0.1.0",
+    "commit": "f30ef9839e134b6188e5ed8cb1d4a68ee972f257",
+    "origin": "https://github.com/neko233-com/wang-av",
+    "postTagRuntimeRepeated": false,
+    "ref": "main",
+    "selector": "branch",
+    "sourceSha256": "4c39fc04c2350f4b6e87f94bc502bbc0b3d45b638781ce4714d95f36cd6c901d",
+    "subdir": "streaming/secure",
+    "tagCommit": "f30ef9839e134b6188e5ed8cb1d4a68ee972f257",
+    "tree": "d64e6e8b7a727572f6ce6e7550d0e17b6f7487ed"
+  },
+  "peer": {
+    "cases": [
+      {
+        "bytes": 17,
+        "closeNotify": true,
+        "mode": "ok"
+      },
+      {
+        "bytes": 0,
+        "mode": "bad-ca"
+      }
+    ],
+    "scope": "independent installed native Wang secure package, synthetic localhost TLS1.3, no external broadcast"
+  },
+  "raw": {
+    "build.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "build.out": "9a6b725963fa9f2a1351827fe8364ccae661dcf7654f35501ec50f01afe0ad02",
+    "install.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "install.out": "b134176600c40f00a9196dd806edcc7a0fcd2daadd4f0814491d2b52f5dff830",
+    "locked.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "locked.out": "b134176600c40f00a9196dd806edcc7a0fcd2daadd4f0814491d2b52f5dff830",
+    "peer.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "peer.json": "6cbf423ba080b776a9070bb91e42e5439995040670e2e4a5462041b5f5f4b0a9"
+  },
+  "strict": {
+    "diagnostics": 0,
+    "functions": 92,
+    "modules": 4,
+    "sha256": "790ad46e0c19ff3fcaf72d1acb2c9606ba59ecffc608d8ae47c9557e2c94e4bb"
+  },
+  "target": "aarch64-apple-darwin",
+  "toolchain": "Wang 1.0.11"
+}

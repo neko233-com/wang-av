@@ -1,0 +1,21 @@
+// Independent installed native package consumer, no external destination.
+import Secure;
+import Binary;
+fn Clock()->int64{const r=Sys.OsMonotonicMs();Assert(Json.AsBool(Json.Get(r,"ok")));const n=Json.AsI64(Json.Get(r,"value"));Assert(n>=0);return n;}
+fn main(){
+    const args=Os.Args();AssertEq(args.Len(),3);const endpoint=args.Get(0);const mode=args.Get(1);const ca=Crypto.HexDecodeBytes(args.Get(2));
+    Assert(endpoint.StartsWith("127.0.0.1:")&&(mode=="ok"||mode=="bad-ca"));
+    const pipe=Secure.CreateSecurePipe(endpoint,"localhost",Secure.RawNoAlpn,3000);
+    Assert(pipe.Ready()&&pipe.Start(Clock(),ca));
+    for i in 0..4000{if(pipe.Verified()){break;}const step=pipe.Step(Clock());if(step== -2){break;}if(step==0){Time.SleepMs(1);}}
+    if(mode=="bad-ca"){Assert(!pipe.Verified()&&pipe.PollHandle()<0&&pipe.Error()!="");Io.Println("bad-ca-ok");return;}
+    Assert(pipe.Verified());const request="independent-hello".AsBytes();var sent:int32=0;
+    for i in 0..4000{const step=pipe.Step(Clock());Assert(step>=0);if(sent==request.Len()&&pipe.Flushed()){break;}if(sent<request.Len()){const n=pipe.Write(request,sent,request.Len()-sent,Clock());if(n>0){sent+=n;}else{AssertEq(n,-1);}}if(step==0){Time.SleepMs(1);}}
+    AssertEq(sent,request.Len());Assert(pipe.Flushed());
+    const expected="fresh-response".AsBytes();const output=Bytes.New(expected.Len());var received:int32=0;
+    for i in 0..4000{if(received==expected.Len()){break;}const step=pipe.Step(Clock());Assert(step>=0);var size=expected.Len()-received;if(size>7){size=7;}const n=pipe.Read(size,Clock());
+        if(n>0){const chunk=pipe.TakeRead(Clock());AssertEq(chunk.Len(),n);Assert(Binary.copy(output,received,chunk,0,n));received+=n;}else{AssertEq(n,-1);}if(step==0&&n<=0){Time.SleepMs(1);}}
+    AssertEq(received,expected.Len());AssertEq(Crypto.HexEncode(output),Crypto.HexEncode(expected));Assert(pipe.BeginClose(Clock()));
+    var eof:bool=false;for i in 0..4000{if(pipe.Closed()){break;}const step=pipe.Step(Clock());Assert(step>=0);if(pipe.Closed()){break;}const n=pipe.Read(1,Clock());if(n==0){eof=true;}else{AssertEq(n,-1);}if(step==0&&n!=0){Time.SleepMs(1);}}
+    Assert(eof&&pipe.Closed()&&pipe.PollHandle()<0);Io.Println("installed-secure-ok");
+}

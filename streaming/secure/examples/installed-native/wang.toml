@@ -1,0 +1,7 @@
+[package]
+name = "secure-external-consumer"
+version = "0.1.0"
+entry = "Main.wang"
+
+[dependencies]
+Secure = { git_package = { origin = "https://github.com/neko233-com/wang-av", branch = "main", subdir = "streaming/secure" } }

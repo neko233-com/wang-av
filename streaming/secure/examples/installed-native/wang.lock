@@ -1,0 +1,9 @@
+version = 3
+
+[[packages]]
+name = "Secure"
+git = "https://github.com/neko233-com/wang-av"
+selector = "branch"
+tag = "main"
+subdir = "streaming/secure"
+commit = "f30ef9839e134b6188e5ed8cb1d4a68ee972f257"
