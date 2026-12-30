@@ -121,3 +121,7 @@ The root package metadata adds bounded visible DC/DC+AC VP8 keyframes, HLS playl
 ## Restricted VP8 keyframe decoder (development source)
 
 Actual Wang-native entropy and I420 reconstruction for the existing independent visible B_DC/UV_DC DC+AC profile. Five original packets freshly decoded byte-exact vs independent FFmpeg (developer oracle only); strict malformed/size/profile refusal, no full VP8 decoder or inter/filter/general modes. See [scope](docs/Vp8Decode.md). Immutable v0.5.0 predates this decoder.
+
+## Incremental fMP4 sample payload extraction (development source)
+
+`Av.CreateFmp4SampleDemux` reads a bounded isolated one-moof/one-mdat, single-track/run fragment with fixed sample scratch and one detached pending sample. Exact offsets and native track ticks, explicit Finish/Cancel and incomplete-prefix policy. Actual 10×3 affected tests and independent two-packet byte/timing extraction; no general MP4, codec decoding or complete streaming player. See [scope and evidence](docs/Fmp4SampleDemux.md). Immutable v0.5.0 predates this payload demux.

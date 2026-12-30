@@ -1,0 +1,97 @@
+{
+  "actual": {
+    "elementarySha256": "3de7d1999a8b6a570a8b107fe5b4f14e8c8c9613579418eb9c1e906e67e72153",
+    "fileSha256": "17127441546babba7bc4743eb7c4d1711cc81f74e07e942d5d6211eb92167812",
+    "fragmentBytes": 658,
+    "fragmentSha256": "f0ed803f10e0baff0ee79fd20615511e8e1358825aa9babda89112635f371730",
+    "samples": [
+      {
+        "bytes": 321,
+        "dts": 0,
+        "duration": 8192,
+        "flags": 33554432,
+        "offset": 120,
+        "pts": 0,
+        "sha256": "5622f0bd087d809b3288864384edb1823fd21af751bff7fa754b66bacfa3b927"
+      },
+      {
+        "bytes": 217,
+        "dts": 8192,
+        "duration": 8192,
+        "flags": 16842752,
+        "offset": 441,
+        "pts": 8192,
+        "sha256": "cbd25c9470ef08ca87f65bb51619e7edd8b14903498bd613bd889f86af6eab9c"
+      }
+    ],
+    "scope": "bounded one actual moof+mdat payload demux, independent developer FFmpeg oracle, no runtime dependency",
+    "sourceNativeIdentical": true,
+    "strict": {
+      "diagnostics": [],
+      "format": "wang-check/1",
+      "functions": 42,
+      "modules": 4,
+      "ok": true,
+      "ownership": "strict"
+    }
+  },
+  "cases": {
+    "each": [
+      "Source",
+      "WBC",
+      "native"
+    ],
+    "newSampleDemux": 4,
+    "priorFmp4Metadata": 3,
+    "priorIsoBmff": 3,
+    "unsupported": 0
+  },
+  "compilerSha256": "da1e03b7ec26f5a51114ba8cb23aaad987791f16a361fcdc2c4cd2a0422f9f9b",
+  "cwang": 0,
+  "developerOnlyFfmpegSha256": "591260c945d0eef150e3bf82b0ef988bd36a9cecc18ff05d6679617159f0a95e",
+  "format": "wang-av-fmp4-sample-demux/1",
+  "lockSha256": "0da12978087afbd45e8fc0f8529f185ad44c7ba92269c37048cfe557e7ad6bda",
+  "oracleSha256": "717af309677e3856e06c8b29809bdc139ff17d5d47003872cfb43a3247bd7322",
+  "raw": {
+    "Fmp4Fragment.native.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "Fmp4Fragment.native.log": "95705e03f57523bc7f3e82ae6172c9ef9d61af4ab3960e9b0ba154d8442de1e0",
+    "Fmp4Fragment.source.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "Fmp4Fragment.source.jsonl": "cae52da962a3a8ab7080a064c63a2e26bc1ffc20b8cd33181456fd24dec5462e",
+    "Fmp4Fragment.wbc.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "Fmp4Fragment.wbc.jsonl": "a780df843d8861637ae966a2715a858d54fdf3ea71f8181f45f7d7419c2c487c",
+    "Fmp4SampleDemux.native.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "Fmp4SampleDemux.native.log": "6fd0d7b26ee882e93d78f32456721d82de61e7611a7cd921b06859b82d74ce7c",
+    "Fmp4SampleDemux.source.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "Fmp4SampleDemux.source.jsonl": "23682abd36a98bd0fa010e9f6ca635d2be04e6210e9172164773169b209b2a8b",
+    "Fmp4SampleDemux.wbc.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "Fmp4SampleDemux.wbc.jsonl": "5a9777586b13ed183b4489fb70367a1d8c82bfd1dc654bad93f477a4ea93f7ff",
+    "IsoBmffStream.native.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "IsoBmffStream.native.log": "48c1edcec62523967e89b73ae44520f14f7066c4549528eed7950a5da8a6877d",
+    "IsoBmffStream.source.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "IsoBmffStream.source.jsonl": "3404978cb10132d6d5474f9fd3e566348b57a0003055cfc04814db935c4a2f16",
+    "IsoBmffStream.wbc.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "IsoBmffStream.wbc.jsonl": "46fc0ae8f2238618b6beecf1e028b5112ea1e3e28085ba71bedce2d8296e71fd",
+    "actual.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "actual.json": "bd9011abc3a63d60a24e09899cb8f03e6a4ae9cc7b9ae6fdd6d3d916fd82b509",
+    "lock.before": "0c9229614f11fae5a52b5048c13d881cf161a4160f68fc2851a65dc05b9b5d27",
+    "locked.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "locked.out": "36550fda8e5a52eace9fc53eb3b5a4c381722685a164d496c74a5342bd39bf65",
+    "strict.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "strict.json": "d8e59dc74e7b2cf69aeeb94eabd221020cc5574e9d653fe572d0c9952894e915"
+  },
+  "scope": "bounded incremental single-track one-run ordinary moof plus finite mdat payload sample extraction, no codec/initialization or complete MP4 claim",
+  "source": {
+    "src/Av.wang": "52f8a772824900d5af3b906cadb0bc7619e84dd4404406df1172463e7025f16f",
+    "src/Fmp4SampleDemux.wang": "482ee4d37df1c8d07303743267d903428db9bbe71f743c0db8723393b8ebf635",
+    "src/IsoBmffStream.wang": "bafc93a50a54b453b8b9f5c3bdf3e90f47a5fffdd8f063e42799444270deacc8",
+    "tests/Fmp4SampleDemux.test.wang": "c1752b14e34337b42b75eb0065842038cc6436b6c6fc95e82e13ed77981c39cc"
+  },
+  "strict": {
+    "diagnostics": 0,
+    "functions": 306,
+    "modules": 14,
+    "sha256": "d8e59dc74e7b2cf69aeeb94eabd221020cc5574e9d653fe572d0c9952894e915"
+  },
+  "target": "aarch64-apple-darwin",
+  "toolchain": "Wang 1.0.11"
+}

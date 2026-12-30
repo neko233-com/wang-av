@@ -1,0 +1,100 @@
+// Bounded one contiguous ordinary moof + finite mdat sample demux.
+// Exact existing framing and metadata plan; never retains complete mdat.
+// Offsets are bytes relative to this isolated fragment's stream start;
+// timeline values are exact track ticks, not an inferred timescale/codec.
+import "./IsoBmffStream.wang" as Iso;
+import "./Fmp4Fragment.wang" as Fragment;
+pub class DemuxEvent{readonly Ok:bool;readonly Error:string;readonly Kind:int32;readonly Consumed:int32;}
+fn Event(ok:bool,error:string,kind:int32,consumed:int32)->DemuxEvent{return new DemuxEvent{Ok:ok,Error:error,Kind:kind,Consumed:consumed};}
+pub class SamplePacket{
+    readonly Ok:bool;readonly Error:string;readonly Index:int32;readonly Sequence:int64;readonly TrackId:int64;
+    readonly Offset:int64;readonly Dts:int64;readonly Pts:int64;readonly Duration:int64;readonly Flags:int64;readonly Sync:bool;readonly Data:bytes;
+}
+fn BadPacket(e:string)->SamplePacket{return new SamplePacket{Ok:false,Error:e,Index:-1,Sequence:0,TrackId:0,Offset:0,Dts:0,Pts:0,Duration:0,Flags:0,Sync:false,Data:Bytes.New(0)};}
+pub class Demux{
+    private Reader:Iso.IsoBoxReader;private Plan:Fragment.FragmentPlan;
+    private MaxMetadata:int32;private MaxSamples:int32;private MaxSample:int32;private MaxChunk:int32;
+    private Phase:int32;private Why:string;private Meta:bytes;private MetaUsed:int32;
+    private MdatBoxStart:int64;private Index:int32;private Size:int32;private Used:int32;
+    private Pos:int64;private Dts:int64;private Pts:int64;private Duration:int64;private Flags:int64;private Sync:bool;
+    private Scratch:bytes;private Pending:bool;
+    pub fn Ready()->bool{return self.Why=="";}
+    pub fn Error()->string{return self.Why;}
+    pub fn Offset()->int64{return self.Reader.Offset();}
+    pub fn Finished()->bool{return self.Phase==5&&self.Why=="";}
+    pub fn PendingSample()->bool{return self.Pending;}
+    fn Fail(e:string,consumed:int32)->DemuxEvent{self.Reader.Cancel();self.Why=e;self.Phase=6;self.Pending=false;self.Used=0;return Event(false,e,0,consumed);}
+    fn LoadSample(index:int32)->bool{
+        const s=self.Plan.SampleAt(index);if(!s.Ok||s.Size<1||s.Size>self.MaxSample as int64){return false;}
+        self.Index=index;self.Size=s.Size as int32;self.Used=0;self.Pos=s.Offset;self.Dts=s.Dts;self.Pts=s.Pts;self.Duration=s.Duration;self.Flags=s.Flags;self.Sync=s.Sync;return true;
+    }
+    // Kind 0 more bytes accepted/needed, 1 one complete sample awaiting
+    // Take (Consumed may be zero), 2 both boxes consumed, Finish still required.
+    // No publication of incomplete sample or input window beyond the boundary.
+    pub fn Push(chunk:bytes,offset:int32)->DemuxEvent{
+        if(self.Phase==6){return Event(false,self.Why,0,0);}if(self.Phase==5){return Event(false,"Finished",0,0);}
+        if(offset<0||offset>chunk.Len()||chunk.Len()>self.MaxChunk){return self.Fail("ChunkLimit",0);}
+        if(self.Pending){return Event(true,"",1,0);}
+        const offered=chunk.Len()-offset;if(self.Phase==4){if(offered>0){return self.Fail("TrailingFragment",0);}return Event(true,"",2,0);}
+        if(offered==0){return Event(true,"",0,0);}
+        var limit=offered;
+        if(self.Phase==1&&limit>self.Meta.Len()-self.MetaUsed){limit=self.Meta.Len()-self.MetaUsed;}
+        if(self.Phase==3&&limit>self.Size-self.Used){limit=self.Size-self.Used;}
+        if(limit<1){return self.Fail("StateExtent",0);}
+        const ev=self.Reader.PushLimited(chunk,offset,limit);
+        if(!ev.Ok){return self.Fail(ev.Error,ev.Consumed);}
+        if(ev.Consumed<0||ev.Consumed>limit){return self.Fail("FramingReceipt",0);}
+        if(ev.Kind==0){return Event(true,"",0,ev.Consumed);}
+        if(self.Phase==0){
+            if(ev.Kind!=1||ev.TypeHex!="6d6f6f66"||ev.HeaderSize!=8||ev.BoxStart!=0||ev.BoxIndex!=0||ev.BoxEnd||ev.BoxSize<9||ev.BoxSize>self.MaxMetadata as int64){return self.Fail("MoofRequired",ev.Consumed);}
+            const n=ev.BoxSize as int32;self.Meta=Bytes.New(n);
+            // Ordinary 32-bit moof header is exactly determined by the
+            // admitted wire type and size, no missing bytes reconstructed.
+            self.Meta[0]=(n/16777216)%256;self.Meta[1]=(n/65536)%256;self.Meta[2]=(n/256)%256;self.Meta[3]=n%256;
+            self.Meta[4]=109;self.Meta[5]=111;self.Meta[6]=111;self.Meta[7]=102;
+            self.MetaUsed=8;self.Phase=1;return Event(true,"",0,ev.Consumed);
+        }
+        if(self.Phase==1){
+            if(ev.Kind!=2||ev.BoxIndex!=0||ev.TypeHex!="6d6f6f66"||ev.DataOffset!=offset||ev.DataCount!=ev.Consumed||ev.DataCount<1||ev.PayloadOffset!=(self.MetaUsed-8) as int64||ev.DataCount>self.Meta.Len()-self.MetaUsed||ev.BoxEnd!=(self.MetaUsed+ev.DataCount==self.Meta.Len())){return self.Fail("MoofSpan",ev.Consumed);}
+            for i in 0..ev.DataCount{self.Meta[self.MetaUsed+i]=chunk[offset+i];}self.MetaUsed+=ev.DataCount;
+            if(ev.BoxEnd){self.Phase=2;}return Event(true,"",0,ev.Consumed);
+        }
+        if(self.Phase==2){
+            if(ev.Kind!=1||ev.BoxIndex!=1||ev.TypeHex!="6d646174"||ev.BoxStart!=self.Meta.Len() as int64||!(ev.HeaderSize==8||ev.HeaderSize==16)||ev.BoxEnd||ev.BoxSize<=ev.HeaderSize as int64){return self.Fail("MdatRequired",ev.Consumed);}
+            const plan=Fragment.ParseFmp4Fragment(self.Meta,0,ev.BoxStart,ev.HeaderSize,ev.BoxSize,self.MaxMetadata,self.MaxSamples);
+            if(!plan.Ok){return self.Fail(plan.Error,ev.Consumed);}
+            // All sample extents and per-sample caps before the first byte of
+            // any sample is retained. The plan is private and immutable.
+            for i in 0..plan.SampleCount(){const sample=plan.SampleAt(i);if(!sample.Ok||sample.Size<1||sample.Size>self.MaxSample as int64){return self.Fail("SampleByteLimit",ev.Consumed);}}
+            self.Plan=plan;self.MdatBoxStart=ev.BoxStart;self.Meta=Bytes.New(0);
+            if(!self.LoadSample(0)){return self.Fail("SamplePlan",ev.Consumed);}self.Phase=3;return Event(true,"",0,ev.Consumed);
+        }
+        if(self.Phase!=3){return self.Fail("StateExtent",ev.Consumed);}
+        const complete=self.Used+ev.DataCount==self.Size;const last=self.Index+1==self.Plan.SampleCount();
+        if(ev.Kind!=2||ev.BoxIndex!=1||ev.TypeHex!="6d646174"||ev.BoxStart!=self.MdatBoxStart||ev.DataOffset!=offset||ev.DataCount!=ev.Consumed||ev.DataCount<1||ev.DataCount>self.Size-self.Used||ev.PayloadOffset!=self.Pos-self.Plan.MdatStart+(self.Used as int64)||ev.BoxEnd!=(complete&&last)){return self.Fail("SampleSpan",ev.Consumed);}
+        for i in 0..ev.DataCount{self.Scratch[self.Used+i]=chunk[offset+i];}self.Used+=ev.DataCount;
+        if(!complete){return Event(true,"",0,ev.Consumed);}
+        self.Pending=true;return Event(true,"",1,ev.Consumed);
+    }
+    pub fn Take()->SamplePacket{
+        if(!self.Pending||self.Phase!=3){return BadPacket("NoSample");}
+        const data=self.Scratch.Slice(0,self.Size);
+        const packet=new SamplePacket{Ok:true,Error:"",Index:self.Index,Sequence:self.Plan.Sequence,TrackId:self.Plan.TrackId,Offset:self.Pos,Dts:self.Dts,Pts:self.Pts,Duration:self.Duration,Flags:self.Flags,Sync:self.Sync,Data:data};
+        self.Pending=false;self.Used=0;
+        if(self.Index+1==self.Plan.SampleCount()){self.Phase=4;}
+        else{if(!self.LoadSample(self.Index+1)){self.Fail("SamplePlan",0);return BadPacket("SamplePlan");}}
+        return packet;
+    }
+    pub fn Finish()->bool{
+        if(self.Phase==5){return true;}if(self.Phase==6){return false;}
+        if(self.Phase!=4||self.Pending){self.Fail("TruncatedFragment",0);return false;}
+        const ev=self.Reader.Finish();if(!ev.Ok||ev.Kind!=3){self.Fail(ev.Error,0);return false;}self.Phase=5;return true;
+    }
+    pub fn Cancel()->bool{if(self.Phase==5||self.Phase==6){return false;}self.Fail("Cancelled",0);return true;}
+}
+pub fn CreateFmp4SampleDemux(maxStream:int64,maxMetadata:int32,maxSamples:int32,maxSampleBytes:int32,maxChunk:int32)->Demux{
+    const valid=maxStream>=17&&maxMetadata>=8&&maxMetadata<=1048576&&maxSamples>=1&&maxSamples<=32768&&maxSampleBytes>=1&&maxSampleBytes<=67108864&&maxChunk>=1&&maxChunk<=1048576;
+    var cap:int32=0;var phase:int32=6;var why="DemuxLimits";if(valid){cap=maxSampleBytes;phase=0;why="";}
+    const reader=Iso.CreateIsoBoxReader(maxStream,maxStream,2,maxChunk);const plan=Fragment.ParseFmp4Fragment(Bytes.New(0),0,0,8,0,8,1);
+    return new Demux{Reader:reader,Plan:plan,MaxMetadata:maxMetadata,MaxSamples:maxSamples,MaxSample:maxSampleBytes,MaxChunk:maxChunk,Phase:phase,Why:why,Meta:Bytes.New(0),MetaUsed:0,MdatBoxStart:0,Index:0,Size:0,Used:0,Pos:0,Dts:0,Pts:0,Duration:0,Flags:0,Sync:false,Scratch:Bytes.New(cap),Pending:false};
+}

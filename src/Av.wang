@@ -9,6 +9,7 @@ import "./Vp8Dc.wang" as Vp8Dc;
 import "./Hls.wang" as Hls;
 import "./IsoBmffStream.wang" as IsoBmffStream;
 import "./Fmp4Fragment.wang" as Fmp4Fragment;
+import "./Fmp4SampleDemux.wang" as Fmp4SampleDemux;
 import "./MjpegAvi.wang" as MjpegAvi;
 import "./MjpegPcmAvi.wang" as MjpegPcmAvi;
 
@@ -840,3 +841,6 @@ pub fn MuxAviMjpegPcm16(frames:[bytes],width:int32,height:int32,fpsNumerator:int
 pub fn DecodeVp8KeyframeIntraYuv420(packet:bytes,maxPixels:int64,maxPacketBytes:int32)->Vp8Dc.Vp8Decoded {
     return Vp8Dc.DecodeVp8KeyframeIntraYuv420(packet,maxPixels,maxPacketBytes);
 }
+
+// Bounded one-fragment actual sample payload extraction, no codec inference.
+pub fn CreateFmp4SampleDemux(maxStream:int64,maxMetadata:int32,maxSamples:int32,maxSampleBytes:int32,maxChunk:int32)->Fmp4SampleDemux.Demux{return Fmp4SampleDemux.CreateFmp4SampleDemux(maxStream,maxMetadata,maxSamples,maxSampleBytes,maxChunk);}

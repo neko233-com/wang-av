@@ -1,0 +1,51 @@
+import "../src/Av.wang" as Samples;
+fn Raw()->bytes{return Crypto.HexDecodeBytes("000000786d6f6f66000000106d6668640000000000000007000000607472616600000010746668640002000000000001000000147466647401000000000000010000007b000000347472756e01000f010000000200000080000000030000000200010000fffffffe000000050000000300000000000000040000000d6d6461740102030405");}
+fn Feed(raw:bytes,chunkSize:int32,cap:int32)->int32{
+    const d=Samples.CreateFmp4SampleDemux(1024,120,2,cap,chunkSize);Assert(d.Ready());
+    var at:int32=0;var packets:int32=0;
+    while(at<raw.Len()){
+        var end=at+chunkSize;if(end>raw.Len()){end=raw.Len();}const chunk=raw.Slice(at,end);var offset:int32=0;
+        while(offset<chunk.Len()){
+            const ev=d.Push(chunk,offset);if(!ev.Ok){Assert(!d.PendingSample());return -1;}offset+=ev.Consumed;
+            if(d.PendingSample()){
+                const repeated=d.Push(chunk,offset);Assert(repeated.Ok&&repeated.Kind==1&&repeated.Consumed==0);
+                const packet=d.Take();Assert(packet.Ok&&packet.Index==packets&&packet.Sequence==7&&packet.TrackId==1);
+                if(packets==0){AssertEq(packet.Offset,128 as int64);AssertEq(packet.Dts,4294967419 as int64);AssertEq(packet.Pts,4294967417 as int64);AssertEq(packet.Duration,3 as int64);Assert(!packet.Sync);AssertEq(Crypto.HexEncode(packet.Data),"0102");}
+                else{AssertEq(packet.Offset,130 as int64);AssertEq(packet.Dts,4294967422 as int64);AssertEq(packet.Pts,4294967426 as int64);AssertEq(packet.Duration,5 as int64);Assert(packet.Sync);AssertEq(Crypto.HexEncode(packet.Data),"030405");}
+                Assert(!d.Take().Ok);packets+=1;
+            }else{Assert(ev.Consumed>0);}
+        }
+        at=end;
+    }
+    if(!d.Finish()){return -1;}Assert(d.Finished()&&d.Offset()==raw.Len() as int64);return packets;
+}
+@Test fn ExactSamplesFragmentedBackpressureAndTiming(){
+    const raw=Raw();AssertEq(Feed(raw,1,3),2);AssertEq(Feed(raw,7,3),2);AssertEq(Feed(raw,133,3),2);
+}
+@Test fn ExactMalformedCapsAndCancellation(){
+    const raw=Raw();AssertEq(Feed(raw,7,2),-1);AssertEq(Feed(raw.Slice(0,raw.Len()-1),7,3),-1);
+    const trailing=Bytes.New(raw.Len()+1);for i in 0..raw.Len(){trailing[i]=raw[i];}trailing[raw.Len()]=9;AssertEq(Feed(trailing,7,3),-1);
+    const d=Samples.CreateFmp4SampleDemux(1024,119,2,3,133);const e=d.Push(raw,0);Assert(!e.Ok&&e.Error=="MoofRequired"&&!d.PendingSample());
+    const c=Samples.CreateFmp4SampleDemux(1024,120,2,3,133);var at:int32=0;
+    while(at<raw.Len()&&!c.PendingSample()){const x=c.Push(raw,at);Assert(x.Ok&&x.Consumed>0);at+=x.Consumed;}
+    Assert(c.PendingSample()&&c.Cancel()&&!c.Take().Ok&&!c.Finish());
+}
+@Test fn LimitedBoxWindowDoesNotConsumeFollowingBytes(){
+    const raw=Raw();const reader=Samples.CreateIsoBoxReader(1024,1024,2,133);
+    const a=reader.PushLimited(raw,0,7);Assert(a.Ok&&a.Kind==0&&a.Consumed==7&&reader.Offset()==7);
+    const b=reader.PushLimited(raw,7,1);Assert(b.Ok&&b.Kind==1&&b.Consumed==1&&reader.Offset()==8);
+    const c=reader.PushLimited(raw,8,2);Assert(c.Ok&&c.Kind==2&&c.DataCount==2&&c.Consumed==2&&reader.Offset()==10);
+    const bad=reader.PushLimited(raw,10,124);Assert(!bad.Ok&&bad.Consumed==0&&reader.Offset()==10);
+}
+@Test fn DetachedSampleAndCapBeforeAnyPayload(){
+    const raw=Raw();const cap=Samples.CreateFmp4SampleDemux(1024,120,2,2,133);var at:int32=0;var refused=false;
+    while(at<raw.Len()){
+        const e=cap.Push(raw,at);at+=e.Consumed;Assert(!cap.PendingSample());
+        if(!e.Ok){AssertEq(e.Error,"SampleByteLimit");refused=true;break;}Assert(e.Consumed>0);
+    }
+    Assert(refused&&at==128&&!cap.Take().Ok);
+    const d=Samples.CreateFmp4SampleDemux(1024,120,2,3,133);at=0;
+    while(!d.PendingSample()){const e=d.Push(raw,at);Assert(e.Ok&&e.Consumed>0);at+=e.Consumed;}
+    const first=d.Take();Assert(first.Ok&&at==130);const next=d.Push(raw,at);Assert(next.Ok&&next.Consumed==3&&d.PendingSample());
+    const second=d.Take();Assert(second.Ok&&d.Finish());AssertEq(Crypto.HexEncode(first.Data),"0102");AssertEq(Crypto.HexEncode(second.Data),"030405");
+}

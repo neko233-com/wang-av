@@ -74,3 +74,7 @@ Parse RIFF/ISO BMFF only after complete checked buffer ranges; no partial box su
 ## Restricted VP8 decode (development source)
 
 `Av.DecodeVp8KeyframeIntraYuv420` performs actual bounded entropy/inverse reconstruction only for the supported independent visible B_DC/UV_DC profile. Preserve exact header/partition/token/size refusals and affected encoder regressions; no arbitrary VP8, inter/filter/other predictors or external runtime decoder. See exact receipt.
+
+## Incremental fMP4 samples (development)
+
+`Av.CreateFmp4SampleDemux`: isolated ordinary moof then finite mdat, exact single-run sample metadata, fixed sample scratch, one detached sample; honor consumed input, pending Take, exact Finish and Cancel. Do not infer general MP4, codec or complete fragment from prefix. See docs/Fmp4SampleDemux.md and actual affected 10×3 evidence.

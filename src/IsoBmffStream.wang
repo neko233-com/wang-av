@@ -41,13 +41,19 @@ pub class IsoBoxReader{
     // Error is terminal: a consumed header prefix is reported, but no payload
     // or valid header event is published for the rejected box.
     pub fn Push(chunk:bytes,offset:int32)->BoxEvent{
+        if(offset<0||offset>chunk.Len()){return self.PushLimited(chunk,offset,0);}
+        return self.PushLimited(chunk,offset,chunk.Len()-offset);
+    }
+    // Same framing authority with an explicit offered window. No slice/copy
+    // of the input; a consumer may stop exactly at a sample boundary.
+    pub fn PushLimited(chunk:bytes,offset:int32,limit:int32)->BoxEvent{
         if(self.error!=""){return Invalid(self.error,self.at,0);}
         if(self.phase==3){return Invalid("StreamFinished",self.at,0);}
-        if(offset<0||offset>chunk.Len()||chunk.Len()>self.maxChunk){return self.Reject("ChunkLimit");}
-        if(offset==chunk.Len()){return Event(0,0,self.at,self.index,self.start,self.wanted,self.size,self.typ,self.uuid,0,0,self.payload,false);}
-        var cursor=offset;
+        if(offset<0||offset>chunk.Len()||chunk.Len()>self.maxChunk||limit<0||limit>chunk.Len()-offset){return self.Reject("ChunkLimit");}
+        if(limit==0){return Event(0,0,self.at,self.index,self.start,self.wanted,self.size,self.typ,self.uuid,0,0,self.payload,false);}
+        const offeredEnd=offset+limit;var cursor=offset;
         if(self.phase==0){
-            while(cursor<chunk.Len()&&self.used<self.wanted){
+            while(cursor<offeredEnd&&self.used<self.wanted){
                 if(self.at>=self.maxStream){return self.RejectAfter("StreamLimit",cursor-offset);}
                 self.header[self.used]=chunk[cursor];self.used+=1;self.at+=1;cursor+=1;
                 if(self.used==8){
@@ -72,7 +78,7 @@ pub class IsoBoxReader{
             else{self.remaining=size-(self.wanted as int64);if(self.remaining==0){self.StartHeader();self.phase=0;}else{self.phase=1;}}
             return Event(1,cursor-offset,self.at,actualIndex,actualStart,actualHeader,size,actualType,actualUuid,0,0,0,!openEnded&&size==(actualHeader as int64));
         }
-        const offered=(chunk.Len()-cursor) as int64;
+        const offered=(offeredEnd-cursor) as int64;
         var takeBytes=offered;if(self.phase==1&&takeBytes>self.remaining){takeBytes=self.remaining;}
         if(takeBytes<1||takeBytes>self.maxStream-self.at||takeBytes>self.maxBox-(self.wanted as int64)-self.payload){return self.Reject("PayloadLimit");}
         const payloadOffset=self.payload;self.payload+=takeBytes;self.at+=takeBytes;
