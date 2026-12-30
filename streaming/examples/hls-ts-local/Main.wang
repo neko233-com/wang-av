@@ -1,0 +1,68 @@
+// Developer-only literal localhost HTTP range -> selected HLS TS owner.
+// Raw packet spans/timestamps only; no external service or runtime codec.
+import Av;
+import Streaming;
+fn Clock()->int64{const r=Sys.OsMonotonicMs();Assert(Json.AsBool(Json.Get(r,"ok")));const t=Json.AsI64(Json.Get(r,"value"));Assert(t>=0&&t<=9223372036854775);return t;}
+fn Playlist(base:string,endpoint:string)->bytes{
+    const f=Streaming.CreateSegmentFetch(base,"index.m3u8",endpoint,-1,0,2048,3000,31);Assert(f.Ok()&&f.Start(Clock()));
+    var hex="";
+    for i in 0..4000{
+        const status=f.Step(Clock());
+        if(status==1){const c=f.Take(Clock());Assert(c.Ok&&c.Offset==(hex.Len()/2) as int64);hex+=Crypto.HexEncode(c.Data);}
+        else if(status==2){Assert(f.Done()&&f.Received()==f.Delivered()&&f.ContentLength()==f.Delivered());return Crypto.HexDecodeBytes(hex);}
+        else if(status<0){Panic(f.Error());}else{Time.SleepMs(1);}
+    }
+    f.Cancel();Panic("playlist limit");return Bytes.New(0);
+}
+fn main(){
+    const args=Os.Args();AssertEq(args.Len(),2);const endpoint=args.Get(0);const mode=args.Get(1);
+    Assert(endpoint.StartsWith("127.0.0.1:")&&endpoint.Len()<=15);const port=endpoint.Substr(10,endpoint.Len()-10);Assert(port.Len()>0);for b in port.AsBytes(){Assert(b>=48&&b<=57);}
+    Assert(mode=="full"||mode=="bad-range"||mode=="truncate");
+    const base="http://"+endpoint+"/media/index.m3u8";
+    const raw=Playlist(base,endpoint);const c=Av.CreateHlsCursor("synthetic-ts-selected",7,42,100,Clock()*1000,Av.CreateHlsCursorConfig(2048,4,2,10000000));
+    const t=Av.CreateHlsTsSegment(c,8192,31);Assert(t.Status()==1);
+    for segment in 0..2{
+        AssertEq(c.Offer("synthetic-ts-selected",raw,Clock()*1000),2);
+        for retry in 0..2{
+            const l=c.Lease();Assert(l.Ok&&l.Sequence==42+segment&&l.Epoch==7&&l.Attempt==retry+1&&!l.InitRequired&&l.MapUri==""&&l.Uri=="asset.ts");
+            if(segment==0){Assert(l.RangeOffset==0&&l.RangeLength==1880&&l.StartUs==100&&l.DurationUs==1250000&&l.DiscontinuitySequence==3&&!l.Discontinuity);}else{Assert(l.RangeOffset==1880&&l.RangeLength==2632&&l.StartUs==1250100&&l.DurationUs==2750000&&l.DiscontinuitySequence==4&&l.Discontinuity);}
+            Assert(t.Begin(c,l.RangeLength));const f=Streaming.CreateSegmentFetch(base,l.Uri,endpoint,l.RangeOffset,l.RangeLength,8192,3000,31);Assert(f.Ok()&&f.Start(Clock()));
+            var result="";var failure="";var complete=false;var spans:int32=0;var esBytes:int32=0;
+            for step in 0..8000{
+                const status=f.Step(Clock());
+                if(status==1){
+                    AssertEq(f.Step(Clock()),1);const chunk=f.Take(Clock());Assert(chunk.Ok&&chunk.Offset==t.Offset()&&f.ContentLength()==l.RangeLength);var at:int32=0;
+                    while(at<chunk.Data.Len()){
+                        const e=t.Push(c,chunk.Data,at);if(!e.Ok){failure=e.Error;break;}Assert(e.Consumed>0);at+=e.Consumed;
+                        if(e.Kind==1){
+                            const paused=t.Push(c,chunk.Data,at);Assert(paused.Ok&&paused.Kind==1&&paused.Consumed==0);
+                            if(t.PendingPesData(c)){
+                                const p=t.TakePesData(c);Assert(p.Ok&&p.HasSpan&&p.Epoch==l.Epoch&&p.Sequence==l.Sequence&&p.Attempt==l.Attempt&&p.ResourcePacketOffset==l.RangeOffset+p.PacketOffset&&p.DiscontinuitySequence==l.DiscontinuitySequence);
+                                result+=ToString(p.Index)+","+ToString(p.Pid)+","+ToString(p.PesOffset)+","+ToString(p.Pts90Khz)+","+ToString(p.Dts90Khz)+","+ToString(p.Pcr27Mhz)+","+ToString(p.PesRemaining)+","+ToString(p.Data.Len())+","+Crypto.Sha256Hex(Crypto.HexEncode(p.Data))+";";
+                                spans+=1;esBytes+=p.Data.Len();
+                            }else{const p=t.TakeMetadata(c);Assert(p.Ok&&!p.HasSpan&&p.Epoch==l.Epoch&&p.Sequence==l.Sequence&&p.Attempt==l.Attempt&&p.ResourcePacketOffset==l.RangeOffset+p.PacketOffset);}
+                        }
+                    }
+                    if(failure!=""){f.Cancel();break;}
+                }else if(status==2){
+                    Assert(f.Done()&&f.Received()==l.RangeLength&&f.Delivered()==l.RangeLength&&t.Offset()==l.RangeLength);
+                    if(t.PrepareFinish(c)){complete=true;}else{failure=t.Error();}break;
+                }else if(status<0){failure=f.Error();break;}else{Time.SleepMs(1);}
+            }
+            if(!complete){
+                if(failure==""){failure="StepLimit";f.Cancel();}if(t.Status()==2){Assert(t.Abort(l.Epoch,l.Sequence,l.Attempt));}
+                Assert(t.Status()==3&&segment==0&&retry==0&&mode!="full"&&c.NextSequence()==42&&c.PositionUs()==100&&!c.LastAck().Ok&&!t.CommitPrepared(c));
+                if(mode=="bad-range"){AssertEq(failure,"InvalidContentRange");AssertEq(spans,0);}else{AssertEq(failure,"TruncatedResponse");Assert(spans>0);}
+                const discarded=spans;result="";Assert(c.Retry(l.Epoch,l.Sequence,l.Attempt,Clock()*1000)&&!c.Ack(l.Epoch,l.Sequence,l.Attempt,Clock()*1000));
+                Io.Println("retry "+failure+" "+ToString(discarded));
+            }else{
+                Assert(segment==0&&(mode=="full"&&retry==0||mode!="full"&&retry==1)||segment==1&&retry==0);
+                const packets=t.ProvisionalPackets();if(segment==0){Assert(packets==10&&spans==4&&esBytes==539);}else{Assert(packets==14&&spans==7&&esBytes==196);}
+                Assert(!t.CommitPrepared(c));Assert(c.Ack(l.Epoch,l.Sequence,l.Attempt,Clock()*1000)&&t.CommitPrepared(c)&&!t.CommitPrepared(c));
+                Io.Println("segment "+ToString(l.Sequence)+" "+ToString(l.Attempt)+" "+ToString(packets)+" "+ToString(spans)+" "+ToString(esBytes)+" "+result);break;
+            }
+        }
+        Assert(t.Status()==1&&t.NextSequence()==43+segment);
+    }
+    Assert(c.Status()==3&&!c.Lease().Ok&&c.PositionUs()==4000100&&t.PositionUs()==4000100&&t.NextSequence()==44&&t.CommittedDiscontinuitySequence()==4);Io.Println("complete 44 4000100");
+}

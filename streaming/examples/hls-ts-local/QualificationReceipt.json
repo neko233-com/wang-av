@@ -1,0 +1,362 @@
+{
+  "acquisition": {
+    "av.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "av.out": "6e1f5fa5823c32749ff01d8585758bb4cb74f0c3ae820a78e9a8b097d6a4d49c",
+    "seed.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "seed.lock": "9fc35bef8128413b0e4d6b438b92802880cd14800a98bc246f50124b50744638",
+    "seed.out": "f75ef2d565fdb87c6dc59b82f9065e557d4c0ae08b712351f66c0f4d1eec6295"
+  },
+  "actual": {
+    "assetSha256": "e8ec3686a1733f880705015af4b47f72ff551917ab95539012d2c9a9566dc7da",
+    "cases": [
+      {
+        "mode": "full",
+        "output": [
+          "segment 42 1 10 4 539 3,256,0,180000,135000,40500000,-1,157,157f11d1b34e13b103296eb9bc69487200920b54edb7348561519069087dd875;4,256,157,-1,-1,-1,-1,102,9170f5b95bb2125a5fd3c06a4d89b31a3c137054c28d93e78d60a128343a0fc5;8,256,0,225000,180000,54000000,-1,157,2f207f95d09ee7f5198602db321bdc88e4d7dd8f56265ec5db797fe69ce362a8;9,256,157,-1,-1,-1,-1,123,f99d7fa29dcb98ff8be87522ab4e41868d5fb1ac4a3094afe899df2a157fd15b;",
+          "segment 43 1 14 7 196 2,257,0,8589934591,8589934590,2576980377299,30,150,f22b2e614e92d6453612b707385038300293d2cc292b148bc5335754b5ea30fd;3,257,150,-1,-1,-1,0,30,666a596df2cf2181e69835c4f812f7c6117ecbe5136a3a6be2a07ef4aaccd343;5,258,0,90000,-1,-1,0,4,e12e115acf4552b2568b55e93cbd39394c4ef81c82447fafc997882a02d23677;6,257,0,0,-1,-1,-1,3,c5c81fa06b3d0950526a2e6b3bfca6ea9c12c12aa511a61a71305836c3c5f582;7,257,3,-1,-1,-1,-1,5,36bbe50ed96841d10443bcb670d6554f0a34b761be67ec9c4a8ad2c0c44ca42c;12,258,0,180000,-1,-1,4,0,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855;13,258,0,-1,-1,-1,0,4,9f64a747e1b97f131fabb6b447296c9b6f0201e79fb3c5356e6c77e89b6a806a;",
+          "complete 44 4000100"
+        ],
+        "requests": [
+          {
+            "bodyBytes": 234,
+            "bodySha256": "447054b495cd1b30f04e6350f91c1e6afc8865992764d22864c5718b03d43c1e",
+            "kind": "playlist",
+            "range": null,
+            "requestSha256": "0bfdbb03c2f229304fd32233a03366369fb6c5493071b11d02b7902103d9a0e0"
+          },
+          {
+            "bodyBytes": 1880,
+            "bodySha256": "dd606a3fbf05906abbd8b212d27928f669ddb714452afae2d14fbb3e4bb281eb",
+            "kind": "first",
+            "range": [
+              0,
+              1879
+            ],
+            "requestSha256": "49e0144b55413eff8db263a0add92eab176c27bf2cd65a5b556d100b2afc1d26"
+          },
+          {
+            "bodyBytes": 2632,
+            "bodySha256": "b2650a6be6e6e37f76c96664fc23c482c750527670dc4b4e179d8c26cbea798e",
+            "kind": "second",
+            "range": [
+              1880,
+              4511
+            ],
+            "requestSha256": "129ad1bff5277bebf46916c99c4af13bb11b81d3fe76246cb116f771e14ba806"
+          }
+        ],
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdoutSha256": "4045a15947e2cd343f01edf13dc343074c7fe99b7e0d5cafd96acef7727f50d7"
+      },
+      {
+        "mode": "bad-range",
+        "output": [
+          "retry InvalidContentRange 0",
+          "segment 42 2 10 4 539 3,256,0,180000,135000,40500000,-1,157,157f11d1b34e13b103296eb9bc69487200920b54edb7348561519069087dd875;4,256,157,-1,-1,-1,-1,102,9170f5b95bb2125a5fd3c06a4d89b31a3c137054c28d93e78d60a128343a0fc5;8,256,0,225000,180000,54000000,-1,157,2f207f95d09ee7f5198602db321bdc88e4d7dd8f56265ec5db797fe69ce362a8;9,256,157,-1,-1,-1,-1,123,f99d7fa29dcb98ff8be87522ab4e41868d5fb1ac4a3094afe899df2a157fd15b;",
+          "segment 43 1 14 7 196 2,257,0,8589934591,8589934590,2576980377299,30,150,f22b2e614e92d6453612b707385038300293d2cc292b148bc5335754b5ea30fd;3,257,150,-1,-1,-1,0,30,666a596df2cf2181e69835c4f812f7c6117ecbe5136a3a6be2a07ef4aaccd343;5,258,0,90000,-1,-1,0,4,e12e115acf4552b2568b55e93cbd39394c4ef81c82447fafc997882a02d23677;6,257,0,0,-1,-1,-1,3,c5c81fa06b3d0950526a2e6b3bfca6ea9c12c12aa511a61a71305836c3c5f582;7,257,3,-1,-1,-1,-1,5,36bbe50ed96841d10443bcb670d6554f0a34b761be67ec9c4a8ad2c0c44ca42c;12,258,0,180000,-1,-1,4,0,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855;13,258,0,-1,-1,-1,0,4,9f64a747e1b97f131fabb6b447296c9b6f0201e79fb3c5356e6c77e89b6a806a;",
+          "complete 44 4000100"
+        ],
+        "requests": [
+          {
+            "bodyBytes": 234,
+            "bodySha256": "447054b495cd1b30f04e6350f91c1e6afc8865992764d22864c5718b03d43c1e",
+            "kind": "playlist",
+            "range": null,
+            "requestSha256": "9a7e3abd8b8b8b37fa75198d152128f08312d770f4f945b254e5b07f1ddd4ec3"
+          },
+          {
+            "kind": "first",
+            "range": [
+              0,
+              1879
+            ],
+            "rejectedBeforeBody": true,
+            "requestSha256": "8a328d89eb54d7997aff1cdf0200a533467fd4c830e616154b0418b037bbd987"
+          },
+          {
+            "bodyBytes": 1880,
+            "bodySha256": "dd606a3fbf05906abbd8b212d27928f669ddb714452afae2d14fbb3e4bb281eb",
+            "kind": "first",
+            "range": [
+              0,
+              1879
+            ],
+            "requestSha256": "8a328d89eb54d7997aff1cdf0200a533467fd4c830e616154b0418b037bbd987"
+          },
+          {
+            "bodyBytes": 2632,
+            "bodySha256": "b2650a6be6e6e37f76c96664fc23c482c750527670dc4b4e179d8c26cbea798e",
+            "kind": "second",
+            "range": [
+              1880,
+              4511
+            ],
+            "requestSha256": "c78746d3fb6ce60b639c6ac48c0e3c5872b76c5ebe3eb96d811c6174a3d9e002"
+          }
+        ],
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdoutSha256": "41e32badafb5d71fd31a993d39f2f9ae00b73ee8c9b228b5b7efed81f91fee13"
+      },
+      {
+        "mode": "truncate",
+        "output": [
+          "retry TruncatedResponse 2",
+          "segment 42 2 10 4 539 3,256,0,180000,135000,40500000,-1,157,157f11d1b34e13b103296eb9bc69487200920b54edb7348561519069087dd875;4,256,157,-1,-1,-1,-1,102,9170f5b95bb2125a5fd3c06a4d89b31a3c137054c28d93e78d60a128343a0fc5;8,256,0,225000,180000,54000000,-1,157,2f207f95d09ee7f5198602db321bdc88e4d7dd8f56265ec5db797fe69ce362a8;9,256,157,-1,-1,-1,-1,123,f99d7fa29dcb98ff8be87522ab4e41868d5fb1ac4a3094afe899df2a157fd15b;",
+          "segment 43 1 14 7 196 2,257,0,8589934591,8589934590,2576980377299,30,150,f22b2e614e92d6453612b707385038300293d2cc292b148bc5335754b5ea30fd;3,257,150,-1,-1,-1,0,30,666a596df2cf2181e69835c4f812f7c6117ecbe5136a3a6be2a07ef4aaccd343;5,258,0,90000,-1,-1,0,4,e12e115acf4552b2568b55e93cbd39394c4ef81c82447fafc997882a02d23677;6,257,0,0,-1,-1,-1,3,c5c81fa06b3d0950526a2e6b3bfca6ea9c12c12aa511a61a71305836c3c5f582;7,257,3,-1,-1,-1,-1,5,36bbe50ed96841d10443bcb670d6554f0a34b761be67ec9c4a8ad2c0c44ca42c;12,258,0,180000,-1,-1,4,0,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855;13,258,0,-1,-1,-1,0,4,9f64a747e1b97f131fabb6b447296c9b6f0201e79fb3c5356e6c77e89b6a806a;",
+          "complete 44 4000100"
+        ],
+        "requests": [
+          {
+            "bodyBytes": 234,
+            "bodySha256": "447054b495cd1b30f04e6350f91c1e6afc8865992764d22864c5718b03d43c1e",
+            "kind": "playlist",
+            "range": null,
+            "requestSha256": "7071f5cb16567e859c5a09e4f8c5199c7540d38c6fa2866a188f7a1a53d40aca"
+          },
+          {
+            "bodyBytes": 1000,
+            "bodySha256": "8bd5b1e92d0520879d45e6dd608b44999a6d895b54ff3b4e619a42674fa7444d",
+            "kind": "first",
+            "range": [
+              0,
+              1879
+            ],
+            "requestSha256": "1820d550655c71efdf522d7292bcb0c107f23ed757ebd4d33722d41f3eb6fae2"
+          },
+          {
+            "bodyBytes": 1880,
+            "bodySha256": "dd606a3fbf05906abbd8b212d27928f669ddb714452afae2d14fbb3e4bb281eb",
+            "kind": "first",
+            "range": [
+              0,
+              1879
+            ],
+            "requestSha256": "1820d550655c71efdf522d7292bcb0c107f23ed757ebd4d33722d41f3eb6fae2"
+          },
+          {
+            "bodyBytes": 2632,
+            "bodySha256": "b2650a6be6e6e37f76c96664fc23c482c750527670dc4b4e179d8c26cbea798e",
+            "kind": "second",
+            "range": [
+              1880,
+              4511
+            ],
+            "requestSha256": "09416563ab58de7625ea8eda66c6e78d6533a38db0ed97df988f7707d2f86d7b"
+          }
+        ],
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdoutSha256": "6f3f7b2dda30beb1d9d712c112af330e45de791a211b6e75d6224c9bf544b91f"
+      }
+    ],
+    "firstRows": [
+      [
+        3,
+        256,
+        0,
+        180000,
+        135000,
+        40500000,
+        -1,
+        157,
+        "157f11d1b34e13b103296eb9bc69487200920b54edb7348561519069087dd875"
+      ],
+      [
+        4,
+        256,
+        157,
+        -1,
+        -1,
+        -1,
+        -1,
+        102,
+        "9170f5b95bb2125a5fd3c06a4d89b31a3c137054c28d93e78d60a128343a0fc5"
+      ],
+      [
+        8,
+        256,
+        0,
+        225000,
+        180000,
+        54000000,
+        -1,
+        157,
+        "2f207f95d09ee7f5198602db321bdc88e4d7dd8f56265ec5db797fe69ce362a8"
+      ],
+      [
+        9,
+        256,
+        157,
+        -1,
+        -1,
+        -1,
+        -1,
+        123,
+        "f99d7fa29dcb98ff8be87522ab4e41868d5fb1ac4a3094afe899df2a157fd15b"
+      ]
+    ],
+    "firstSha256": "dd606a3fbf05906abbd8b212d27928f669ddb714452afae2d14fbb3e4bb281eb",
+    "playlistSha256": "447054b495cd1b30f04e6350f91c1e6afc8865992764d22864c5718b03d43c1e",
+    "scope": "developer-only literal local HTTP exact ranges, one genuine synthetic MPEG2 TS and one independent opaque syntax TS body; provisional spans, bad range/truncate no Ack then exact caller retry, no codec/general TS/HLS/runtime external claim",
+    "secondRows": [
+      [
+        2,
+        257,
+        0,
+        8589934591,
+        8589934590,
+        2576980377299,
+        30,
+        150,
+        "f22b2e614e92d6453612b707385038300293d2cc292b148bc5335754b5ea30fd"
+      ],
+      [
+        3,
+        257,
+        150,
+        -1,
+        -1,
+        -1,
+        0,
+        30,
+        "666a596df2cf2181e69835c4f812f7c6117ecbe5136a3a6be2a07ef4aaccd343"
+      ],
+      [
+        5,
+        258,
+        0,
+        90000,
+        -1,
+        -1,
+        0,
+        4,
+        "e12e115acf4552b2568b55e93cbd39394c4ef81c82447fafc997882a02d23677"
+      ],
+      [
+        6,
+        257,
+        0,
+        0,
+        -1,
+        -1,
+        -1,
+        3,
+        "c5c81fa06b3d0950526a2e6b3bfca6ea9c12c12aa511a61a71305836c3c5f582"
+      ],
+      [
+        7,
+        257,
+        3,
+        -1,
+        -1,
+        -1,
+        -1,
+        5,
+        "36bbe50ed96841d10443bcb670d6554f0a34b761be67ec9c4a8ad2c0c44ca42c"
+      ],
+      [
+        12,
+        258,
+        0,
+        180000,
+        -1,
+        -1,
+        4,
+        0,
+        "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      ],
+      [
+        13,
+        258,
+        0,
+        -1,
+        -1,
+        -1,
+        0,
+        4,
+        "9f64a747e1b97f131fabb6b447296c9b6f0201e79fb3c5356e6c77e89b6a806a"
+      ]
+    ],
+    "secondSha256": "b2650a6be6e6e37f76c96664fc23c482c750527670dc4b4e179d8c26cbea798e"
+  },
+  "installedProductFiles": 76,
+  "installedProductReadsetSha256": "dc347ef39f1ff76954c9e06c7193fe985eb545a2699b97fc59c11c4b67da9939",
+  "installed_generations": [
+    {
+      "commit": "da79c4bdcea3ed22999e594fc2a26e563e0700cd",
+      "generation": "75627dd24a2062853c5214ad49ce10dacc964ce17bcfe403072151a2587ede04",
+      "tree": "5a6c66a37e2d2e84f3cf9b921a5fd27fcf1dae11"
+    },
+    {
+      "commit": "773cb30ac82968053c8108b3193bffce6f522b84",
+      "generation": "be6779fd758a5cae20b10ac1bf16be76f93ef8eefc5ef94dae52e2e3c49a4729",
+      "tree": "72bd2e48c1b635ea05495c81d2d1c179a5a4d806"
+    },
+    {
+      "commit": "355ef18753aa647e4a623146bc1db74b7fb8802c",
+      "generation": "c916ae20e999c2b24976a78a834281eb2fd34700e5bb053208c477f5354e3c9d",
+      "tree": "aecbab9affdde004b2266aa032bfc6ebe71f79ad"
+    },
+    {
+      "commit": "8da50314b89be522f02ef0f743d4b146b2339402",
+      "generation": "d2b0e4da4ad3c06e1f7b82b09aa8f185d457ac3741d02ee758721749598c55c4",
+      "tree": "c771479a6be3a08bb2a073b32dcbb584c74bc4ca"
+    },
+    {
+      "commit": "e5fda831df8bcdfb8f518cdf58fb2223ad042fce",
+      "generation": "f277c377680d3021395dd87cd313d0e9556ebfdc5920091d9980950a08d2012e",
+      "tree": "1a909979837d2c9de88f30d655c4e4b7edc52693"
+    }
+  ],
+  "nativeExecutableSha256": "5dd5e40b7b56fee10697ffab80a64733c919378cf9379f2162689c2c07511df1",
+  "peerRaw": {
+    "Receipt.json": "268ce33da7fa324233c08007691e831b9a9f798dc32614cd7b892e1786172891",
+    "bad-range.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "bad-range.out": "41e32badafb5d71fd31a993d39f2f9ae00b73ee8c9b228b5b7efed81f91fee13",
+    "full.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "full.out": "4045a15947e2cd343f01edf13dc343074c7fe99b7e0d5cafd96acef7727f50d7",
+    "truncate.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "truncate.out": "6f3f7b2dda30beb1d9d712c112af330e45de791a211b6e75d6224c9bf544b91f"
+  },
+  "records": [
+    {
+      "exit": 0,
+      "name": "locked",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "6e1f5fa5823c32749ff01d8585758bb4cb74f0c3ae820a78e9a8b097d6a4d49c"
+    },
+    {
+      "exit": 0,
+      "name": "strict",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "8c1367511a0e62b4b649bfdded320a37080223975e6a2ab08277e1b6c60f052e"
+    },
+    {
+      "exit": 0,
+      "name": "build",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "6f64cb6f5952deb6caac05397e49b345969ffd62f3a77496eadca079ec6959e3"
+    },
+    {
+      "exit": 0,
+      "name": "peer",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "4f96158d5fb073012d16676933c30dfd512041eadefd052fc404054cf6b89cec"
+    }
+  ],
+  "scope": "Developer-only literal local HTTP two exact independently framed TS bodies and selected HLS lease/receipt lifecycle; opaque spans and playlist-only duration, no codec or general HLS/TS/transport runtime external.",
+  "source": {
+    "Main.wang": "b924c3c51c0df006ed413b9998bd183071195e033478336f049f8a0926fe54f8",
+    "VerifyHlsTs.py": "d8a4aa45db07350efb1b1814ceda047753d25edd4cca06a7ae1fe2fbabf8beb4",
+    "wang-toolchain.toml": "393ee1301547e9c5fb952f9daa9531eef91db7ae57c2796e5238b7bf45282af3",
+    "wang.lock": "23a7f000ec9cc7cc4acd46354b7bc3337f5bad7e8b94bec0b1dfd6e07762dc7d",
+    "wang.toml": "aea9ba57603e3ed419c8d304af42ea9574eb3cb30110b38eac8f04a17a5822be"
+  },
+  "strict": {
+    "diagnostics": [],
+    "format": "wang-check/1",
+    "functions": 916,
+    "modules": 39,
+    "ok": true,
+    "ownership": "strict"
+  }
+}
