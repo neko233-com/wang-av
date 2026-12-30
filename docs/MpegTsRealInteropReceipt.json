@@ -1,0 +1,161 @@
+{
+  "compilerSha256": "da1e03b7ec26f5a51114ba8cb23aaad987791f16a361fcdc2c4cd2a0422f9f9b",
+  "corrected": {
+    "raw": {
+      "RealTsFixture.wang": "9401b3794bda18522015ff8e9672a828e30ac571cc32cf0c3af5a6f9100a3381",
+      "Receipt.json": "02869cefd603bcd0509fd600c9c6ac634d82d43e275dea55a9e8118677eb8178",
+      "copy.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "copy.out": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "framecrc.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "framecrc.out": "7285f5bec09c9066b0f44bed0af87c5ca660efa201f1e9e5f5f15deff1b8e3fa",
+      "two.m2v": "8a8e595747111a12047e1e60f646760b4e88018b026ed66af0567e78f94100ac",
+      "two.ts": "dd606a3fbf05906abbd8b212d27928f669ddb714452afae2d14fbb3e4bb281eb"
+    },
+    "receiptSha256": "02869cefd603bcd0509fd600c9c6ac634d82d43e275dea55a9e8118677eb8178",
+    "reference": {
+      "bytes": 1880,
+      "elementaryBytes": 539,
+      "elementarySha256": "8a8e595747111a12047e1e60f646760b4e88018b026ed66af0567e78f94100ac",
+      "frameRows": [
+        {
+          "bytes": 259,
+          "dts": 135000,
+          "pts": 180000
+        },
+        {
+          "bytes": 280,
+          "dts": 180000,
+          "pts": 225000
+        }
+      ],
+      "framecrcTimebase": "1/90000",
+      "oracle": "Independent developer-only synthetic two MPEG2 video keyframes; no audio, external service, product codec/decoder or runtime dependency.",
+      "packets": 10,
+      "sha256": "dd606a3fbf05906abbd8b212d27928f669ddb714452afae2d14fbb3e4bb281eb",
+      "spans": [
+        {
+          "bytes": 157,
+          "counter": 0,
+          "dts": 135000,
+          "index": 3,
+          "offset": 0,
+          "pid": 256,
+          "plen": 0,
+          "pts": 180000,
+          "sha256": "157f11d1b34e13b103296eb9bc69487200920b54edb7348561519069087dd875",
+          "start": true,
+          "streamId": 224
+        },
+        {
+          "bytes": 102,
+          "counter": 1,
+          "dts": -1,
+          "index": 4,
+          "offset": 157,
+          "pid": 256,
+          "plen": -1,
+          "pts": -1,
+          "sha256": "9170f5b95bb2125a5fd3c06a4d89b31a3c137054c28d93e78d60a128343a0fc5",
+          "start": false,
+          "streamId": 0
+        },
+        {
+          "bytes": 157,
+          "counter": 2,
+          "dts": 180000,
+          "index": 8,
+          "offset": 0,
+          "pid": 256,
+          "plen": 0,
+          "pts": 225000,
+          "sha256": "2f207f95d09ee7f5198602db321bdc88e4d7dd8f56265ec5db797fe69ce362a8",
+          "start": true,
+          "streamId": 224
+        },
+        {
+          "bytes": 123,
+          "counter": 3,
+          "dts": -1,
+          "index": 9,
+          "offset": 157,
+          "pid": 256,
+          "plen": -1,
+          "pts": -1,
+          "sha256": "f99d7fa29dcb98ff8be87522ab4e41868d5fb1ac4a3094afe899df2a157fd15b",
+          "start": false,
+          "streamId": 0
+        }
+      ]
+    }
+  },
+  "developerFfmpegSha256": "591260c945d0eef150e3bf82b0ef988bd36a9cecc18ff05d6679617159f0a95e",
+  "developerOnly": true,
+  "directWang": {
+    "receipt": {
+      "independentReceiptSha256": "02869cefd603bcd0509fd600c9c6ac634d82d43e275dea55a9e8118677eb8178",
+      "records": [
+        {
+          "exit": 0,
+          "name": "strict",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "96084c5ce497ba2d1394f80de76bee596ac5eb1dfdb792f0fb9097f7b337c30d"
+        },
+        {
+          "exit": 0,
+          "name": "source",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "2cf623d7de4cb19581feb09184f10786f6470e6b80bb59942f1158ba3b962e28"
+        },
+        {
+          "exit": 0,
+          "name": "wbc",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "b9f045eacc70bd92c808a422ce3a2749af2528b047e0bb4aed8dd71df977ef33"
+        },
+        {
+          "exit": 0,
+          "name": "native",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "f0d29baf3fc44cc0ce2806077634f76d4750344c406e68d5250336f526356b7a"
+        }
+      ],
+      "scope": "Actual opaque MPEG2 TS packet spans and raw clocks only; no product codec or runtime external",
+      "source": {
+        "MpegTs.wang": "967ef7bcb4a7ed100309cac011dbc9c89c1610f06622fc08376bf46c51704296",
+        "RealTs.test.wang": "4819889920de2b0314b6c9ff12c5527920e80d547c8eea6549db521c777e2255",
+        "RealTsFixture.wang": "9401b3794bda18522015ff8e9672a828e30ac571cc32cf0c3af5a6f9100a3381"
+      },
+      "strict": {
+        "diagnostics": [],
+        "format": "wang-check/1",
+        "functions": 87,
+        "modules": 4,
+        "ok": true,
+        "ownership": "strict"
+      },
+      "totals": {
+        "native": 1,
+        "source": 1,
+        "wbc": 1
+      }
+    },
+    "receiptSha256": "dbeb8116195c5b9a4fac4f6e07063887264b23266f307dca1b4f4458ddc42ff0"
+  },
+  "format": "wang-av.synthetic-genuine-ts-interop/1",
+  "generateScriptSha256": "0bb63bf2cc17710dd44ed185f8e74ec342907b4b8391bdb437a03c710428e04e",
+  "initial": {
+    "copyError": "Tiny MPEG-TS autodetect selected MPEG PS and could not find codec parameters; no Wang test attempted; unchanged exact bytes then explicit -f mpegts one correction.",
+    "copyErrorSha256": "a8d47a3f105090a601bcfc3bcaf651deafb4beab884b76555996d2c724e3a95a",
+    "copyExit": 1,
+    "raw": {
+      "copy.err": "a8d47a3f105090a601bcfc3bcaf651deafb4beab884b76555996d2c724e3a95a",
+      "copy.out": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "generate.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "generate.out": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "two.ts": "dd606a3fbf05906abbd8b212d27928f669ddb714452afae2d14fbb3e4bb281eb"
+    },
+    "rawSha256": "dd606a3fbf05906abbd8b212d27928f669ddb714452afae2d14fbb3e4bb281eb"
+  },
+  "retryScriptSha256": "8bc736a34e2c8762fa99914dd60a11ac2f3ebe426d7c294c460412c06a2da0c5",
+  "scope": "Genuine independently generated two synthetic MPEG2 video frames, no user content/audio; actual Wang claims only exact TS declared per-packet opaque PES spans and raw clocks, not codec decode, encoded payload integrity, general TS/HLS or runtime FFmpeg. Independent tag-installed source consumer pending."
+}

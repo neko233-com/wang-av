@@ -8,7 +8,7 @@ description: "Inspect Wang audio/video container metadata, PCM samples and simpl
 
 Use the exact package API, not a guessed standard-library equivalent.
 
-- Package: `wang-av`, manifest version `0.9.0` (stable), entry `src/Av.wang`.
+- Package: `wang-av`, manifest version `0.10.0` (qualified candidate), entry `src/Av.wang`.
 - Stable source revision: `a2b4a19453da71dc7c1783e871e22db100ddb17a` (`v0.9.0`), exact independently tag-installed actual. Previous v0.8.0 and v0.7.0 immutable.
 - Catalog source evidence: `not catalogued (not a runtime proof)` (historical proof may differ from the source revision).
 - Declared dependency aliases: ByteCodec, WangJson. Preserve a checked lock and the configured shared cache.
@@ -111,3 +111,5 @@ Root0.9 stable exact tag independent actual strict469/25, representative1×3 + m
 - Development after stable AV0.9: `Av.CreateMpegTsReader` aligned188 strict one-current-program PAT/PMT CRC, declared PES finite/unbounded metadata and raw PCR/PTS/DTS, bounded one-packet scalar receipt. Use explicit Take then Finish/Cancel; never infer ES payload/codec/general HLS/TS/clock recovery. Actual independent tiny2256B fixture and standalone/package affected3×3. docs/MpegTs.md.
 
 - Optional `PendingPesData` / `TakePesData` on same TS reader: detached actual declared PES payload per packet ≤184B, exact within-PES offset, raw PCR/PTS/DTS; mutually exclusive metadata Take, no assembly or inferred timestamp. Actual old3+new3 each modes, unchanged factory/lock, independent seven opaque spans incl zero start. docs/MpegTsSpan.md.
+
+Root0.10 candidate exact actual strict504/25,70×3/24 files and unchanged root lock. Two narrow TS metadata/span capabilities. Independent genuine synthetic TS direct1×3 exact four opaque spans/539B and raw clocks, developer FFmpeg only (initial auto-probe refused, exact bytes explicit format accepted). Independent immutable tag-installed representative pending, stable0.9 and optional tags/pins unchanged. docs/Av0100AggregateReceipt.json and docs/MpegTsRealInteropReceipt.json.

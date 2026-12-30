@@ -170,3 +170,11 @@ VP9/AV1/帧间编码，不验证全部熵编码。调用方必须提供真实压
 `Av.CreateMpegTsReader` 严格处理188字节对齐包、当前单 program PAT/PMT 与 CRC、continuity、已声明 ES 的 PES 长度及原始 PCR/PTS/DTS，单个待取标量回执、有界包缓存、Finish/Cancel。独立合成12包2256B，独立及根包受影响3项三种执行模式实际全绿。不宣称 ES 负载组装、编解码、重同步、加密/版本切换、时钟回绕、通用 TS/HLS 或外部运行时。[范围](docs/MpegTs.md)，稳定 AV0.9 不变。
 
 同一 TS reader 新增显式 `PendingPesData` / `TakePesData`：已验证 ES 的单包 PES payload span（≤184B）、准确 PES 内字节偏移，保留原始 packet/PCR/PTS/DTS 元数据；与标量 Take 互斥，支持零字节首 span 和取消。原3+新3 三种模式实测全通过，独立7段不透明字节验证。不宣称整 PES/访问单元组装、编解码、时间推断或通用 TS/HLS。[范围](docs/MpegTsSpan.md)。
+
+### 独立真实合成 TS 不透明负载验证
+
+独立生成两帧16×16 MPEG2 视频（无音频、无用户内容）的实际1880B/10包 TS。首次外部工具自动探测误判 MPEG PS；保留失败并仅在完全相同字节上显式 `-f mpegts` 一次修正。独立复制539B不透明 ES，两个 PES259/280，90kHz原始 PTS180000/225000、DTS135000/180000，四段157/102/157/123字节哈希。Wang直接1项三种模式严格87/4实际全部匹配，不宣称 MPEG2 编解码、通用 TS/HLS 或运行时 FFmpeg。[回执](docs/MpegTsRealInteropReceipt.json)。
+
+## 根包 0.10.0 候选
+
+两项精确能力：有界严格188对齐单 program TS 元数据与已声明 ES 的逐包 PES 脱离负载 span。官方 Wang1.0.11 Mac ARM64 CWANG=0 严格504/25零诊断，24文件70项三种模式实际210次全绿，精确根依赖锁不变。[聚合回执](docs/Av0100AggregateReceipt.json)。独立不可变标签安装通过后才正式发布。原 AV0.9 和各独立组件标签/依赖锁不变，无通用 TS/HLS、编解码、传输或设备声明。
