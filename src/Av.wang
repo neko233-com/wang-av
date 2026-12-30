@@ -7,6 +7,7 @@ import "./Mov.wang" as Mov;
 import "./Webm.wang" as Webm;
 import "./WebmDemux.wang" as WebmSamples;
 import "./EbmlReader.wang" as EbmlFraming;
+import "./WebmSimpleVideo.wang" as SimpleBlockVideo;
 import "./Vp8Dc.wang" as Vp8Dc;
 import "./Hls.wang" as Hls;
 import "./IsoBmffStream.wang" as IsoBmffStream;
@@ -850,3 +851,5 @@ pub fn CreateFmp4SampleDemux(maxStream:int64,maxMetadata:int32,maxSamples:int32,
 pub fn CreateWebmDemux(maxStream:int64,maxFrames:int32,maxSampleBytes:int32,maxChunk:int32)->WebmSamples.WebmDemux{return WebmSamples.CreateWebmDemux(maxStream,maxFrames,maxSampleBytes,maxChunk);}
 
 pub fn CreateEbmlReader(maxStream:int64,maxElement:int64,maxElements:int32,maxDepth:int32,maxChunk:int32,shortest:bool)->EbmlFraming.Reader{return EbmlFraming.CreateEbmlReader(maxStream,maxElement,maxElements,maxDepth,maxChunk,shortest);}
+
+pub fn CreateWebmSimpleVideoReader(maxStream:int64,maxMetadata:int64,maxElements:int32,maxSamples:int32,maxSample:int32,maxChunk:int32)->SimpleBlockVideo.SimpleVideoReader{return SimpleBlockVideo.CreateSimpleVideoReader(maxStream,maxMetadata,maxElements,maxSamples,maxSample,maxChunk);}

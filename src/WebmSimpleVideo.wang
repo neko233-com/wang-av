@@ -1,0 +1,152 @@
+// Bounded finite single VP8 video track / keyframe SimpleBlock profile.
+// Generic EBML framing owns exact nested extents. Optional seek/tag/cue data
+// is opaque bounded metadata, not a validated index or playback claim.
+import "EbmlReader.wang" as Ebml;
+import "Webm.wang" as Mux;
+const HeaderId:int64=0x1a45dfa3;const Segment:int64=0x18538067;const Info:int64=0x1549a966;const Tracks:int64=0x1654ae6b;const Entry:int64=0xae;const Video:int64=0xe0;const Cluster:int64=0x1f43b675;
+pub class SimpleEvent{readonly Ok:bool;readonly Error:string;readonly Kind:int32;readonly Consumed:int32;}
+fn Event(ok:bool,e:string,k:int32,n:int32)->SimpleEvent{return new SimpleEvent{Ok:ok,Error:e,Kind:k,Consumed:n};}
+pub class SimplePacket{
+    readonly Ok:bool;readonly Error:string;readonly Index:int32;readonly Offset:int64;readonly Pts:int64;readonly TimestampScaleNs:int64;readonly DefaultDurationNs:int64;readonly Width:int32;readonly Height:int32;readonly Data:bytes;
+}
+fn Bad(e:string)->SimplePacket{return new SimplePacket{Ok:false,Error:e,Index:-1,Offset:0,Pts:0,TimestampScaleNs:0,DefaultDurationNs:0,Width:0,Height:0,Data:Bytes.New(0)};}
+fn UInt(b:bytes,n:int32)->int64{if(n<1||n>8||n>b.Len()){return -1;}var v:int64=0;for i in 0..n{const x=b[i] as int64;if(v>(9223372036854775807-x)/256){return -1;}v=v*256+x;}return v;}
+pub class SimpleVideoReader{
+    private Reader:Ebml.Reader;private Parents:List<int64>;
+    private MaxMetadata:int64;private Metadata:int64;private MaxSamples:int32;private MaxSample:int32;private MaxChunk:int32;
+    private Why:string;private Top:int32;private Done:bool;private Pending:bool;
+    private DocType:bool;private HeaderFields:List<int64>;private InfoDone:bool;private TrackDone:bool;private EntryDone:bool;private VideoDone:bool;
+    private Scale:int64;private Duration:int64;private TrackNo:int64;private Codec:bool;private Kind:int64;private Width:int32;private Height:int32;private LacingSeen:bool;private InterlaceSeen:bool;private StereoSeen:bool;private AdditionSeen:bool;
+    private ClusterTime:int64;private ClusterPackets:int32;private LastPts:int64;private Index:int32;
+    private LeafKind:int32;private LeafId:int64;private LeafParent:int64;private LeafUsed:int32;private LeafSize:int32;private LeafOffset:int64;
+    private Meta:bytes;private Block:bytes;private Scratch:bytes;private SampleSize:int32;private SampleOffset:int64;private SamplePts:int64;
+    pub fn Ready()->bool{return self.Why=="";}
+    pub fn Error()->string{return self.Why;}
+    pub fn Offset()->int64{return self.Reader.Offset();}
+    pub fn PendingSample()->bool{return self.Pending;}
+    pub fn Finished()->bool{return self.Done&&self.Why=="";}
+    fn Fail(e:string,n:int32)->SimpleEvent{self.Reader.Cancel();self.Why=e;self.Pending=false;return Event(false,e,0,n);}
+    fn Master(id:int64,depth:int32)->bool{if(depth<0||depth>=self.Parents.Len()||!self.Reader.EnterMaster()){return false;}self.Parents.Set(depth,id);return true;}
+    fn HeaderField(id:int64)->int32{if(id==0x4286){return 0;}if(id==0x42f7){return 1;}if(id==0x42f2){return 2;}if(id==0x42f3){return 3;}if(id==0x4282){return 4;}if(id==0x4287){return 5;}if(id==0x4285){return 6;}return -1;}
+    fn MetadataLeaf(parent:int64,id:int64)->int32{
+        // 1 interpreted, 2 opaque bounded optional; exact allowlists.
+        if(parent==HeaderId&&self.HeaderField(id)>=0){return 1;}
+        if(id==0xec){return 2;} // Void; no skipped CRC integrity claim
+        if(parent==Segment&&(id==0x114d9b74||id==0x1c53bb6b||id==0x1254c367)){return 2;}
+        if(parent==Info){if(id==0x2ad7b1){return 1;}if(id==0x4489||id==0x4d80||id==0x5741||id==0x73a4||id==0x4461){return 2;}}
+        if(parent==Entry){
+            if(id==0xd7||id==0x83||id==0x86||id==0x23e383||id==0x9c||id==0x55ee){return 1;}
+            if(id==0x73c5||id==0x22b59c||id==0x536e||id==0x258688||id==0x88||id==0x55aa){return 2;}
+        }
+        if(parent==Video){if(id==0xb0||id==0xba||id==0x9a||id==0x53b8){return 1;}}
+        if(parent==Cluster&&id==0xe7){return 1;}
+        return 0;
+    }
+    fn ApplyMeta()->bool{
+        const id=self.LeafId;const parent=self.LeafParent;const n=self.LeafSize;const v=UInt(self.Meta,n);
+        if(parent==HeaderId){
+            const slot=self.HeaderField(id);if(slot<0||self.HeaderFields.Get(slot)!=0){return false;}
+            if(id==0x4282){if(n!=4||Crypto.HexEncode(self.Meta.Slice(0,4))!="7765626d"){return false;}self.DocType=true;}
+            else if(id==0x4286||id==0x42f7){if(v!=1){return false;}}
+            else if(id==0x42f2){if(v!=4){return false;}}
+            else if(id==0x42f3){if(v!=8){return false;}}
+            else if(id==0x4287){if(v<1||v>4){return false;}}
+            else if(id==0x4285){if(v<1||v>2){return false;}}
+            self.HeaderFields.Set(slot,1);return true;
+        }
+        if(parent==Info&&id==0x2ad7b1){if(self.Scale!=0||v<1||v>1000000000){return false;}self.Scale=v;return true;}
+        if(parent==Entry){
+            if(id==0xd7){if(self.TrackNo!=0||v!=1){return false;}self.TrackNo=v;return true;}
+            if(id==0x83){if(self.Kind!=0||v!=1){return false;}self.Kind=v;return true;}
+            if(id==0x86){if(self.Codec||n!=5||Crypto.HexEncode(self.Meta.Slice(0,5))!="565f565038"){return false;}self.Codec=true;return true;}
+            if(id==0x23e383){if(self.Duration!=0||v<1||v>60000000000){return false;}self.Duration=v;return true;}
+            if(id==0x9c){if(self.LacingSeen||!(v==0||v==1)){return false;}self.LacingSeen=true;return true;} // actual blocks independently refuse lacing
+            if(id==0x55ee){if(self.AdditionSeen||v!=0){return false;}self.AdditionSeen=true;return true;} // no BlockAdditional support
+        }
+        if(parent==Video){
+            if(id==0xb0){if(self.Width!=0||v<1||v>16383){return false;}self.Width=v as int32;return true;}
+            if(id==0xba){if(self.Height!=0||v<1||v>16383){return false;}self.Height=v as int32;return true;}
+            if(id==0x9a){if(self.InterlaceSeen||!(v==0||v==2)){return false;}self.InterlaceSeen=true;return true;} // undetermined or progressive
+            if(id==0x53b8){if(self.StereoSeen||v!=0){return false;}self.StereoSeen=true;return true;} // mono only
+        }
+        if(parent==Cluster&&id==0xe7){if(self.ClusterTime>=0||v<0||v>9223372036854743040){return false;}self.ClusterTime=v;return true;}
+        return false;
+    }
+    fn OpenHeader(ev:Ebml.EbmlEvent)->bool{
+        const id=ev.Id;const level=ev.Depth;const n=ev.End-ev.DataStart;
+        var parent:int64=0;if(level>0){if(level>self.Parents.Len()){return false;}parent=self.Parents.Get(level-1);}
+        if(level==0){if(self.Top==0&&id==HeaderId){self.Top=1;return self.Master(id,level);}if(self.Top==2&&id==Segment){self.Top=3;return self.Master(id,level);}return false;}
+        if(parent==Segment){
+            if(id==Info){if(self.InfoDone||self.TrackDone||self.Index!=0){return false;}return self.Master(id,level);}
+            if(id==Tracks){if(!self.InfoDone||self.TrackDone||self.Index!=0){return false;}return self.Master(id,level);}
+            if(id==Cluster){if(!self.InfoDone||!self.TrackDone){return false;}self.ClusterTime=-1;self.ClusterPackets=0;return self.Master(id,level);}
+        }
+        if(parent==Tracks&&id==Entry){if(self.EntryDone){return false;}return self.Master(id,level);}
+        if(parent==Entry&&id==Video){if(self.VideoDone){return false;}return self.Master(id,level);}
+        self.LeafId=id;self.LeafParent=parent;self.LeafUsed=0;self.LeafOffset=ev.DataStart;
+        if(parent==Cluster&&id==0xa3){
+            if(self.ClusterTime<0||self.Index>=self.MaxSamples||n<15||n-4>self.MaxSample as int64){return false;}self.LeafSize=n as int32;self.LeafKind=3;return true;
+        }
+        const kind=self.MetadataLeaf(parent,id);if(kind==0||n<0||n>self.MaxMetadata-self.Metadata||n>2147483647){return false;}
+        self.Metadata+=n;self.LeafSize=n as int32;self.LeafKind=kind;
+        if(kind==1&&(n<1||n>self.Meta.Len() as int64)){return false;}
+        if(n==0){self.LeafKind=0;}return true;
+    }
+    fn CloseMaster(id:int64,depth:int32)->bool{
+        if(depth<0||depth>=self.Parents.Len()||self.Parents.Get(depth)!=id){return false;}self.Parents.Set(depth,0);
+        if(id==HeaderId){if(!self.DocType){return false;}for i in 0..7{if(self.HeaderFields.Get(i)!=1){return false;}}self.Top=2;return true;}
+        if(id==Info){if(self.Scale<=0){return false;}self.InfoDone=true;return true;}
+        if(id==Video){if(self.Width<=0||self.Height<=0){return false;}self.VideoDone=true;return true;}
+        if(id==Entry){if(self.TrackNo!=1||self.Kind!=1||!self.Codec||!self.VideoDone){return false;}self.EntryDone=true;return true;}
+        if(id==Tracks){if(!self.EntryDone){return false;}self.TrackDone=true;return true;}
+        if(id==Cluster){return self.ClusterTime>=0&&self.ClusterPackets>0;}
+        if(id==Segment){if(!self.InfoDone||!self.TrackDone||self.Index<1){return false;}self.Top=4;return true;}return false;
+    }
+    fn BlockHeader()->bool{
+        if(self.Block[0]!=129||self.Block[3]!=128){return false;}var relative=(self.Block[1] as int64)*256+(self.Block[2] as int64);if(relative>=32768){relative-=65536;}
+        const pts=self.ClusterTime+relative;if(pts<0||pts<=self.LastPts){return false;}self.SamplePts=pts;self.SampleOffset=self.LeafOffset+4;self.SampleSize=self.LeafSize-4;return true;
+    }
+    fn Span(ev:Ebml.EbmlEvent,chunk:bytes)->bool{
+        if(self.LeafKind==0||ev.Id!=self.LeafId||ev.DataStart!=self.LeafOffset||ev.PayloadOffset!=self.LeafUsed as int64||ev.DataCount<1||ev.DataCount>self.LeafSize-self.LeafUsed||ev.DataOffset<0||ev.DataOffset>chunk.Len()||ev.DataCount>chunk.Len()-ev.DataOffset){return false;}
+        if(self.LeafKind==1){for i in 0..ev.DataCount{self.Meta[self.LeafUsed+i]=chunk[ev.DataOffset+i];}}
+        else if(self.LeafKind==3){
+            for i in 0..ev.DataCount{const at=self.LeafUsed+i;if(at<4){self.Block[at]=chunk[ev.DataOffset+i];if(at==3&&!self.BlockHeader()){return false;}}else{self.Scratch[at-4]=chunk[ev.DataOffset+i];}}
+        }
+        self.LeafUsed+=ev.DataCount;if(ev.ElementEnd!=(self.LeafUsed==self.LeafSize)){return false;}
+        if(ev.ElementEnd){
+            if(self.LeafKind==1&&!self.ApplyMeta()){return false;}
+            if(self.LeafKind==3){if(!Mux.ValidVisibleVp8Envelope(self.Scratch,self.SampleSize,self.Width,self.Height)){return false;}self.Pending=true;self.LastPts=self.SamplePts;self.ClusterPackets+=1;}
+            self.LeafKind=0;
+        }return true;
+    }
+    pub fn Push(chunk:bytes,offset:int32)->SimpleEvent{
+        if(self.Why!=""){return Event(false,self.Why,0,0);}if(self.Done){return Event(false,"Finished",0,0);}
+        if(offset<0||offset>chunk.Len()||chunk.Len()>self.MaxChunk){return self.Fail("ChunkLimit",0);}if(self.Pending){return Event(true,"",1,0);}
+        var cursor=offset;
+        for guard in 0..(chunk.Len()-offset+8){
+            if(self.Top==4){if(cursor<chunk.Len()){return self.Fail("TrailingBytes",cursor-offset);}return Event(true,"",2,cursor-offset);}
+            const ev=self.Reader.Push(chunk,cursor);if(!ev.Ok){return self.Fail(ev.Error,cursor-offset+ev.Consumed);}cursor+=ev.Consumed;
+            if(ev.Kind==1){if(!self.OpenHeader(ev)){return self.Fail("WebmElementProfile",cursor-offset);}}
+            else if(ev.Kind==2){if(!self.Span(ev,chunk)){return self.Fail("WebmLeafProfile",cursor-offset);}if(self.Pending){return Event(true,"",1,cursor-offset);}}
+            else if(ev.Kind==3){if(!self.CloseMaster(ev.Id,ev.Depth)){return self.Fail("WebmMasterProfile",cursor-offset);}continue;}
+            else if(ev.Consumed==0||cursor==chunk.Len()){return Event(true,"",0,cursor-offset);}
+            if(cursor==chunk.Len()){return Event(true,"",0,cursor-offset);}
+        }
+        return self.Fail("ProgressBound",cursor-offset);
+    }
+    pub fn Take()->SimplePacket{
+        if(!self.Pending){return Bad("NoSample");}const bytesOut=self.Scratch.Slice(0,self.SampleSize);
+        const packet=new SimplePacket{Ok:true,Error:"",Index:self.Index,Offset:self.SampleOffset,Pts:self.SamplePts,TimestampScaleNs:self.Scale,DefaultDurationNs:self.Duration,Width:self.Width,Height:self.Height,Data:bytesOut};self.Pending=false;self.Index+=1;return packet;
+    }
+    pub fn Finish()->bool{
+        if(self.Done){return true;}if(self.Why!=""){return false;}if(self.Pending){self.Fail("UndrainedSample",0);return false;}
+        const e=self.Push(Bytes.New(0),0);if(!e.Ok||self.Top!=4||!self.Reader.Finish().Ok){self.Fail("TruncatedWebm",0);return false;}self.Done=true;return true;
+    }
+    pub fn Cancel()->bool{if(self.Done||self.Why!=""){return false;}self.Fail("Cancelled",0);return true;}
+}
+pub fn CreateSimpleVideoReader(maxStream:int64,maxMetadata:int64,maxElements:int32,maxSamples:int32,maxSample:int32,maxChunk:int32)->SimpleVideoReader{
+    const valid=maxStream>=2&&maxMetadata>=1&&maxMetadata<=4194304&&maxElements>=1&&maxElements<=1000000&&maxSamples>=1&&maxSamples<=32768&&maxSample>=11&&maxSample<=67108864&&maxChunk>=1&&maxChunk<=1048576;
+    var why="ReaderLimits";var cap:int32=0;if(valid){why="";cap=maxSample;}
+    const reader=Ebml.CreateEbmlReader(maxStream,maxStream,maxElements,4,maxChunk,false);const parents:List<int64> = List.New();for i in 0..4{parents.Push(0);}const fields:List<int64> = List.New();for i in 0..7{fields.Push(0);}
+    return new SimpleVideoReader{Reader:reader,Parents:parents,MaxMetadata:maxMetadata,Metadata:0,MaxSamples:maxSamples,MaxSample:maxSample,MaxChunk:maxChunk,Why:why,Top:0,Done:false,Pending:false,DocType:false,HeaderFields:fields,InfoDone:false,TrackDone:false,EntryDone:false,VideoDone:false,Scale:0,Duration:0,TrackNo:0,Codec:false,Kind:0,Width:0,Height:0,LacingSeen:false,InterlaceSeen:false,StereoSeen:false,AdditionSeen:false,ClusterTime:-1,ClusterPackets:0,LastPts:-1,Index:0,LeafKind:0,LeafId:0,LeafParent:0,LeafUsed:0,LeafSize:0,LeafOffset:0,Meta:Bytes.New(64),Block:Bytes.New(4),Scratch:Bytes.New(cap),SampleSize:0,SampleOffset:0,SamplePts:0};
+}

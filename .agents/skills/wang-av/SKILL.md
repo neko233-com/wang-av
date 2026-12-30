@@ -84,3 +84,5 @@ Root 0.6.0 stable includes restricted VP8 keyframe decode and isolated single-ru
 `Av.CreateWebmDemux`: exact finite Wang single-track VP8 mux profile only; one detached Take, bounded Cues/sample scratch, signed relative timestamp/explicit duration and exact Finish. Reject lacing/unknown sizes/inter/other codecs; shared envelope check is not entropy validation. Actual affected 4×3 and developer-only independent packet/time proof; see docs/WebmDemux.md.
 
 `Av.CreateEbmlReader` framing only: canonical ID, finite VINT (optionally shortest), explicit EnterMaster from current header, caller-owned leaf span, drain zero-consume master close before Finish. No retained payload, schema inference or unknown-size/lacing/codec claim. Actual affected5×3; docs/EbmlReader.md.
+
+`Av.CreateWebmSimpleVideoReader`: first independent finite one-track V_VP8 keyframe SimpleBlock profile, signed relative PTS, exact scale and optional DefaultDurationNs separate, one detached sample. Recognized optional seek/tag/cue data opaque bounded, not validated seek. Actual2×3 + three independent packets and timing; no lacing/inter/unknown-size/audio/codec claim. docs/WebmSimpleVideo.md.

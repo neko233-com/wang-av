@@ -1,0 +1,104 @@
+{
+  "format": "wang-av.WebmSimpleVideo/1",
+  "compilerSha256": "da1e03b7ec26f5a51114ba8cb23aaad987791f16a361fcdc2c4cd2a0422f9f9b",
+  "scope": "finite external single video VP8 SimpleBlock keyframes; no lacing/inter/unknown size or codec decode",
+  "files": {
+    "src/Av.wang": "362a14436231edd9cd9a4dbd9ab81283cd2bc8c237b73d94bfb15ec1165a8456",
+    "src/WebmSimpleVideo.wang": "eec556a7534523d834b1c00773ddcd9dcbd41ac868c1f1e2d058ca96ce2702fe",
+    "src/EbmlReader.wang": "3e84226ab671da744985e5eb768318e6af1fc3f47912404f8d6fdc83f6a60652",
+    "src/EbmlWire.wang": "c83e7f8c7f69b9dda51c2dcbead1342ae79fab88e369db47de2f2e6549466d14",
+    "src/Webm.wang": "4e1de8540ef631e288a5942595a95a9312ab66d1060a6948df252da542546d6d",
+    "tests/WebmSimpleVideo.test.wang": "370531b9794a7b67641c6ff0a10e90ce43f4e72dd5acb58b5d17c854892a5c0b",
+    "wang.lock": "0da12978087afbd45e8fc0f8529f185ad44c7ba92269c37048cfe557e7ad6bda"
+  },
+  "raw": {
+    "strict.json": "e68eeb15251399e5c5bfc6369dd8a231be8c1a2bfe2b19d985112acc4e6a41c8",
+    "strict.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "source.out": "5179120d57c21108f3ae662a5efb92f9ffaf00ce21fcbe20441286cc809d9ffd",
+    "source.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "wbc.out": "410130c8393830ed2f4f4efede6c3030b6cce53a7980a315e14ad197d77b16cb",
+    "wbc.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "native.out": "612e596f929a0271065adaffb3290c7286ea6dadc4c2404106a946e2376b4f86",
+    "native.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "strict": {
+    "diagnostics": [],
+    "format": "wang-check/1",
+    "functions": 368,
+    "modules": 18,
+    "ok": true,
+    "ownership": "strict"
+  },
+  "cases": {
+    "source": 2,
+    "wbc": 2,
+    "native": 2,
+    "unsupported": 0,
+    "skipped": 0
+  },
+  "oracleSha256": "6d82fac4a69c14c9df467eb70a86c824f2039800c534f381fc48e46349670e8d",
+  "oracleActualSha256": "15efd64644278d9414a7b19ef5a5a42660bf30b08ecce3faaecf354de3745d9a",
+  "oracleActual": {
+    "scope": "independent finite WebM SimpleBlock, no lacing/inter/unknown-size; default duration metadata not per-frame inferred",
+    "fileSha256": "039f6c8adb45f6a4c9377ae84cc8fc6acf25dd4f76dcb4fc647380e6cf615392",
+    "strict": {
+      "diagnostics": [],
+      "format": "wang-check/1",
+      "functions": 53,
+      "modules": 5,
+      "ok": true,
+      "ownership": "strict"
+    },
+    "sourceNativeIdentical": true,
+    "outputSha256": "f3c3bb4e2d08d4fb6df914eb944634c0710fa1215532a23562e4c5a6b455d9bb",
+    "timestampScaleNs": 1000000,
+    "defaultDurationNs": 33366666,
+    "independentDecodedFrameTiming": [
+      [
+        0,
+        0,
+        33,
+        1
+      ],
+      [
+        1,
+        33,
+        33,
+        1
+      ],
+      [
+        2,
+        67,
+        33,
+        1
+      ]
+    ],
+    "packets": [
+      {
+        "offset": 455,
+        "pts": 0,
+        "bytes": 391,
+        "sha256": "395764f3c49390c41c21b4f09debeb3dfe126e273b32762a5c52f6a60d6cf952"
+      },
+      {
+        "offset": 853,
+        "pts": 33,
+        "bytes": 391,
+        "sha256": "6c4e3551c6a4343760f788e3c6123390f78b79a099b8fe27c19a52f212cc4b65"
+      },
+      {
+        "offset": 1251,
+        "pts": 67,
+        "bytes": 384,
+        "sha256": "9b74b34b8a5789b1a8cd895f89f35c30519e3de53f65f9b6c4aa870dd07d3118"
+      }
+    ]
+  },
+  "initialStrictRefusalSha256": "fd73bfb2cedb5d653e47e790561e6a58e8ba520d88a135117bc40ab107fb234e",
+  "independentGeneration": {
+    "generatorSha256": "a2501b7c2f26628530a272988f2f424a8d2338a9e09a7b7ae5cf54417cc6dcaf",
+    "layoutReceiptSha256": "08ebb218983ebd0ee1de9762bfa1954758419529181ce7a01693e603e2257438",
+    "fixtureSha256": "039f6c8adb45f6a4c9377ae84cc8fc6acf25dd4f76dcb4fc647380e6cf615392",
+    "sourceIvfSha256": "72004aba8fb38049b3503c1ec6cc17c07995144b240ff43aabc415a6ac61eb2b"
+  }
+}

@@ -137,3 +137,7 @@ Adds the already independently verified restricted VP8 keyframe decoder and isol
 ## Finite nested EBML reader (development source)
 
 `Av.CreateEbmlReader` yields bounded header, caller leaf span and explicit master-end events, finite size and canonical IDs, optional shortest-size policy, exact parent/depth/count limits and Finish/Cancel. No payload retention or media/schema claim. Existing finite WebM shares the same VINT authority. Actual affected5×3; [scope and evidence](docs/EbmlReader.md).
+
+## Independent finite WebM VP8 SimpleBlock extraction (development source)
+
+`Av.CreateWebmSimpleVideoReader` uses the generic EBML reader for bounded finite single-track V_VP8 visible keyframes, signed relative PTS and exact TimestampScale, optional track DefaultDuration. Opaque bounded optional index/tag metadata is not a validated seek table. Actual2×3 and independent three packets/PTS from finite external writer. No lacing/inter/unknown-size/other codecs or complete player. [Scope](docs/WebmSimpleVideo.md).
