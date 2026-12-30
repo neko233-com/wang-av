@@ -209,3 +209,7 @@ Stable [v0.10.0](https://github.com/neko233-com/wang-av/releases/tag/v0.10.0) ex
 ### Strict raw AAC-LC framing (development)
 
 `Av.ParseAacLcConfig` and `Av.NewAacLcAdtsReader` add exact two-byte AAC-LC ASC, indexed 44.1/48 kHz mono/stereo, GA flags0, MPEG-4 no-CRC single-block ADTS and bounded one pending detached opaque access unit. Exact 1024 sample clock; no resync, PCM codec, transport or broadcast. Shared legacy rate/header authority preserves broader hex escaped/explicit ASC and multiblock semantics. Actual standalone4×3 and affected legacy6+strict5 each3; stable AV0.10 unchanged. [Scope and receipts](docs/AacLcFraming.md).
+
+### Strict raw AVC framing (development)
+
+`Av.InspectHighAvcConfig` and `Av.InspectAvcc4AccessUnit` add exact bounded High/level4.1 configuration header declarations, single SPS/PPS, canonical optional High suffix, four-byte NAL lengths, homogeneous IDR/non-IDR VCL, and caller unsigned32 ms/signed24 composition offset. No SPS/slice/picture decode, codec encode or platform broadcast. The broader legacy hex APIs retain previous semantics. Actual standalone 3×3 and affected legacy6+AAC5+AVC3 each three modes; genuine tiny synthetic fixture independently decoded outside Wang only. Stable AV0.10 unchanged. [Scope and receipts](docs/AvcFraming.md).

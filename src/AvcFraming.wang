@@ -1,0 +1,63 @@
+// Strict bounded AVC framing profile over raw bytes. No slice/SPS entropy or
+// parameter-set ID binding is implied by the header/extent inspection.
+pub fn NalType(first:int64)->int32{return (first%32) as int32;}
+pub fn LengthStep(previous:int64,next:int64)->int64{return previous*256+next;}
+fn Length(raw:bytes,at:int32,count:int32)->int64{
+    var n:int64=0;for i in 0..count{n=LengthStep(n,raw[at+i] as int64);}return n;
+}
+fn Header(raw:bytes,at:int32)->bool{return raw[at]<128;}
+fn Ref(raw:bytes,at:int32)->int32{return (raw[at] as int32)/32%4;}
+pub class HighAvcConfig{
+    readonly Ok:bool;readonly Error:string;readonly Compatibility:int32;readonly Level:int32;
+    readonly SpsOffset:int32;readonly SpsBytes:int32;readonly PpsOffset:int32;readonly PpsBytes:int32;readonly HasExtension:bool;
+}
+fn BadConfig(e:string)->HighAvcConfig{return new HighAvcConfig{Ok:false,Error:e,Compatibility:0,Level:0,SpsOffset:0,SpsBytes:0,PpsOffset:0,PpsBytes:0,HasExtension:false};}
+// Exact configurationVersion=1, profile=100, level=41, lengthSizeMinusOne=3,
+// one SPS and one PPS. Optional canonical high profile suffix 4:2:0, 8+8,
+// zero SPS extension NALs. Without suffix the bit depths/chroma are not known.
+// The SPS header's raw profile/compat/level must mirror this record.
+pub fn InspectHighAvcConfig(raw:bytes,maxConfigBytes:int32)->HighAvcConfig{
+    const n=raw.Len();
+    if(maxConfigBytes<16||maxConfigBytes>65536||n<16||n>maxConfigBytes){return BadConfig("ConfigExtent");}
+    if(raw[0]!=1||raw[1]!=100||raw[3]!=41||raw[4]!=255||raw[5]!=225||raw[2]%4!=0){return BadConfig("ConfigHeader");}
+    const sn=Length(raw,6,2) as int32;const sa=8;
+    if(sn<5||sn>n-sa||n-sa-sn<3){return BadConfig("SpsExtent");}
+    if(!Header(raw,sa)||NalType(raw[sa] as int64)!=7||Ref(raw,sa)==0||raw[sa+1]!=raw[1]||raw[sa+2]!=raw[2]||raw[sa+3]!=raw[3]){return BadConfig("SpsHeader");}
+    const countAt=sa+sn;if(raw[countAt]!=1){return BadConfig("PpsCount");}
+    const pa=countAt+3;const pn=Length(raw,countAt+1,2) as int32;
+    if(pn<2||pn>n-pa){return BadConfig("PpsExtent");}
+    if(!Header(raw,pa)||NalType(raw[pa] as int64)!=8||Ref(raw,pa)==0){return BadConfig("PpsHeader");}
+    const end=pa+pn;const extra=n-end;
+    if(extra!=0&&!(extra==4&&raw[end]==253&&raw[end+1]==248&&raw[end+2]==248&&raw[end+3]==0)){return BadConfig("HighExtension");}
+    return new HighAvcConfig{Ok:true,Error:"",Compatibility:raw[2] as int32,Level:41,SpsOffset:sa,SpsBytes:sn,PpsOffset:pa,PpsBytes:pn,HasExtension:extra==4};
+}
+pub class AccessUnitEnvelope{
+    readonly Ok:bool;readonly Error:string;readonly Idr:bool;readonly NalCount:int32;readonly VclCount:int32;readonly CompositionTime:int32;readonly CompositionBits:int32;
+}
+fn BadUnit(e:string)->AccessUnitEnvelope{return new AccessUnitEnvelope{Ok:false,Error:e,Idr:false,NalCount:0,VclCount:0,CompositionTime:0,CompositionBits:0};}
+// Exactly one caller-designated AU, four-byte positive lengths and exact end.
+// One or more type1 or type5 VCL (never both), optional SEI/AUD/filler.
+// No validation of slice identity, order, entropy, picture completeness, or
+// actual timestamps. The declared DTS/PTS are unsigned 32-bit milliseconds.
+pub fn InspectAvcc4AccessUnit(raw:bytes,dts:int64,pts:int64,maxBytes:int32,maxNals:int32)->AccessUnitEnvelope{
+    const n=raw.Len();
+    if(maxBytes<6||maxBytes>16777216||maxNals<1||maxNals>256||n<6||n>maxBytes){return BadUnit("AccessExtent");}
+    if(dts<0||dts>4294967295||pts<0||pts>4294967295){return BadUnit("Timestamp");}
+    const delta=pts-dts;if(delta< -8388608||delta>8388607){return BadUnit("CompositionExtent");}
+    var at:int32=0;var count:int32=0;var vcl:int32=0;var kind:int32=0;
+    while(at<n){
+        if(n-at<4||count>=maxNals){return BadUnit("NalCountOrLength");}
+        const size=Length(raw,at,4);at+=4;
+        if(size<2||size>(n-at) as int64){return BadUnit("NalExtent");}
+        if(!Header(raw,at)){return BadUnit("NalHeader");}
+        const nt=NalType(raw[at] as int64);const rf=Ref(raw,at);
+        if(nt==1||nt==5){
+            if((kind!=0&&kind!=nt)||(nt==5&&rf==0)){return BadUnit("VclClass");}
+            kind=nt;vcl+=1;
+        }else if(!(nt==6||nt==9||nt==12)||rf!=0){return BadUnit("UnsupportedNal");}
+        at+=size as int32;count+=1;
+    }
+    if(vcl==0){return BadUnit("MissingVcl");}
+    var bits=delta;if(bits<0){bits+=16777216;}
+    return new AccessUnitEnvelope{Ok:true,Error:"",Idr:kind==5,NalCount:count,VclCount:vcl,CompositionTime:delta as int32,CompositionBits:bits as int32};
+}

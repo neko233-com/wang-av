@@ -1,0 +1,67 @@
+{
+  "config": {
+    "bytes": 44,
+    "sha256": "1db276adcc647e25e9530f04b9632b1228632fcdc09994f7b1453a0fcf1b92af",
+    "compatibility": 0,
+    "spsOffset": 8,
+    "spsBytes": 23,
+    "ppsOffset": 34,
+    "ppsBytes": 6,
+    "extension": 4
+  },
+  "frames": [
+    {
+      "bytes": 967,
+      "sha256": "49c5a17a44ff71f5149d087ce70440830662185322bf77448d7ac49bdfa94cab",
+      "dts": 0,
+      "cts": 0,
+      "nalTypes": [
+        6,
+        5
+      ],
+      "refIdc": [
+        0,
+        3
+      ]
+    },
+    {
+      "bytes": 17,
+      "sha256": "8d9a799c4abea665e3f8f978eb3bc6f95a6a3394dccdd1debcc771d9bb7417db",
+      "dts": 33,
+      "cts": 0,
+      "nalTypes": [
+        1
+      ],
+      "refIdc": [
+        2
+      ]
+    },
+    {
+      "bytes": 317,
+      "sha256": "74150054ad8d0dd8f1ca5eac08c3fdb66fb2c796e248531a974d9fbde5704036",
+      "dts": 67,
+      "cts": 0,
+      "nalTypes": [
+        5
+      ],
+      "refIdc": [
+        3
+      ]
+    }
+  ],
+  "decoded": {
+    "bytes": 2592,
+    "sha256": "e1cb972feee5d109e9e3b54a17231282db06d5ced60a84ec4c8fcfa060a30a24",
+    "frames": 3,
+    "width": 32,
+    "height": 18
+  },
+  "flv": {
+    "bytes": 1656,
+    "sha256": "2d4bbfd1c48d7a6c2e291c574eb3dfa9d082f8b733bd9b3f878c1c700adfe19e"
+  },
+  "annexb": {
+    "bytes": 1338,
+    "sha256": "5b5ea999f86fce0083ab73716657810f6ba70bbcce811a5b296ea1517fd0c884"
+  }
+}

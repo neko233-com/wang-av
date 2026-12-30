@@ -1,4 +1,5 @@
 import "AacFraming.wang" as AacCodec;
+import "AvcFraming.wang" as AvcWire;
 // wang-av — audio/video container primitives over hex byte windows, built on wang-bytes.
 // WAV: 16-bit PCM RIFF writer + header parser. MP4: ISO BMFF box listing + mvhd duration.
 
@@ -416,7 +417,7 @@ pub fn ParseAnnexB(hex: string) -> List<NalUnit> {
         while (trimmed > payloadStart && ByteCodec.ByteAt(h, (trimmed - 1) as int64) == 0) { trimmed -= 1; }
         if (trimmed > payloadStart) {
             const first: int64 = ByteCodec.ByteAt(h, payloadStart as int64);
-            const nt: int32 = (first % 32) as int32;
+            const nt: int32 = AvcWire.NalType(first);
             const refIdc: int32 = ((first / 32) % 4) as int32;
             out.Push(new NalUnit {
                 Type: nt,
@@ -471,7 +472,7 @@ pub fn ParseSps(payloadHex: string) -> SpsInfo {
     const h: string = payloadHex.ToLower();
     if (h.Len() < 8) { return new SpsInfo { Ok: false, Error: "truncated", ProfileIdc: 0, LevelIdc: 0, Width: 0, Height: 0, Fps: 0.0, ChromaFormatIdc: 0, FrameMbsOnly: false, Log2MaxFrameNum: 0, PicOrderCntType: 0 }; }
     const first: int64 = ByteCodec.ByteAt(h, 0);
-    if (first % 32 != 7) { return new SpsInfo { Ok: false, Error: "not_sps", ProfileIdc: 0, LevelIdc: 0, Width: 0, Height: 0, Fps: 0.0, ChromaFormatIdc: 0, FrameMbsOnly: false, Log2MaxFrameNum: 0, PicOrderCntType: 0 }; }
+    if (AvcWire.NalType(first) != 7) { return new SpsInfo { Ok: false, Error: "not_sps", ProfileIdc: 0, LevelIdc: 0, Width: 0, Height: 0, Fps: 0.0, ChromaFormatIdc: 0, FrameMbsOnly: false, Log2MaxFrameNum: 0, PicOrderCntType: 0 }; }
     const clean: string = RemoveEmulationPrevention(ByteCodec.SliceBytes(h, 1, h.Len() / 2 - 1));
     const bp = new BitCursor { Position: 0 };
     const profile: int32 = MsbBits(clean, bp, 8);
@@ -573,7 +574,7 @@ pub fn ParseSps(payloadHex: string) -> SpsInfo {
 pub fn ParsePpsId(payloadHex: string) -> int32 {
     const h: string = payloadHex.ToLower();
     if (h.Len() < 2) { return -1; }
-    if (ByteCodec.ByteAt(h, 0) % 32 != 8) { return -1; }
+    if (AvcWire.NalType(ByteCodec.ByteAt(h, 0)) != 8) { return -1; }
     const clean: string = RemoveEmulationPrevention(ByteCodec.SliceBytes(h, 1, h.Len() / 2 - 1));
     const bp = new BitCursor { Position: 0 };
     return MsbUe(clean, bp);
@@ -628,7 +629,7 @@ pub fn AvccToAnnexB(hex: string, nalLengthSize: int32) -> string {
         var ln: int64 = 0;
         var i: int32 = 0;
         while (i < nalLengthSize) {
-            ln = ln * 256 + ByteCodec.ByteAt(h, (pos + i) as int64);
+            ln = AvcWire.LengthStep(ln, ByteCodec.ByteAt(h, (pos + i) as int64));
             i += 1;
         }
         pos += nalLengthSize;
@@ -891,3 +892,7 @@ pub fn CreateHlsTsSegment(cursor:HlsCursor.Cursor,maxSegmentBytes:int64,maxChunk
 // Strict raw AAC-LC metadata and detached opaque ADTS access units.
 pub fn ParseAacLcConfig(raw:bytes)->AacCodec.AacLcConfig{return AacCodec.ParseAacLcConfig(raw);}
 pub fn NewAacLcAdtsReader(asc:bytes,maxFrameBytes:int32,maxChunkBytes:int32,maxTotalBytes:int64,maxFrames:int32)->AacCodec.AacLcAdtsReader{return AacCodec.NewAacLcAdtsReader(asc,maxFrameBytes,maxChunkBytes,maxTotalBytes,maxFrames);}
+
+// Narrow raw AVC header/extent inspection. Does not decode SPS or slices.
+pub fn InspectHighAvcConfig(raw:bytes,maxConfigBytes:int32)->AvcWire.HighAvcConfig{return AvcWire.InspectHighAvcConfig(raw,maxConfigBytes);}
+pub fn InspectAvcc4AccessUnit(raw:bytes,dts:int64,pts:int64,maxBytes:int32,maxNals:int32)->AvcWire.AccessUnitEnvelope{return AvcWire.InspectAvcc4AccessUnit(raw,dts,pts,maxBytes,maxNals);}

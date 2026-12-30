@@ -1,0 +1,39 @@
+import "../src/Av.wang" as Avc;
+import "AvcFramingFixture.wang" as Fixture;
+
+@Test fn ActualHighConfigAndThreeAvccSamples(){
+    const cfg=Fixture.Config();AssertEq(cfg.Len(),44);AssertEq(Crypto.Sha256Hex(Crypto.HexEncode(cfg)),"1db276adcc647e25e9530f04b9632b1228632fcdc09994f7b1453a0fcf1b92af");
+    const v=Avc.InspectHighAvcConfig(cfg,44);
+    Assert(v.Ok&&v.Level==41&&v.Compatibility==0&&v.SpsOffset==8&&v.SpsBytes==23&&v.PpsOffset==34&&v.PpsBytes==6&&v.HasExtension);
+    const minimal=Avc.InspectHighAvcConfig(cfg.Slice(0,40),40);Assert(minimal.Ok&&!minimal.HasExtension);
+    const a=Fixture.Frame0();const b=Fixture.Frame1();const c=Fixture.Frame2();
+    AssertEq(a.Len(),967);AssertEq(b.Len(),17);AssertEq(c.Len(),317);
+    AssertEq(Crypto.Sha256Hex(Crypto.HexEncode(a)),"49c5a17a44ff71f5149d087ce70440830662185322bf77448d7ac49bdfa94cab");
+    AssertEq(Crypto.Sha256Hex(Crypto.HexEncode(b)),"8d9a799c4abea665e3f8f978eb3bc6f95a6a3394dccdd1debcc771d9bb7417db");
+    AssertEq(Crypto.Sha256Hex(Crypto.HexEncode(c)),"74150054ad8d0dd8f1ca5eac08c3fdb66fb2c796e248531a974d9fbde5704036");
+    const x=Avc.InspectAvcc4AccessUnit(a,0,0,967,2);const y=Avc.InspectAvcc4AccessUnit(b,33,33,17,1);const z=Avc.InspectAvcc4AccessUnit(c,67,67,317,1);
+    Assert(x.Ok&&x.Idr&&x.NalCount==2&&x.VclCount==1&&x.CompositionTime==0&&x.CompositionBits==0);
+    Assert(y.Ok&&!y.Idr&&y.NalCount==1&&y.VclCount==1&&z.Ok&&z.Idr&&z.NalCount==1&&z.VclCount==1);
+}
+@Test fn RefuseMalformedConfigurationExactly(){
+    const cfg=Fixture.Config();Assert(!Avc.InspectHighAvcConfig(cfg,43).Ok);
+    for i in 0..44{if(i!=40){Assert(!Avc.InspectHighAvcConfig(cfg.Slice(0,i),44).Ok);}}
+    var bad=Fixture.Config();bad[4]=254;Assert(!Avc.InspectHighAvcConfig(bad,44).Ok);
+    bad[4]=255;bad[8]=231;Assert(!Avc.InspectHighAvcConfig(bad,44).Ok);
+    bad[8]=103;bad[9]=77;Assert(!Avc.InspectHighAvcConfig(bad,44).Ok);
+    bad[9]=100;bad[31]=2;Assert(!Avc.InspectHighAvcConfig(bad,44).Ok);
+    bad[31]=1;bad[43]=1;Assert(!Avc.InspectHighAvcConfig(bad,44).Ok);
+    bad[43]=0;bad[33]=0;Assert(!Avc.InspectHighAvcConfig(bad,44).Ok);
+}
+@Test fn StrictNalExtentAndSignedCompositionBounds(){
+    const a=Fixture.Frame0();Assert(!Avc.InspectAvcc4AccessUnit(a,0,0,966,2).Ok&&!Avc.InspectAvcc4AccessUnit(a,0,0,967,1).Ok);
+    Assert(!Avc.InspectAvcc4AccessUnit(a.Slice(0,966),0,0,967,2).Ok);
+    const bads:[bytes]=[Crypto.HexDecodeBytes("000000006588"),Crypto.HexDecodeBytes("ffffffff6588"),Crypto.HexDecodeBytes("00000002658800"),Crypto.HexDecodeBytes("00000002e588"),Crypto.HexDecodeBytes("000000020588"),Crypto.HexDecodeBytes("000000026788"),Crypto.HexDecodeBytes("000000020688"),Crypto.HexDecodeBytes("000000026588000000024188"),Crypto.HexDecodeBytes("0000000165"),Crypto.HexDecodeBytes("000000026588000000022688")];
+    for i in 0..bads.Len(){Assert(!Avc.InspectAvcc4AccessUnit(bads.Get(i),0,0,64,16).Ok);}
+    const n=Avc.InspectAvcc4AccessUnit(a,8388608,0,967,2);Assert(n.Ok&&n.CompositionTime== -8388608&&n.CompositionBits==8388608);
+    const p=Avc.InspectAvcc4AccessUnit(a,0,8388607,967,2);Assert(p.Ok&&p.CompositionTime==8388607&&p.CompositionBits==8388607);
+    const m=Avc.InspectAvcc4AccessUnit(a,4294967295,4294967294,967,2);Assert(m.Ok&&m.CompositionTime== -1&&m.CompositionBits==16777215);
+    Assert(!Avc.InspectAvcc4AccessUnit(a,8388609,0,967,2).Ok&&!Avc.InspectAvcc4AccessUnit(a,0,8388608,967,2).Ok);
+    Assert(!Avc.InspectAvcc4AccessUnit(a,-1,0,967,2).Ok&&!Avc.InspectAvcc4AccessUnit(a,4294967296,0,967,2).Ok);
+    const allowed=Avc.InspectAvcc4AccessUnit(Crypto.HexDecodeBytes("000000020910000000026588000000020c80"),0,0,64,3);Assert(allowed.Ok&&allowed.Idr&&allowed.NalCount==3);
+}
