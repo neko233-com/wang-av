@@ -1,0 +1,32 @@
+import "../../src/SecurePipe.wang" as Tls;
+import Binary;
+fn Clock()->int64{const r=Sys.OsMonotonicMs();Assert(Json.AsBool(Json.Get(r,"ok")));const n=Json.AsI64(Json.Get(r,"value"));Assert(n>=0);return n;}
+fn main(){
+    const args=Os.Args();AssertEq(args.Len(),3);const endpoint=args.Get(0);const mode=args.Get(1);const ca=Crypto.HexDecodeBytes(args.Get(2));Assert(endpoint.StartsWith("127.0.0.1:"));
+    var name="localhost";if(mode=="name"){name="wrong.invalid";}
+    var protocol=Tls.RawNoAlpn;if(mode=="http1"||mode=="alpn"){protocol=Tls.Http1Alpn;}
+    const p=Tls.CreateSecurePipe(endpoint,name,protocol,3000);Assert(p.Ready());const begin=Clock();if(mode=="bad-config"){Assert(!p.Start(begin,Bytes.New(1)));AssertEq(p.Error(),"TrustConfig");Assert(p.PollHandle()<0);Io.Println(mode+"-ok");return;}Assert(p.Start(begin,ca));
+    if(mode=="deadline"||mode=="cancel"||mode=="clock-regression"){
+        // Step until the TCP connect is completed, before any cipher pump.
+        for i in 0..1000{if(p.Step(Clock())==1){break;}Time.SleepMs(1);}
+        Assert(p.PollHandle()>0&&!p.Verified());if(mode=="deadline"){AssertEq(p.Step(begin+3000),-2);AssertEq(p.Error(),"Deadline");}else if(mode=="clock-regression"){Assert(begin>0);AssertEq(p.Step(begin-1),-2);AssertEq(p.Error(),"ClockRegression");}else{Assert(p.Cancel());AssertEq(p.Error(),"Cancelled");}Assert(p.PollHandle()<0);Io.Println(mode+"-ok");return;
+    }
+    for i in 0..4000{if(p.Verified()){break;}const s=p.Step(Clock());if(s== -2){break;}if(s==0){Time.SleepMs(1);}}
+    if(mode=="name"||mode=="ca"||mode=="alpn"){Assert(!p.Verified()&&p.PollHandle()<0&&p.Error()!="");Io.Println(mode+"-ok");return;}
+    Assert(p.Verified()&&p.SetDeadline(Clock(),5000));const raw=Bytes.New(32769);for i in 0..raw.Len(){raw[i]=(i*31+7)%251;}
+    var sent:int32=0;for i in 0..6000{if(sent==raw.Len()&&p.Flushed()){break;}const s=p.Step(Clock());Assert(s>=0);if(sent<raw.Len()){var amount=raw.Len()-sent;if(amount>16384){amount=16384;}const n=p.Write(raw,sent,amount,Clock());if(n>0){sent+=n;}else{AssertEq(n,-1);}}if(s==0){Time.SleepMs(1);}}
+    AssertEq(sent,raw.Len());Assert(p.Flushed());var data=Bytes.New(raw.Len()+2);data[0]=119;data[data.Len()-1]=119;
+    var received:int32=0;var truncated:bool=false;
+    for i in 0..6000{
+        if(received==raw.Len()){break;}const step=p.Step(Clock());if(step== -2){truncated=true;break;}
+        var amount=raw.Len()-received;if(amount>16384){amount=16384;}
+        const n=p.Read(amount,Clock());if(n>0){AssertEq(p.Read(amount,Clock()),n);const chunk=p.TakeRead(Clock());AssertEq(chunk.Len(),n);AssertEq(p.TakeRead(Clock()).Len(),0);Assert(Binary.copy(data,1+received,chunk,0,n));received+=n;}else if(n== -2){truncated=true;break;}else{AssertEq(n,-1);}
+        if(step==0&&n<=0){Time.SleepMs(1);}
+    }
+    AssertEq(data[0],119);AssertEq(data[data.Len()-1],119);
+    if(mode=="truncated"){Assert(truncated&&p.PollHandle()<0&&p.Error()=="TruncatedTls");AssertEq(received,16384);AssertEq(Crypto.HexEncode(data.Slice(1,1+received)),Crypto.HexEncode(raw.Slice(0,received)));Io.Println(mode+"-ok");return;}
+    Assert(!truncated&&received==raw.Len());AssertEq(Crypto.HexEncode(data.Slice(1,1+received)),Crypto.HexEncode(raw));Assert(p.BeginClose(Clock()));AssertEq(p.Write(raw,0,1,Clock()),-2);
+    var eof:bool=false;
+    for i in 0..4000{if(p.Closed()){break;}const step=p.Step(Clock());Assert(step>=0);if(p.Closed()){break;}const n=p.Read(1,Clock());if(n==0){eof=true;}else{AssertEq(n,-1);}if(step==0&&n!=0){Time.SleepMs(1);}}
+    Assert(eof&&p.Closed()&&p.PollHandle()<0);AssertEq(p.Step(Clock()),2);Io.Println(mode+"-ok");
+}

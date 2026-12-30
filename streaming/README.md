@@ -27,3 +27,7 @@ Independent bounded simple handshake and complete serial message framing; real l
 Bounded simple RTMP serial command phase with exact AMF0 transactions, selected control messages, explicit hard window/ACK and ping, owner generation and send lease. Actual independent native localhost synthetic peer accepted one negotiated VP8 packet and rejected encode-only server capability before media. See [scope and evidence](docs/RtmpPublish.md). No generic server/RTMPS, external broadcast, actual screen capture or integrated live sink.
 
 Exact installed distinct root+component source replay: [synthetic local VP8 publish](examples/installed-vp8-publish/README.md), independent current component `streaming-v0.1.0`; grouped same-origin distinct-ref install on Wang1.0.11 refuses and separate official acquisition generated the actual lock.
+
+## Independent native secure transport (development)
+
+[wang-av-secure](secure/README.md) is a separate native-only package. Its stock TLS1.3 pipe is not imported by this portable Streaming entry, so the existing pure Source/WBC/native protocol graph remains independent. Native package own qualification: ten synthetic localhost cases; no HTTPS/RTMPS application transport or external broadcast claim yet.

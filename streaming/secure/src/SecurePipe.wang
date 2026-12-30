@@ -1,0 +1,131 @@
+// Caller-driven owner-local native TLS1.3 byte transport, using official
+// Wang stock TLS raw/HTTP1 configurations. No system trust, plaintext,
+// subprocess, automatic retry or application protocol in this layer.
+import TlsRaw;
+const Window:int32=16384;
+const MaxI64:int64=9223372036854775807;
+pub const RawNoAlpn:int32=1;
+pub const Http1Alpn:int32=2;
+fn ValidServerName(name:string)->bool{
+    if(!TlsRaw.ValidName(name)){return false;}const raw=name.AsBytes();var label:int32=0;var last:int32=0;
+    for i in 0..raw.Len(){const c=raw[i] as int32;if(c==46){if(label<1||last==45){return false;}label=0;}else{if(label==0&&c==45){return false;}label+=1;if(label>63){return false;}}last=c;}
+    return label>0&&last!=45;
+}
+pub fn ValidOptions(endpoint:string,expectedName:string,mode:int32,timeoutMs:int32)->bool{
+    return (mode==RawNoAlpn||mode==Http1Alpn)&&timeoutMs>=1&&timeoutMs<=60000&&TlsRaw.ValidEndpoint(endpoint)&&ValidServerName(expectedName);
+}
+pub class Pipe{
+    private Valid:bool;private Target:string;private Name:string;private Mode:int32;private Timeout:int32;
+    private Phase:int32;private Why:string;private Socket:int64;private Config:int64;private Tls:int64;
+    private LastNow:int64;private Deadline:int64;
+    private CipherIn:bytes;private CipherOut:bytes;private InAt:int32;private InEnd:int32;private OutAt:int32;private OutEnd:int32;
+    private TcpEof:bool;private ReadEof:bool;private PlainIn:bytes;private PendingRead:int32;
+    pub fn Ready()->bool{return self.Valid;}pub fn Error()->string{return self.Why;}
+    pub fn Verified()->bool{return self.Phase==3||self.Phase==4;}
+    pub fn Closed()->bool{return self.Phase==5;}
+    // A read-only logical socket registration witness for caller polling.
+    // It grants no external Send/Recv/Close authority; Pipe is sole owner.
+    pub fn PollHandle()->int64{return self.Socket;}
+    fn Retire(){
+        if(self.Tls>0){Net.TlsCloseSession(self.Tls);self.Tls= -1;}
+        if(self.Socket>0){Net.Close(self.Socket);self.Socket= -1;}
+        if(self.Config>0){Net.TlsCloseConfig(self.Config);self.Config= -1;}
+        self.InAt=0;self.InEnd=0;self.OutAt=0;self.OutEnd=0;self.PendingRead=0;
+    }
+    fn Fail(e:string)->int32{self.Retire();self.Phase=6;self.Why=e;return -2;}
+    fn Observe(now:int64)->bool{
+        if(now<0||now<self.LastNow){self.Fail("ClockRegression");return false;}
+        self.LastNow=now;if(now>=self.Deadline){self.Fail("Deadline");return false;}return true;
+    }
+    // CA DER is an explicit bounded caller input. Malformed trust fails
+    // before opening a socket. Creation is otherwise side-effect free.
+    pub fn Start(now:int64,caDer:bytes)->bool{
+        if(!self.Valid||self.Phase!=0){return false;}
+        if(now<0||now>MaxI64-(self.Timeout as int64)||caDer.Len()<1||caDer.Len()>Window){self.Fail("StartOptions");return false;}
+        self.LastNow=now;self.Deadline=now+(self.Timeout as int64);
+        if(self.Mode==RawNoAlpn){self.Config=Net.TlsRawClientConfig(caDer);}else{self.Config=Net.TlsClientConfig(caDer);}
+        if(self.Config<=0){self.Fail("TrustConfig");return false;}
+        self.Socket=Net.TryTcpOpenStart(self.Target,self.Timeout);if(self.Socket<=0){self.Fail("ConnectStart");return false;}self.Phase=1;return true;
+    }
+    // Only after verified establishment may application move its explicit
+    // future operation deadline; handshake admission is never extended.
+    // No automatic refresh/retry. An expired or regressed time is terminal.
+    pub fn SetDeadline(now:int64,timeoutMs:int32)->bool{
+        if(self.Phase!=3){return false;}if(!self.Observe(now)){return false;}
+        if(timeoutMs<1||timeoutMs>60000||now>MaxI64-(timeoutMs as int64)){return false;}
+        self.Deadline=now+(timeoutMs as int64);return true;
+    }
+    fn Status()->int32{
+        if(self.Tls<=0){return -2;}const s=Net.TlsStatus(self.Tls);
+        if(s<0||s>=64||s%32>=16||s%4!=1&&s%4!=2){return -2;}return s;
+    }
+    // 1 read, 2 write, 3 both, 0 no socket registration interest.
+    // Caller may separately drive Step after local plaintext readiness.
+    pub fn Interest()->int32{
+        if(self.Phase==1){return 2;}if(self.Phase<2||self.Phase>4){return 0;}
+        const status=self.Status();if(status<0){return 0;}
+        var flags:int32=0;if(self.PendingRead==0&&!self.TcpEof&&self.InAt==self.InEnd&&status%8>=4){flags+=1;}
+        if(self.OutAt<self.OutEnd||status%16>=8){flags+=2;}return flags;
+    }
+    pub fn Flushed()->bool{if(!self.Verified()){return false;}const s=self.Status();return s>=0&&s%16<8&&self.OutAt==self.OutEnd;}
+    // One bounded pass over pending ciphertext. No waits or hidden retries.
+    // 0 no progress, 1 progress/authenticated transition, 2 clean closed,
+    // -2 terminal failure. No output or input scratch overwritten early.
+    pub fn Step(now:int64)->int32{
+        if(self.Phase==5){return 2;}if(self.Phase==0||self.Phase==6){return -2;}if(!self.Observe(now)){return -2;}
+        if(self.Phase==1){const c=Net.TryTcpOpenFinish(self.Socket);if(c==0){return 0;}if(c!=1){return self.Fail("ConnectFailed");}
+            self.Tls=Net.TlsOpenClient(self.Config,self.Name);if(self.Tls<=0){return self.Fail("TlsOpen");}self.Phase=2;return 1;}
+        if(self.Status()<0){return self.Fail("TlsStatus");}var progress:int32=0;
+        if(self.OutAt==self.OutEnd){const n=Net.TlsDrain(self.Tls,self.CipherOut,0,Window as int64);if(n>0&&n<=Window){self.OutAt=0;self.OutEnd=n;progress=1;}else if(n!= -1){return self.Fail("TlsDrain");}}
+        if(self.OutAt<self.OutEnd){const left=self.OutEnd-self.OutAt;const sent=Net.TryTcpSendWindow(self.Socket,self.CipherOut,self.OutAt,left);if(sent>0&&sent<=left){self.OutAt+=sent;progress=1;}else if(sent!= -1){return self.Fail("TcpSend");}}
+        const readStatus=self.Status();if(readStatus<0){return self.Fail("TlsStatus");}
+        if(self.PendingRead==0&&self.InAt==self.InEnd&&!self.TcpEof&&readStatus%8>=4){
+            const n=Net.TryTcpRecvInto(self.Socket,self.CipherIn,0,Window);
+            if(n>0&&n<=Window){self.InAt=0;self.InEnd=n;progress=1;}
+            else if(n==0){if(Net.TlsTransportEof(self.Tls)!=1){return self.Fail("TruncatedTls");}self.TcpEof=true;progress=1;}
+            else if(n!= -1){return self.Fail("TcpReceive");}
+        }
+        if(self.PendingRead==0&&self.InAt<self.InEnd){const left=self.InEnd-self.InAt;const n=Net.TlsFeed(self.Tls,self.CipherIn,self.InAt as int64,left as int64);
+            if(n>0&&n<=left){self.InAt+=n;progress=1;}else if(n!= -1){return self.Fail("TlsFeed");}}
+        const status=self.Status();if(status<0){return self.Fail("TlsStatus");}
+        if(self.Phase==2&&status%4==2){self.Phase=3;progress=1;}
+        // Preserve unread authenticated plaintext. Clean retirement requires
+        // explicit local notify and a Read returning authentic peer EOF.
+        if(self.Phase==4&&self.ReadEof&&status%16<8&&self.OutAt==self.OutEnd){self.Retire();self.Phase=5;return 2;}
+        return progress;
+    }
+    // Positive is accepted plaintext count, not proof of peer delivery.
+    // -1 would block; -2 invalid/terminal. Caller reuses exact unaccepted tail.
+    pub fn Write(data:bytes,offset:int32,length:int32,now:int64)->int32{
+        if(self.Phase!=3||offset<0||length<1||length>Window||offset>data.Len()-length){return -2;}
+        if(!self.Observe(now)){return -2;}if(self.Status()<0){return self.Fail("TlsStatus");}
+        const n=Net.TlsWrite(self.Tls,data,offset as int64,length as int64);if(n>0&&n<=length||n== -1){return n;}return self.Fail("TlsWrite");
+    }
+    // One owner-private plaintext window. A positive result is an admitted
+    // pending length, not a mutable alias. Repeated Read does not advance
+    // until TakeRead consumes it; caller should take before more progress.
+    // 0 means authenticated peer close_notify after all plaintext drained.
+    pub fn Read(length:int32,now:int64)->int32{
+        if(!self.Verified()||length<1||length>Window){return -2;}
+        if(!self.Observe(now)){return -2;}if(self.Status()<0){return self.Fail("TlsStatus");}
+        if(self.PendingRead>0){return self.PendingRead;}if(self.ReadEof){return 0;}
+        const n=Net.TlsRead(self.Tls,self.PlainIn,0,length as int64);
+        if(n>0&&n<=length){self.PendingRead=n;return n;}if(n== -1){return n;}
+        if(n==0){const s=self.Status();if(s<0||s<32){return self.Fail("UnauthenticatedEof");}self.ReadEof=true;return 0;}return self.Fail("TlsRead");
+    }
+    // Detached owned slice once per admitted chunk; Take itself acknowledges
+    // the pending window. Empty means no pending chunk or terminal failure.
+    pub fn TakeRead(now:int64)->bytes{
+        if(!self.Verified()||!self.Observe(now)||self.PendingRead==0){return Bytes.New(0);}
+        const data=self.PlainIn.Slice(0,self.PendingRead);self.PendingRead=0;return data;
+    }
+    pub fn BeginClose(now:int64)->bool{
+        if(self.Phase!=3&&self.Phase!=4){return false;}if(!self.Observe(now)){return false;}if(self.Phase==4){return true;}
+        if(self.Status()<0||Net.TlsCloseNotify(self.Tls)!=1){self.Fail("CloseNotify");return false;}self.Phase=4;return true;
+    }
+    pub fn Cancel()->bool{if(self.Phase==0||self.Phase==5||self.Phase==6){return false;}self.Fail("Cancelled");return true;}
+}
+pub fn CreateSecurePipe(endpoint:string,expectedName:string,mode:int32,timeoutMs:int32)->Pipe{
+    const valid=ValidOptions(endpoint,expectedName,mode,timeoutMs);var cap:int32=0;var why="Options";if(valid){cap=Window;why="";}
+    return new Pipe{Valid:valid,Target:endpoint,Name:expectedName,Mode:mode,Timeout:timeoutMs,Phase:0,Why:why,Socket:-1,Config:-1,Tls:-1,LastNow:0,Deadline:0,CipherIn:Bytes.New(cap),CipherOut:Bytes.New(cap),InAt:0,InEnd:0,OutAt:0,OutEnd:0,TcpEof:false,ReadEof:false,PlainIn:Bytes.New(cap),PendingRead:0};
+}

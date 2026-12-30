@@ -1,0 +1,58 @@
+# Bounded stock TLS1.3 owner-local pipe (native development scope)
+
+The independent native wang-av-secure package exposes `CreateSecurePipe`, with
+`RawNoAlpn` (for an independently specified raw protocol) and
+`Http1Alpn` (for HTTP/1.1). The caller separately supplies an exact
+literal IPv4 endpoint and expected ASCII DNS name/IP identity, bounded CA DER,
+and a monotonic millisecond clock. No network action occurs on construction.
+No system trust, DNS resolution, plaintext downgrade, subprocess, automatic
+retry, or application protocol is provided by this layer.
+
+One owner has the native config, socket and TLS session. Fixed 16KiB cipher
+input/output and plaintext windows, bounded Step, explicit Interest and
+PollHandle are advisory registration only, not authority to separately
+receive/send/close. After verified establishment, Write returns accepted
+plaintext counts (not delivery confirmation), and caller must preserve
+unaccepted tails. Read(length,now) returns the positive existing pending
+length without consuming it; repeated calls may report that same length
+even if a new requested limit is smaller. TakeRead returns one detached
+owned slice and acknowledges it, no mutable borrow escapes. Subsequent
+TakeRead returns empty until another successful Read. No per-Step allocation
+claim, queue below application layer bounded by the stock TLS provider;
+caller must drain, take, and explicitly cancel if abandoning the pipe.
+
+Start admits a checked absolute handshake deadline; SetDeadline can only
+change a future operation deadline after verified establishment and before
+the preceding deadline. Clean closure requires explicit BeginClose, Read
+returning authenticated close_notify after all plaintext, and outgoing
+ciphertext drain. Raw TCP EOF without notify is terminal TruncatedTls.
+Already delivered authenticated prefixes remain caller-owned; incomplete
+application objects must be discarded under that protocol's contract. No
+automatic destructor or peer delivery claim.
+
+Developer-only independent synthetic localhost peer `VerifySocket.py`
+uses Python TLS1.3 and fresh disposable local P256 CA certificates (no global
+trust or user data). It is not a product runtime dependency. Direct
+owner-safe source proof on official Wang1.0.11 Mac ARM64 stock0:
+strict zero 92 functions/4 modules, actual ten native localhost modes;
+32,769 synthetic bytes each direction raw/no ALPN and HTTP1, reciprocal
+close_notify, truncation exactly 16,384 verified bytes then terminal
+failure, wrong CA/name/no requested ALPN zero app bytes, deadline/cancel/
+regressed clock accepted connection then EOF with no bytes, bad DER no
+accepted connection. Receipt peer SHA256
+e4f674d1595fbd61dfd4caea726b26a2dbf3fdbb1ab9ae5518b4a524fb180617.
+Original whole preflight test in Source VM and native passed; WBC actual
+unsupported E_WBC_INCOMPLETE Pipe::Start (native provider method scalar graph),
+not a successful WBC transport. Retained explicit Preflight.wang probe
+(explicit native/VM probe). The shared portable Streaming facade was not changed: actual Wang1.0.11 WBC eagerly resolved the native Pipe::Start even for an options-only facade import. This separate package preserves the prior portable aggregate and does not claim WBC support. No real external TLS/HTTPS,
+RTMPS, broadcast, all-platform, hardware or general protocol claim.
+
+## Independent package-local qualification
+
+Actual exact independent package check strict0 41 functions/2 modules, explicit
+Preflight Source VM and native 1/1 each, native fixture strict0 92/4, actual
+all ten independent localhost cases repeated through the package-emitted
+executable with the same peer SHA above. WBC actual exit1 unsupported1/1
+`E_WBC_INCOMPLETE` Pipe::Start; no portable graph weakened. See
+[QualificationReceipt.json](examples/secure-pipe-loopback/QualificationReceipt.json).
+Independent installed consumer and stable version tag are pending.

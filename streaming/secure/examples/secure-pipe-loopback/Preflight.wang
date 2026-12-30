@@ -1,0 +1,8 @@
+import "../../src/SecurePipe.wang" as Tls;
+@Test
+fn ExplicitOptionsAndPreflightNoSocket(){
+    Assert(Tls.ValidOptions("127.0.0.1:443","localhost",Tls.RawNoAlpn,500));Assert(Tls.ValidOptions("127.0.0.1:443","localhost",Tls.Http1Alpn,500));
+    Assert(!Tls.ValidOptions("127.0.0.1:0","localhost",Tls.RawNoAlpn,500));Assert(!Tls.ValidOptions("127.00.0.1:443","localhost",Tls.RawNoAlpn,500));Assert(!Tls.ValidOptions("127.0.0.1:443","bad/name",Tls.RawNoAlpn,500));Assert(!Tls.ValidOptions("127.0.0.1:443","-bad.local",Tls.RawNoAlpn,500));Assert(!Tls.ValidOptions("127.0.0.1:443","bad..local",Tls.RawNoAlpn,500));Assert(!Tls.ValidOptions("127.0.0.1:443","bad.local.",Tls.RawNoAlpn,500));Assert(!Tls.ValidOptions("127.0.0.1:443","localhost",3,500));
+    const p=Tls.CreateSecurePipe("127.0.0.1:443","localhost",Tls.RawNoAlpn,500);Assert(p.Ready()&&!p.Verified()&&p.PollHandle()<0);Assert(!p.Start(0,Bytes.New(0)));AssertEq(p.Error(),"StartOptions");Assert(!p.Start(1,Bytes.New(1)));Assert(!p.Cancel());
+    const q=Tls.CreateSecurePipe("127.0.0.1:443","localhost",Tls.Http1Alpn,500);Assert(!q.Start(9223372036854775807,Bytes.New(1)));AssertEq(q.Error(),"StartOptions");Assert(q.PollHandle()<0);
+}

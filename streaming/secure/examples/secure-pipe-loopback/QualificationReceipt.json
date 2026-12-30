@@ -1,0 +1,101 @@
+{
+  "compilerSha256": "da1e03b7ec26f5a51114ba8cb23aaad987791f16a361fcdc2c4cd2a0422f9f9b",
+  "cwang": 0,
+  "fixture": {
+    "buildStdoutSha256": "e3d9bfa1f02ddd1e332a99bc42e34a95206ca0d018a1c416509beb4e82f8c043",
+    "diagnostics": 0,
+    "peer": {
+      "cases": [
+        {
+          "accepted": true,
+          "alpn": null,
+          "applicationBytes": 32769,
+          "closeNotify": true,
+          "mode": "raw"
+        },
+        {
+          "accepted": true,
+          "alpn": "http/1.1",
+          "applicationBytes": 32769,
+          "closeNotify": true,
+          "mode": "http1"
+        },
+        {
+          "accepted": true,
+          "applicationBytes": 0,
+          "mode": "name"
+        },
+        {
+          "accepted": true,
+          "applicationBytes": 0,
+          "mode": "ca"
+        },
+        {
+          "accepted": true,
+          "applicationBytes": 0,
+          "mode": "alpn"
+        },
+        {
+          "accepted": true,
+          "alpn": null,
+          "applicationBytes": 32769,
+          "mode": "truncated",
+          "sentPrefix": 16384
+        },
+        {
+          "accepted": true,
+          "applicationBytes": 0,
+          "mode": "deadline",
+          "peerObservedEof": true
+        },
+        {
+          "accepted": true,
+          "applicationBytes": 0,
+          "mode": "cancel",
+          "peerObservedEof": true
+        },
+        {
+          "accepted": true,
+          "applicationBytes": 0,
+          "mode": "clock-regression",
+          "peerObservedEof": true
+        },
+        {
+          "accepted": false,
+          "applicationBytes": 0,
+          "mode": "bad-config"
+        }
+      ],
+      "externalRuntime": false,
+      "scope": "independent synthetic localhost stock native TLS1.3 nonblocking raw and HTTP1 record transport, no application protocol or external broadcast"
+    },
+    "peerSha256": "e4f674d1595fbd61dfd4caea726b26a2dbf3fdbb1ab9ae5518b4a524fb180617",
+    "strictFunctions": 92,
+    "strictModules": 4,
+    "strictSha256": "790ad46e0c19ff3fcaf72d1acb2c9606ba59ecffc608d8ae47c9557e2c94e4bb"
+  },
+  "fixtureSha256": "6d418823f3d36e279450129806993747da616996e097e95c0490c94163a329da",
+  "format": "wang-av-secure-local-proof/1",
+  "oracleSha256": "68fc5d0bf9fb71a09fe52fb26db5a9d4b4f853a3ad35dc17686cf04710242909",
+  "portableStreamingEntryChanged": false,
+  "preflight": {
+    "nativePassed": 1,
+    "nativeSha256": "5c8e20364bb2395c3ce8925bb0887d6dc029c358bfeb61e0a8b34d08a72c10a5",
+    "sourcePassed": 1,
+    "sourceSha256": "6eed2cafe38464cc9ab99d86a487b80f1c90bfa20dae33554aac3a27a84c0eb0",
+    "wbcDiagnostic": "E_WBC_INCOMPLETE Pipe::Start: not a scalar register graph",
+    "wbcPassed": 0,
+    "wbcSha256": "8c22bb1f79f99d5a38aadf7b5aa7972b20c7354e3a7f3dcee9903421d50bf493",
+    "wbcUnsupported": 1
+  },
+  "scope": "native stock TLS1.3 synthetic localhost, no application protocol or external broadcast",
+  "sourceSha256": "4c39fc04c2350f4b6e87f94bc502bbc0b3d45b638781ce4714d95f36cd6c901d",
+  "strict": {
+    "diagnostics": 0,
+    "functions": 41,
+    "modules": 2,
+    "sha256": "30dd406479c3feba2171229a41591c0fab43adb35bd18c89fd7a540b10f3bf61"
+  },
+  "target": "aarch64-apple-darwin",
+  "toolchain": "Wang 1.0.11"
+}
