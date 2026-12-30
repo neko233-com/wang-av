@@ -1,0 +1,128 @@
+import "../src/Av.wang" as Hls;
+import "../src/Hls.wang" as HlsTypes;
+
+fn Parse(text:string)->HlsTypes.HlsPlaylist{return Hls.ParseHls(text.AsBytes(),65536,16,8);}
+fn Media()->string{
+    return "#EXTM3U
+#EXT-X-VERSION:6
+#EXT-X-TARGETDURATION:6
+#EXT-X-MEDIA-SEQUENCE:7
+#EXT-X-DISCONTINUITY-SEQUENCE:4
+#EXT-X-MAP:URI=\"init.mp4\",BYTERANGE=\"64@0\"
+#EXTINF:5.125,
+#EXT-X-BYTERANGE:100@64
+seg.m4s
+#EXTINF:4.250001,标题
+#EXT-X-BYTERANGE:80
+seg.m4s
+#EXT-X-DISCONTINUITY
+#EXT-X-MAP:URI=\"init2.mp4\"
+#EXTINF:6.49,
+tail.m4s
+#EXT-X-PLAYLIST-TYPE:VOD
+#EXT-X-ENDLIST
+";
+}
+@Test
+fn ExactMediaTimelineRangesAndDiscontinuity(){
+    const p=Parse(Media());
+    Assert(p.Ok());Assert(p.IsMedia());Assert(!p.IsMaster());AssertEq(p.Version(),6);
+    AssertEq(p.MediaSequence(),7);AssertEq(p.DiscontinuitySequence(),4);AssertEq(p.TargetDurationUs(),6000000);
+    AssertEq(p.DurationUs(),15865001);Assert(p.EndList());AssertEq(p.PlaylistType(),"VOD");
+    AssertEq(p.SegmentCount(),3);
+    const a=p.SegmentAt(0);const b=p.SegmentAt(1);const c=p.SegmentAt(2);
+    AssertEq(a.Sequence,7);AssertEq(a.StartUs,0);AssertEq(a.DurationUs,5125000);
+    AssertEq(a.RangeOffset,64);AssertEq(a.RangeLength,100);AssertEq(a.MapUri,"init.mp4");AssertEq(a.MapOffset,0);AssertEq(a.MapLength,64);
+    AssertEq(b.Sequence,8);AssertEq(b.StartUs,5125000);AssertEq(b.DurationUs,4250001);AssertEq(b.RangeOffset,164);AssertEq(b.RangeLength,80);
+    Assert(!a.Discontinuity&&!b.Discontinuity);AssertEq(b.DiscontinuitySequence,4);
+    AssertEq(c.Sequence,9);AssertEq(c.StartUs,9375001);AssertEq(c.DurationUs,6490000);Assert(c.Discontinuity);AssertEq(c.DiscontinuitySequence,5);
+    AssertEq(c.RangeLength,0);AssertEq(c.RangeOffset,-1);AssertEq(c.MapUri,"init2.mp4");AssertEq(c.MapLength,0);
+    Assert(!p.SegmentAt(3).Ok);
+}
+@Test
+fn MasterExactAttributesAndBoundedAdaptiveSelection(){
+    const text="#EXTM3U
+#EXT-X-INDEPENDENT-SEGMENTS
+#EXT-X-STREAM-INF:BANDWIDTH=800000,AVERAGE-BANDWIDTH=700000,RESOLUTION=640x360,CODECS=\"avc1.42E01E,mp4a.40.2\",FRAME-RATE=29.97
+low/index.m3u8
+#EXT-X-STREAM-INF:BANDWIDTH=2000000,RESOLUTION=1280x720,CODECS=\"avc1.42E01E,mp4a.40.2\"
+https://example.test:443/high/index.m3u8?token=abc
+#EXT-X-STREAM-INF:BANDWIDTH=1200000,RESOLUTION=960x540,CODECS=\"vp8\"
+mid/index.m3u8
+";
+    const p=Parse(text);
+    Assert(p.Ok());Assert(p.IsMaster());Assert(p.IndependentSegments());AssertEq(p.VariantCount(),3);
+    const low=p.VariantAt(0);
+    AssertEq(low.Bandwidth,800000);AssertEq(low.AverageBandwidth,700000);AssertEq(low.Width,640);AssertEq(low.Height,360);
+    AssertEq(low.FrameRateMicroHz,29970000);AssertEq(low.Codecs,"avc1.42E01E,mp4a.40.2");
+    AssertEq(p.ChooseVariant(1500000,1920,1080),2);
+    AssertEq(p.ChooseVariant(3000000,640,360),0);
+    AssertEq(p.ChooseVariant(700000,0,0),-1);
+    const avc:List<string> = ["avc1.42E01E","mp4a.40.2"];
+    const vp8:List<string> = ["vp8"];
+    const missing:List<string> = ["avc1.42E01E"];
+    AssertEq(p.ChooseVariantForCodecs(1500000,0,0,avc),0);
+    AssertEq(p.ChooseVariantForCodecs(3000000,0,0,vp8),2);
+    AssertEq(p.ChooseVariantForCodecs(3000000,0,0,missing),-1);
+    Assert(!p.VariantAt(-1).Ok);
+    const captions=Parse("#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=1,CLOSED-CAPTIONS=NONE\na.m3u8\n#EXT-X-STREAM-INF:BANDWIDTH=2,CLOSED-CAPTIONS=NONE\nb.m3u8\n");
+    Assert(captions.Ok());Assert(captions.VariantAt(0).ClosedCaptionsNone);Assert(captions.VariantAt(1).ClosedCaptionsNone);
+    AssertEq(Parse("#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=1,CLOSED-CAPTIONS=NONE\na.m3u8\n#EXT-X-STREAM-INF:BANDWIDTH=2\nb.m3u8\n").Error(),"MixedClosedCaptionsNone");
+}
+@Test
+fn MalformedAndVirtualLimitsFailWithoutPartialPlaylist(){
+    const good=Media();
+    const invalid=[
+        good.Replace("#EXT-X-VERSION:6","#EXT-X-VERSION:3"),
+        good.Replace("#EXT-X-VERSION:6","#EXT-X-VERSION:6
+#EXT-X-VERSION:6"),
+        good.Replace("seg.m4s
+#EXT-X-DISCONTINUITY","different.m4s
+#EXT-X-DISCONTINUITY"),
+        good.Replace("100@64","100@9223372036854775807"),
+        good.Replace("5.125","5.1250001"),
+        good.Replace("6.49","6.5"),
+        good.Replace("#EXT-X-ENDLIST
+",""),
+        good.Replace("#EXT-X-TARGETDURATION:6
+",""),
+        good.Replace("#EXTINF:5.125,","#EXT-X-KEY:METHOD=AES-128,URI=\"key\"
+#EXTINF:5.125,"),
+        good.Replace("#EXTINF:5.125,","#EXT-X-PART:DURATION=0.2,URI=\"p\"
+#EXTINF:5.125,"),
+        good.Replace("tail.m4s","../tail.m4s"),
+        good.Replace("tail.m4s","https://user@example.test/tail.m4s"),
+        good.Replace("tail.m4s","https://example.test:bad/tail.m4s"),
+        good.Replace("tail.m4s","tail%2fhidden.m4s"),
+        good.Replace("tail.m4s","tail%ZZ.m4s"),
+        good.Replace("#EXT-X-MEDIA-SEQUENCE:7","#EXT-X-MEDIA-SEQUENCE:9223372036854775807"),
+        good.Replace("#EXT-X-DISCONTINUITY-SEQUENCE:4","#EXT-X-DISCONTINUITY-SEQUENCE:9223372036854775807"),
+        "#EXTM3U
+#EXT-X-STREAM-INF:BANDWIDTH=1,CODECS=\"bad
+low.m3u8
+",
+        "#EXTM3U
+#EXT-X-STREAM-INF:BANDWIDTH=1,BANDWIDTH=2
+low.m3u8
+",
+        "#EXTM3U
+#EXT-X-STREAM-INF:BANDWIDTH=1,AUDIO=\"alt\"
+low.m3u8
+",
+        "#EXTM3U
+#EXT-X-STREAM-INF:BANDWIDTH=1
+low.m3u8
+#EXT-X-TARGETDURATION:6
+",
+        "#EXTM3U
+#EXT-X-STREAM-INF:BANDWIDTH=1
+low.m3u8",
+    ];
+    for text in invalid{
+        const p=Parse(text);Assert(!p.Ok());Assert(p.Error()!="");AssertEq(p.SegmentCount(),0);AssertEq(p.VariantCount(),0);
+    }
+    const raw=good.AsBytes();
+    AssertEq(Hls.ParseHls(raw,raw.Len()-1,16,8).Error(),"PlaylistLimit");
+    const limited=Hls.ParseHls(raw,65536,2,8);Assert(!limited.Ok());AssertEq(limited.SegmentCount(),0);
+    const bom=Crypto.HexDecodeBytes("efbbbf234558544d33550a");AssertEq(Hls.ParseHls(bom,1024,4,4).Error(),"ByteOrderMark");
+}

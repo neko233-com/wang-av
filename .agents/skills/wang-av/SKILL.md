@@ -51,3 +51,8 @@ Parse RIFF/ISO BMFF only after complete checked buffer ranges; no partial box su
 - `Av.EncodeVp8KeyframeDcYuv420`: exact I420 dimensions multiple of16, q0..63, explicit pixel/packet caps, check Ok before Data; genuine low-detail visible keyframe only, no AC/inter/loop filter/alpha or full encoder claim.
 - Exact direct source strict0 and 2/2 VM/WBC/native, two original 32×32 synthetic frames independently decoded byte-exact through IVF and actual Wang WebM. Read `docs/Vp8Dc.md`, `tests/Vp8Dc.test.wang`; FFmpeg only independent developer oracle, never a runtime call or fallback.
 - v0.4.0 immutable tag predates this additive development source. Keep the exact v3 lock and original source/table license provenance.
+
+## Bounded HLS metadata
+
+- `Av.ParseHls(raw,maxBytes,maxSegments,maxVariants)` exact RFC8216 bounded subset. Always check `Ok/Error`; no partial result. Use `SegmentAt`/`VariantAt` checked views, exact timing/sequence/range fields; `ChooseVariantForCodecs` needs explicit supported IDs. No implicit URI fetch, encryption, DRM or unknown tags.
+- `tests/Hls.test.wang` exact synthetic strict3×3 source proof and malformed limits. Read `docs/Hls.md`; network transport, incremental segments and real decoder activation require separate verified boundaries.

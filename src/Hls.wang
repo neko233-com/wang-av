@@ -1,0 +1,447 @@
+// Bounded RFC8216 master/media playlist parser. No transport, encryption,
+// alternate rendition, low-latency extension or hidden URL resolution.
+import Utf8;
+
+pub class HlsSegment{
+    readonly Ok:bool;readonly Uri:string;readonly Sequence:int64;
+    readonly DurationUs:int64;readonly StartUs:int64;readonly DiscontinuitySequence:int64;
+    readonly Discontinuity:bool;readonly RangeOffset:int64;readonly RangeLength:int64;
+    readonly MapUri:string;readonly MapOffset:int64;readonly MapLength:int64;
+}
+pub class HlsVariant{
+    readonly Ok:bool;readonly Uri:string;readonly Bandwidth:int64;readonly AverageBandwidth:int64;
+    readonly Width:int32;readonly Height:int32;readonly Codecs:string;readonly FrameRateMicroHz:int64;readonly ClosedCaptionsNone:bool;
+}
+class Attribute{
+    Name:string;Value:string;Quoted:bool;
+}
+class Attributes{
+    Ok:bool;Items:List<Attribute>;
+}
+class ByteRange{
+    Ok:bool;Length:int64;Offset:int64;
+}
+fn Uint(text:string,max:int64)->int64{
+    const b=text.AsBytes();
+    if(b.Len()<1||b.Len()>19||max<0){return -1;}
+    var n:int64=0;
+    for i in 0..b.Len(){
+        const d=b[i]-48;if(d<0||d>9||d as int64>max){return -1;}
+        if(n>(max-(d as int64))/10){return -1;}n=n*10+(d as int64);
+    }
+    return n;
+}
+fn DecimalUs(text:string)->int64{
+    const parts=text.Split(".");
+    if(parts.Len()<1||parts.Len()>2){return -1;}
+    const whole=Uint(parts.Get(0),9223372036854);
+    if(whole<0){return -1;}
+    var fraction:int64=0;
+    if(parts.Len()==2){
+        const tail=parts.Get(1);
+        if(tail.Len()<1||tail.Len()>6){return -1;}
+        fraction=Uint(tail,999999);
+        if(fraction<0){return -1;}
+        for i in tail.Len()..6{fraction*=10;}
+    }
+    const scaled=whole*1000000;
+    if(fraction>9223372036854775807-scaled){return -1;}
+    return scaled+fraction;
+}
+fn HexDigit(n:int32)->bool{
+    return (n>=48&&n<=57)||(n>=65&&n<=70)||(n>=97&&n<=102);
+}
+// Preserve the raw URI reference; no fetch authority is implied. A later
+// same-origin resolver must separately validate and resolve it. This profile
+// rejects fragments, userinfo, non-HTTP schemes and ambiguous dot paths.
+fn AuthorityOk(authority:string)->bool{
+    const parts=authority.Split(":");
+    if(parts.Len()<1||parts.Len()>2){return false;} // IPv6 literal not in this first profile.
+    const host=parts.Get(0);
+    if(host.Len()<1||host.Len()>253){return false;}
+    for label in host.Split("."){
+        if(label.Len()<1||label.Len()>63||label.StartsWith("-")||label.EndsWith("-")){return false;}
+        for ch in label.AsBytes(){
+            if(!((ch>=48&&ch<=57)||(ch>=65&&ch<=90)||(ch>=97&&ch<=122)||ch==45)){return false;}
+        }
+    }
+    if(parts.Len()==2){const port=Uint(parts.Get(1),65535);if(port<1){return false;}}
+    return true;
+}
+fn UriOk(uri:string)->bool{
+    const b=uri.AsBytes();
+    if(b.Len()<1||b.Len()>2048||uri.StartsWith("//")){return false;}
+    var i:int32=0;
+    while(i<b.Len()){
+        const ch=b[i];
+        if(ch<33||ch>126||ch==35||ch==34||ch==92){return false;}
+        if(ch==37){
+            if(i+2>=b.Len()||!HexDigit(b[i+1])||!HexDigit(b[i+2])){return false;}i+=2;
+        }
+        i+=1;
+    }
+    var path=uri;
+    if(uri.StartsWith("http://")||uri.StartsWith("https://")){
+        var start:int32=7;if(uri.StartsWith("https://")){start=8;}
+        var end=start;
+        while(end<b.Len()&&b[end]!=47&&b[end]!=63){end+=1;}
+        if(end==start){return false;}
+        const authority=b.Slice(start,end).AsString();
+        if(!AuthorityOk(authority)){return false;}
+        path=b.Slice(end,b.Len()).AsString();
+    }else{
+        // Relative path's first component may not look like another URI scheme.
+        const first=uri.Split("/").Get(0).Split("?").Get(0);
+        if(first.Contains(":")){return false;}
+    }
+    const rawPath=path.Split("?").Get(0);
+    const lowered=rawPath.ToLower();
+    if(lowered.Contains("%2e")||lowered.Contains("%2f")||lowered.Contains("%5c")){return false;}
+    for part in rawPath.Split("/"){if(part=="."||part==".."){return false;}}
+    return true;
+}
+fn CodecListOk(value:string)->bool{
+    const parts=value.Split(",");
+    if(parts.Len()<1||parts.Len()>16){return false;}
+    for item in parts{
+        if(item.Len()<1||item.Len()>128){return false;}
+        for ch in item.AsBytes(){
+            if(!((ch>=48&&ch<=57)||(ch>=65&&ch<=90)||(ch>=97&&ch<=122)||ch==45||ch==46)){return false;}
+        }
+    }
+    return true;
+}
+fn AllCodecsSupported(value:string,supported:ReadOnlyList<string>)->bool{
+    if(!CodecListOk(value)||supported.Len()<1||supported.Len()>64){return false;}
+    for codec in value.Split(","){
+        var found=false;
+        for candidate in supported{if(candidate==codec){found=true;}}
+        if(!found){return false;}
+    }
+    return true;
+}
+fn InvalidAttributes()->Attributes{return new Attributes{Ok:false,Items:List.New()};}
+fn ParseAttributes(text:string)->Attributes{
+    const raw=text.AsBytes();
+    if(raw.Len()<1||raw.Len()>4096){return InvalidAttributes();}
+    const result=new Attributes{Ok:true,Items:List.New()};
+    var i:int32=0;
+    while(i<raw.Len()){
+        if(result.Items.Len()>=16){return InvalidAttributes();}
+        const start=i;
+        while(i<raw.Len()&&((raw[i]>=65&&raw[i]<=90)||(raw[i]>=48&&raw[i]<=57)||raw[i]==45)){i+=1;}
+        if(i==start||i>=raw.Len()||raw[i]!=61||i-start>64){return InvalidAttributes();}
+        const key=raw.Slice(start,i).AsString();
+        for j in result.Items{if(j.Name==key){return InvalidAttributes();}}
+        i+=1;if(i>=raw.Len()){return InvalidAttributes();}
+        var quoted=false;var begin=i;var end=i;
+        if(raw[i]==34){
+            quoted=true;i+=1;begin=i;
+            while(i<raw.Len()&&raw[i]!=34){i+=1;}
+            if(i>=raw.Len()){return InvalidAttributes();}
+            end=i;i+=1;
+        }else{
+            while(i<raw.Len()&&raw[i]!=44){
+                if(raw[i]<=32||raw[i]==34){return InvalidAttributes();}i+=1;
+            }
+            end=i;
+        }
+        if(end<=begin||end-begin>2048){return InvalidAttributes();}
+        result.Items.Push(new Attribute{Name:key,Value:raw.Slice(begin,end).AsString(),Quoted:quoted});
+        if(i<raw.Len()){
+            if(raw[i]!=44){return InvalidAttributes();}
+            i+=1;if(i>=raw.Len()){return InvalidAttributes();}
+        }
+    }
+    return result;
+}
+fn BadRange()->ByteRange{return new ByteRange{Ok:false,Length:0,Offset:-1};}
+fn ParseRange(text:string)->ByteRange{
+    const parts=text.Split("@");
+    if(parts.Len()<1||parts.Len()>2){return BadRange();}
+    const length=Uint(parts.Get(0),9223372036854775807);
+    if(length<1){return BadRange();}
+    var offset:int64= -1;
+    if(parts.Len()==2){
+        offset=Uint(parts.Get(1),9223372036854775807);
+        if(offset<0||length>9223372036854775807-offset){return BadRange();}
+    }
+    return new ByteRange{Ok:true,Length:length,Offset:offset};
+}
+fn EmptySegment()->HlsSegment{
+    return new HlsSegment{Ok:false,Uri:"",Sequence:0,DurationUs:0,StartUs:0,DiscontinuitySequence:0,Discontinuity:false,RangeOffset:-1,RangeLength:0,MapUri:"",MapOffset:-1,MapLength:0};
+}
+fn EmptyVariant()->HlsVariant{
+    return new HlsVariant{Ok:false,Uri:"",Bandwidth:0,AverageBandwidth:0,Width:0,Height:0,Codecs:"",FrameRateMicroHz:0,ClosedCaptionsNone:false};
+}
+pub class HlsPlaylist{
+    private ok:bool;private error:string;private kind:int32;
+    private version:int64;private minVersion:int64;private versionSet:bool;
+    private targetUs:int64;private mediaSequence:int64;private sequenceSet:bool;
+    private discontinuitySequence:int64;private currentDiscontinuity:int64;private discontinuitySet:bool;
+    private endList:bool;private playlistType:string;private independent:bool;
+    private durationUs:int64;private pendingDuration:int64;private pendingDiscontinuity:bool;
+    private pendingRangeLength:int64;private pendingRangeOffset:int64;
+    private mapUri:string;private mapLength:int64;private mapOffset:int64;
+    private pendingBandwidth:int64;private pendingAverage:int64;private pendingWidth:int32;private pendingHeight:int32;
+    private pendingCodecs:string;private pendingFrameRate:int64;private pendingCaptionsNone:bool;private captionsMode:int32;
+    private segmentLimit:int32;private variantLimit:int32;
+    private segments:List<HlsSegment>;private variants:List<HlsVariant>;
+
+    pub fn Ok()->bool{return self.ok;}
+    pub fn Error()->string{return self.error;}
+    pub fn IsMaster()->bool{return self.ok&&self.kind==1;}
+    pub fn IsMedia()->bool{return self.ok&&self.kind==2;}
+    pub fn Version()->int64{return self.version;}
+    pub fn TargetDurationUs()->int64{return self.targetUs;}
+    pub fn MediaSequence()->int64{return self.mediaSequence;}
+    pub fn DiscontinuitySequence()->int64{return self.discontinuitySequence;}
+    pub fn DurationUs()->int64{return self.durationUs;}
+    pub fn EndList()->bool{return self.endList;}
+    pub fn PlaylistType()->string{return self.playlistType;}
+    pub fn IndependentSegments()->bool{return self.independent;}
+    pub fn SegmentCount()->int32{return self.segments.Len();}
+    pub fn VariantCount()->int32{return self.variants.Len();}
+    pub fn SegmentAt(i:int32)->HlsSegment{
+        if(i<0||i>=self.segments.Len()){return EmptySegment();}
+        const x=self.segments.Get(i);
+        return new HlsSegment{Ok:true,Uri:x.Uri,Sequence:x.Sequence,DurationUs:x.DurationUs,StartUs:x.StartUs,
+            DiscontinuitySequence:x.DiscontinuitySequence,Discontinuity:x.Discontinuity,RangeOffset:x.RangeOffset,RangeLength:x.RangeLength,
+            MapUri:x.MapUri,MapOffset:x.MapOffset,MapLength:x.MapLength};
+    }
+    pub fn VariantAt(i:int32)->HlsVariant{
+        if(i<0||i>=self.variants.Len()){return EmptyVariant();}
+        const x=self.variants.Get(i);
+        return new HlsVariant{Ok:true,Uri:x.Uri,Bandwidth:x.Bandwidth,AverageBandwidth:x.AverageBandwidth,Width:x.Width,Height:x.Height,Codecs:x.Codecs,FrameRateMicroHz:x.FrameRateMicroHz,ClosedCaptionsNone:x.ClosedCaptionsNone};
+    }
+    // Choose the highest declared peak bandwidth within the caller budget
+    // and optional display dimensions, preserving source order on ties.
+    // No automatic over-budget fallback or unsupported codec inference.
+    pub fn ChooseVariant(maxBandwidth:int64,maxWidth:int32,maxHeight:int32)->int32{
+        if(!self.IsMaster()||maxBandwidth<1||maxWidth<0||maxHeight<0){return -1;}
+        var selected:int32= -1;var best:int64=0;
+        for i in 0..self.variants.Len(){
+            const v=self.variants.Get(i);
+            if(v.Bandwidth<=maxBandwidth&&v.Bandwidth>best&&
+               (maxWidth==0||(v.Width>0&&v.Width<=maxWidth))&&(maxHeight==0||(v.Height>0&&v.Height<=maxHeight))){
+                best=v.Bandwidth;selected=i;
+            }
+        }
+        return selected;
+    }
+    // Actual playback selection must explicitly provide supported codec IDs;
+    // unknown or omitted CODECS are never silently admitted.
+    pub fn ChooseVariantForCodecs(maxBandwidth:int64,maxWidth:int32,maxHeight:int32,supported:ReadOnlyList<string>)->int32{
+        if(!self.IsMaster()||maxBandwidth<1||maxWidth<0||maxHeight<0){return -1;}
+        var selected:int32= -1;var best:int64=0;
+        for i in 0..self.variants.Len(){
+            const v=self.variants.Get(i);
+            if(v.Bandwidth<=maxBandwidth&&v.Bandwidth>best&&AllCodecsSupported(v.Codecs,supported)&&
+               (maxWidth==0||(v.Width>0&&v.Width<=maxWidth))&&(maxHeight==0||(v.Height>0&&v.Height<=maxHeight))){
+                best=v.Bandwidth;selected=i;
+            }
+        }
+        return selected;
+    }
+    fn Fail(code:string)->bool{self.error=code;return false;}
+    fn NeedKind(k:int32)->bool{
+        if(self.kind!=0&&self.kind!=k){return self.Fail("MixedPlaylistKinds");}
+        self.kind=k;return true;
+    }
+    fn NeedVersion(v:int64){if(v>self.minVersion){self.minVersion=v;}}
+    fn SetMap(value:string)->bool{
+        if(!self.NeedKind(2)){return false;}
+        const attrs=ParseAttributes(value);if(!attrs.Ok){return self.Fail("InvalidMapAttributes");}
+        var uri="";var offset:int64= -1;var length:int64=0;
+        for a in attrs.Items{
+            if(a.Name=="URI"&&a.Quoted&&UriOk(a.Value)){uri=a.Value;}
+            else if(a.Name=="BYTERANGE"&&a.Quoted){
+                const r=ParseRange(a.Value);
+                if(!r.Ok||r.Offset<0){return self.Fail("UnsupportedMapRange");}
+                offset=r.Offset;length=r.Length;
+            }else{return self.Fail("UnsupportedMapAttribute");}
+        }
+        if(uri==""){return self.Fail("MissingMapUri");}
+        self.mapUri=uri;self.mapOffset=offset;self.mapLength=length;self.NeedVersion(6);return true;
+    }
+    fn SetVariant(value:string)->bool{
+        if(!self.NeedKind(1)){return false;}
+        if(self.pendingBandwidth>0){return self.Fail("MissingVariantUri");}
+        const attrs=ParseAttributes(value);if(!attrs.Ok){return self.Fail("InvalidVariantAttributes");}
+        var bandwidth:int64=0;var avg:int64=0;var width:int32=0;var height:int32=0;var codecs="";var rate:int64=0;var captionsNone=false;
+        for a in attrs.Items{
+            if(a.Name=="BANDWIDTH"&&!a.Quoted){bandwidth=Uint(a.Value,9223372036854775807);if(bandwidth<1){return self.Fail("InvalidBandwidth");}}
+            else if(a.Name=="AVERAGE-BANDWIDTH"&&!a.Quoted){avg=Uint(a.Value,9223372036854775807);if(avg<1){return self.Fail("InvalidAverageBandwidth");}}
+            else if(a.Name=="RESOLUTION"&&!a.Quoted){
+                const size=a.Value.Split("x");if(size.Len()!=2){return self.Fail("InvalidResolution");}
+                width=Uint(size.Get(0),65535) as int32;height=Uint(size.Get(1),65535) as int32;
+                if(width<1||height<1){return self.Fail("InvalidResolution");}
+            }else if(a.Name=="CODECS"&&a.Quoted&&CodecListOk(a.Value)){codecs=a.Value;}
+            else if(a.Name=="FRAME-RATE"&&!a.Quoted){rate=DecimalUs(a.Value);if(rate<1||rate>1000000000){return self.Fail("InvalidFrameRate");}}
+            else if(a.Name=="CLOSED-CAPTIONS"&&!a.Quoted&&a.Value=="NONE"){captionsNone=true;}
+            else{return self.Fail("UnsupportedVariantAttribute");}
+        }
+        if(bandwidth<1||avg>bandwidth){return self.Fail("InvalidBandwidth");}
+        var mode:int32=1;if(captionsNone){mode=2;}
+        if(self.captionsMode!=0&&self.captionsMode!=mode){return self.Fail("MixedClosedCaptionsNone");}
+        self.captionsMode=mode;self.pendingCaptionsNone=captionsNone;
+        self.pendingBandwidth=bandwidth;self.pendingAverage=avg;self.pendingWidth=width;self.pendingHeight=height;
+        self.pendingCodecs=codecs;self.pendingFrameRate=rate;return true;
+    }
+    fn AddUri(uri:string)->bool{
+        if(!UriOk(uri)){return self.Fail("UnsafeUriReference");}
+        if(self.kind==1){
+            if(self.pendingBandwidth<1||self.variants.Len()>=self.variantLimit){return self.Fail("UnexpectedVariantUriOrLimit");}
+            for v in self.variants{if(v.Uri==uri){return self.Fail("DuplicateVariantUri");}}
+            self.variants.Push(new HlsVariant{Ok:true,Uri:uri,Bandwidth:self.pendingBandwidth,AverageBandwidth:self.pendingAverage,
+                Width:self.pendingWidth,Height:self.pendingHeight,Codecs:self.pendingCodecs,FrameRateMicroHz:self.pendingFrameRate,ClosedCaptionsNone:self.pendingCaptionsNone});
+            self.pendingBandwidth=0;return true;
+        }
+        if(self.kind!=2||self.pendingDuration<1||self.segments.Len()>=self.segmentLimit||self.endList){return self.Fail("UnexpectedSegmentUriOrLimit");}
+        const count=self.segments.Len();
+        if(count as int64>9223372036854775807-self.mediaSequence||self.pendingDuration>9223372036854775807-self.durationUs){return self.Fail("TimelineOverflow");}
+        var offset=self.pendingRangeOffset;const length=self.pendingRangeLength;
+        if(length>0&&offset<0){
+            if(count<1){return self.Fail("MissingImplicitRangeOffset");}
+            const prev=self.segments.Get(count-1);
+            if(prev.Uri!=uri||prev.RangeLength<1||prev.RangeOffset<0||prev.RangeLength>9223372036854775807-prev.RangeOffset){return self.Fail("MissingImplicitRangeOffset");}
+            offset=prev.RangeOffset+prev.RangeLength;
+        }
+        if(length>0&&(offset<0||length>9223372036854775807-offset)){return self.Fail("RangeOverflow");}
+        self.segments.Push(new HlsSegment{Ok:true,Uri:uri,Sequence:self.mediaSequence+(count as int64),DurationUs:self.pendingDuration,
+            StartUs:self.durationUs,DiscontinuitySequence:self.currentDiscontinuity,Discontinuity:self.pendingDiscontinuity,
+            RangeOffset:offset,RangeLength:length,MapUri:self.mapUri,MapOffset:self.mapOffset,MapLength:self.mapLength});
+        self.durationUs+=self.pendingDuration;self.pendingDuration=0;self.pendingDiscontinuity=false;
+        self.pendingRangeLength=0;self.pendingRangeOffset= -1;return true;
+    }
+    fn Line(line:string)->bool{
+        if(line==""){return true;}
+        if(!line.StartsWith("#")){return self.AddUri(line);}
+        if(!line.StartsWith("#EXT")){return true;} // ordinary comment
+        if(self.endList){return self.Fail("TagAfterEndList");}
+        if(self.pendingBandwidth>0){return self.Fail("MissingVariantUri");}
+        if(line=="#EXT-X-INDEPENDENT-SEGMENTS"){
+            if(self.independent){return self.Fail("DuplicateIndependentSegments");}
+            self.independent=true;return true;
+        }
+        const colon=line.IndexOf(":");
+        var tag=line;var value="";
+        if(colon>=0){tag=line.Substr(0,colon);value=line.Substr(colon+1,line.Len()-colon-1);}
+        if(tag=="#EXT-X-VERSION"){
+            if(self.versionSet){return self.Fail("DuplicateVersion");}
+            const n=Uint(value,7);if(n<1){return self.Fail("UnsupportedPlaylistVersion");}
+            self.version=n;self.versionSet=true;return true;
+        }
+        if(tag=="#EXT-X-STREAM-INF"){return self.SetVariant(value);}
+        if(tag=="#EXT-X-SESSION-KEY"||tag=="#EXT-X-KEY"){
+            if(tag=="#EXT-X-KEY"&&value=="METHOD=NONE"){return self.NeedKind(2);}
+            return self.Fail("EncryptionUnsupported");
+        }
+        if(tag=="#EXT-X-TARGETDURATION"){
+            if(!self.NeedKind(2)){return false;}if(self.targetUs>0){return self.Fail("DuplicateTargetDuration");}
+            const n=Uint(value,9223372036854);if(n<1){return self.Fail("InvalidTargetDuration");}
+            self.targetUs=n*1000000;return true;
+        }
+        if(tag=="#EXT-X-MEDIA-SEQUENCE"||tag=="#EXT-X-DISCONTINUITY-SEQUENCE"){
+            if(!self.NeedKind(2)){return false;}
+            if(self.segments.Len()>0||self.pendingDiscontinuity||self.pendingDuration>0){return self.Fail("LateSequence");}
+            const n=Uint(value,9223372036854775807);if(n<0){return self.Fail("InvalidSequence");}
+            if(tag=="#EXT-X-MEDIA-SEQUENCE"){
+                if(self.sequenceSet){return self.Fail("DuplicateSequence");}
+                self.sequenceSet=true;self.mediaSequence=n;
+            }else{
+                if(self.discontinuitySet){return self.Fail("DuplicateSequence");}
+                self.discontinuitySet=true;self.discontinuitySequence=n;self.currentDiscontinuity=n;
+            }
+            return true;
+        }
+        if(tag=="#EXTINF"){
+            if(!self.NeedKind(2)){return false;}
+            if(self.pendingDuration>0){return self.Fail("MissingSegmentUri");}
+            const comma=value.IndexOf(",");if(comma<1){return self.Fail("InvalidDuration");}
+            const duration=value.Substr(0,comma);const n=DecimalUs(duration);
+            if(n<1){return self.Fail("InvalidDuration");}
+            self.pendingDuration=n;if(duration.Contains(".")){self.NeedVersion(3);}return true;
+        }
+        if(tag=="#EXT-X-BYTERANGE"){
+            if(!self.NeedKind(2)){return false;}
+            if(self.pendingRangeLength>0){return self.Fail("DuplicateRange");}
+            const r=ParseRange(value);if(!r.Ok){return self.Fail("InvalidRange");}
+            self.pendingRangeLength=r.Length;self.pendingRangeOffset=r.Offset;self.NeedVersion(4);return true;
+        }
+        if(tag=="#EXT-X-MAP"){return self.SetMap(value);}
+        if(tag=="#EXT-X-PLAYLIST-TYPE"){
+            if(!self.NeedKind(2)){return false;}
+            if(self.playlistType!=""||(value!="VOD"&&value!="EVENT")){return self.Fail("InvalidPlaylistType");}
+            self.playlistType=value;return true;
+        }
+        if(line=="#EXT-X-DISCONTINUITY"){
+            if(!self.NeedKind(2)){return false;}
+            if(self.pendingDiscontinuity||self.currentDiscontinuity==9223372036854775807){return self.Fail("InvalidDiscontinuity");}
+            self.pendingDiscontinuity=true;self.currentDiscontinuity+=1;return true;
+        }
+        if(line=="#EXT-X-ENDLIST"){
+            if(!self.NeedKind(2)){return false;}
+            if(self.pendingDuration>0||self.pendingDiscontinuity||self.pendingRangeLength>0){return self.Fail("UnfinishedSegment");}
+            self.endList=true;return true;
+        }
+        return self.Fail("UnsupportedTag");
+    }
+    fn Complete()->bool{
+        if(self.version<self.minVersion){return self.Fail("PlaylistVersionTooLow");}
+        if(self.kind==1){
+            if(self.pendingBandwidth>0||self.variants.Len()<1){return self.Fail("UnfinishedMasterPlaylist");}
+        }else if(self.kind==2){
+            if(self.segments.Len()<1||self.targetUs<1||self.pendingDuration>0||self.pendingRangeLength>0||self.pendingDiscontinuity){return self.Fail("UnfinishedMediaPlaylist");}
+            if(self.playlistType=="VOD"&&!self.endList){return self.Fail("VodWithoutEndList");}
+            for s in self.segments{
+                // nearest-second duration must not exceed target duration.
+                if(s.DurationUs>self.targetUs&&s.DurationUs-self.targetUs>=500000){return self.Fail("SegmentExceedsTargetDuration");}
+            }
+        }else{return self.Fail("EmptyPlaylist");}
+        self.ok=true;return true;
+    }
+}
+fn NewPlaylist(segmentLimit:int32,variantLimit:int32)->HlsPlaylist{
+    return new HlsPlaylist{ok:false,error:"",kind:0,version:1,minVersion:1,versionSet:false,targetUs:0,mediaSequence:0,sequenceSet:false,
+        discontinuitySequence:0,currentDiscontinuity:0,discontinuitySet:false,endList:false,playlistType:"",independent:false,
+        durationUs:0,pendingDuration:0,pendingDiscontinuity:false,pendingRangeLength:0,pendingRangeOffset:-1,mapUri:"",mapLength:0,mapOffset:-1,
+        pendingBandwidth:0,pendingAverage:0,pendingWidth:0,pendingHeight:0,pendingCodecs:"",pendingFrameRate:0,pendingCaptionsNone:false,captionsMode:0,
+        segmentLimit:segmentLimit,variantLimit:variantLimit,segments:List.New(),variants:List.New()};
+}
+fn Reject(code:string)->HlsPlaylist{const p=NewPlaylist(0,0);p.error=code;return p;}
+
+// Valid UTF-8 byte input, mandatory first EXTM3U line and terminal newline,
+// LF or CRLF. Bounded per-line and total input, entries and attribute count.
+// Failed parsing publishes no partial playlist or URI selection.
+pub fn ParseHls(raw:bytes,maxBytes:int32,maxSegments:int32,maxVariants:int32)->HlsPlaylist{
+    if(maxBytes<1||maxBytes>1048576||raw.Len()<8||raw.Len()>maxBytes||maxSegments<1||maxSegments>4096||maxVariants<1||maxVariants>256){return Reject("PlaylistLimit");}
+    if(Utf8.first_error(raw)>=0){return Reject("InvalidUtf8");}
+    var scalarAt:int32=0;
+    while(scalarAt<raw.Len()){
+        const scalar=Utf8.read(raw,scalarAt);
+        if(scalar.size<=0||(scalar.point>=128&&scalar.point<=159)){return Reject("InvalidControlCharacter");}
+        scalarAt+=scalar.size;
+    }
+    if(raw[0]==239&&raw[1]==187&&raw[2]==191){return Reject("ByteOrderMark");}
+    const parsed=NewPlaylist(maxSegments,maxVariants);
+    var start:int32=0;var i:int32=0;var lines:int32=0;
+    while(i<raw.Len()){
+        const ch=raw[i];
+        if(ch==10){
+            var end=i;if(i>start&&raw[i-1]==13){end-=1;}
+            if(end-start>4096||lines>=8192){return Reject("LineLimit");}
+            const line=raw.Slice(start,end).AsString();
+            if(lines==0){if(line!="#EXTM3U"){return Reject("MissingHeader");}}
+            else if(!parsed.Line(line)){return Reject(parsed.Error());}
+            lines+=1;start=i+1;
+        }else if(ch==13){
+            if(i+1>=raw.Len()||raw[i+1]!=10){return Reject("InvalidLineEnding");}
+        }else if(ch<32||ch==127){return Reject("InvalidControlCharacter");}
+        if(i-start>4096){return Reject("LineLimit");}
+        i+=1;
+    }
+    if(start!=raw.Len()){return Reject("MissingTerminalNewline");}
+    if(!parsed.Complete()){return Reject(parsed.Error());}
+    return parsed;
+}

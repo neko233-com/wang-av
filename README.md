@@ -87,3 +87,7 @@ No runtime external codec or system toolchain. See [actual verification](docs/We
 ## VP8 DC-only source checkpoint
 
 `Av.EncodeVp8KeyframeDcYuv420` creates genuine independent visible VP8 version-0 keyframes from bounded 8-bit I420 input; it is deliberately low-detail (DC-only, no AC/inter filtering). See [scope, API, independent verification and provenance](docs/Vp8Dc.md). The original v0.4.0 tag remains pre-encoded VP8 mux only.
+
+## Bounded HLS manifest source stage
+
+`Av.ParseHls` parses strict bounded master/media playlist metadata, exact integer microsecond timing, sequence/discontinuity/byte ranges/map and explicit codec-qualified variant selection. No URI fetch, encryption/DRM, adaptive measurement or complete playback claim. See [HLS scope and verification](docs/Hls.md) and [capability matrix](docs/MediaCapabilities.md).
