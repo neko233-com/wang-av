@@ -149,7 +149,7 @@ VP9/AV1/帧间编码，不验证全部熵编码。调用方必须提供真实压
 
 ## 可选独立 VP8 + 调用方预编码 Opus 有限 WebM 封装（开发源码）
 
-独立 [avmux](avmux/README.md) 使用稳定 AV0.8 与 Audio0.9，不改变根包依赖。明确 mapping0、preSkip、尾部裁剪及音视频精确40ms对齐，共享有限 EBML 检查写入与 Opus 包结构验证。实际3项三种模式全通过，独立解码真实956B WebM 的视频与 PCM 精确一致。不宣称 PCM→Opus 编码、通用解码/播放器/跳转、RTMP 音频或直播。稳定 [avmux-v0.1.0](https://github.com/neko233-com/wang-av/releases/tag/avmux-v0.1.0)，精确52b9e81a，独立实际安装标签，严格755/42零诊断，三种模式各1项通过及真实 marker（[独立示例](avmux/examples/installed-v010/README.md)）；根包 Latest AV0.8 不变。
+独立 [avmux](avmux/README.md) 使用稳定 AV0.8 与 Audio0.9，不改变根包依赖。明确 mapping0、preSkip、尾部裁剪及音视频精确40ms对齐，共享有限 EBML 检查写入与 Opus 包结构验证。实际3项三种模式全通过，独立解码真实956B WebM 的视频与 PCM 精确一致。不宣称 PCM→Opus 编码、通用解码/播放器/跳转、RTMP 音频或直播。稳定 [avmux-v0.1.0](https://github.com/neko233-com/wang-av/releases/tag/avmux-v0.1.0)，精确52b9e81a，独立实际安装标签，严格755/42零诊断，三种模式各1项通过及真实 marker（[独立示例](avmux/examples/installed-v010/README.md)）；avmux 发布时根包 Latest AV0.8 不变。
 
 ### 开发源码：单轨 fMP4 初始化元数据
 
@@ -162,3 +162,5 @@ VP9/AV1/帧间编码，不验证全部熵编码。调用方必须提供真实压
 ## 根包 0.9.0 候选版本
 
 统一新增范围：有界 HLS 媒体清单游标、单轨自包含空样本表 fMP4 init 元数据/明确不透明样本条目标识、无舍入整型时长换算、同一 init 的顺序片段轨道时钟。PrepareFinish 后由调用方执行唯一 Cursor.Ack，再检查实际 LastAck 回执 CommitPrepared；失败前缀必须丢弃，不宣称跨 owner 原子事务。可选 Streaming0.3 本地 HLS map/range/样本验证另行保留，非根包传输能力。实际官方 Wang1.0.11 CWANG=0 Mac ARM64 严格467/24零诊断，22文件64项，三种执行模式共192次全部通过，原精确根依赖锁不变。[聚合回执](docs/Av090AggregateReceipt.json)。独立实际安装不可变新标签的代表性验证通过后才发布；原稳定 AV0.8 与 AVMux0.1/streaming/secure 标签及依赖锁不改动。无通用 HLS/MP4、编解码、重排帧、DRM、设备或外部直播声明，开发独立样本验证工具非运行时依赖。
+
+稳定 [v0.9.0](https://github.com/neko233-com/wang-av/releases/tag/v0.9.0)，精确提交 `a2b4a19453da71dc7c1783e871e22db100ddb17a`，打标签后实际独立安装，严格469/25零诊断，代表性用例三种模式各1项与真实 marker 全部通过；精确官方锁与69个根包文件实际校验。[独立安装示例](examples/installed-v090/README.md)。原 AV0.8 和各独立组件标签及依赖锁保持不变。

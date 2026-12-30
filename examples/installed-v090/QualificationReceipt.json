@@ -1,0 +1,81 @@
+{
+  "installStderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "installStdoutSha256": "1a4c1556c9496246bd00425e50339a477486beca7f2f629aa3470f130262ac7a",
+  "installedGenerations": [
+    {
+      "commit": "a2b4a19453da71dc7c1783e871e22db100ddb17a",
+      "generation": "be5323b4b04f32a911cd8ba10c58ae13faa9fe10b9abc239e8eea7ad44e2826f",
+      "tree": "706676dab6c85e0d64166e4d9b0343de7fe26bcd"
+    },
+    {
+      "commit": "773cb30ac82968053c8108b3193bffce6f522b84",
+      "generation": "be6779fd758a5cae20b10ac1bf16be76f93ef8eefc5ef94dae52e2e3c49a4729",
+      "tree": "72bd2e48c1b635ea05495c81d2d1c179a5a4d806"
+    },
+    {
+      "commit": "e5fda831df8bcdfb8f518cdf58fb2223ad042fce",
+      "generation": "f277c377680d3021395dd87cd313d0e9556ebfdc5920091d9980950a08d2012e",
+      "tree": "1a909979837d2c9de88f30d655c4e4b7edc52693"
+    }
+  ],
+  "installedProductFiles": 69,
+  "installedProductReadsetSha256": "949f64a274610714e900f7b381d613e8770c5d6db179ef3425ec4dd1ccdfdbe8",
+  "records": [
+    {
+      "exit": 0,
+      "name": "locked",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "1a4c1556c9496246bd00425e50339a477486beca7f2f629aa3470f130262ac7a"
+    },
+    {
+      "exit": 0,
+      "name": "strict",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "9a1ab3138380de5da1a506a1cc78a50ef9fcb584901654d81b005474f32c61a5"
+    },
+    {
+      "exit": 0,
+      "name": "source",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "be0db95b2c37302121f1bb22a36f245eedd17953c1731135e0ca8529adac2d80"
+    },
+    {
+      "exit": 0,
+      "name": "wbc",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "3c6bd4ea275ea21103713a59417efcb1eeeb621f05c37c29b8a35df156654434"
+    },
+    {
+      "exit": 0,
+      "name": "native",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "9b36cfac5cf73dec6de76b78870c746da1d6db2260391c652cac2e867516b34e"
+    },
+    {
+      "exit": 0,
+      "name": "marker",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "c1e1ba1fa0f70e026fcb1d4723c581972689157a9d63c43c83c71ffc111592ae"
+    }
+  ],
+  "scope": "independent exact AV0.9 immutable tag installed, synthetic two high-DTS one-sample fragments and explicit HLS receipt clock, no codec/transport or cross-owner atomicity",
+  "source": {
+    "Main.wang": "910db7b9e3883ea48f768a1e9433d0f5f0867bc449eff1149e7edc85f80fa294",
+    "wang-toolchain.toml": "393ee1301547e9c5fb952f9daa9531eef91db7ae57c2796e5238b7bf45282af3",
+    "wang.lock": "5d4d5cf275c182654164f060791d235ca993126749079d8d5e491ae840b3c207",
+    "wang.toml": "0f874ba86df6dbb031015220a926e4fa692c3643a36e506f25e6f5a6cc563a43"
+  },
+  "strict": {
+    "diagnostics": [],
+    "format": "wang-check/1",
+    "functions": 469,
+    "modules": 25,
+    "ok": true,
+    "ownership": "strict"
+  },
+  "totals": {
+    "native": 1,
+    "source": 1,
+    "wbc": 1
+  }
+}
