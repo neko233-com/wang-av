@@ -1,0 +1,38 @@
+import "../src/Mov.wang" as Mov;
+import Binary;
+
+fn Fixture()->[bytes]{
+    const a=Crypto.HexDecodeBytes("ff0000ff00ff00800000ff00ffffffff000000ff0a141e80");
+    const b=Crypto.HexDecodeBytes("112233ff445566ff778899ffaabbccffddeeffff000000ff");
+    const c=Bytes.New(24);return [a,b,c];
+}
+
+@Test
+fn ExactTableTimingAndTopDownOpaqueArgb(){
+    const result=Mov.EncodeMovArgb32(Fixture(),3,2,30000,1001,0x204060,707);
+    Assert(result.Ok);AssertEq(result.Data.Len(),707);AssertEq(result.FrameCount,3);
+    const d=result.Data;
+    AssertEq(d.Slice(4,8).AsString(),"ftyp");AssertEq(d.Slice(8,12).AsString(),"qt  ");
+    AssertEq(Binary.read_be(d,20,4),607);AssertEq(d.Slice(24,28).AsString(),"moov");
+    AssertEq(Binary.read_be(d,48,4),30000);AssertEq(Binary.read_be(d,52,4),3003);
+    AssertEq(Binary.read_be(d,264,4),30000);AssertEq(Binary.read_be(d,268,4),3003);
+    AssertEq(d.Slice(453,457).AsString(),"raw ");AssertEq(Binary.read_be(d,481,2),3);AssertEq(Binary.read_be(d,483,2),2);AssertEq(Binary.read_be(d,531,2),32);
+    AssertEq(Binary.read_be(d,551,4),3);AssertEq(Binary.read_be(d,555,4),1001);
+    AssertEq(Binary.read_be(d,575,4),1);AssertEq(Binary.read_be(d,579,4),3);AssertEq(Binary.read_be(d,583,4),1);
+    AssertEq(Binary.read_be(d,599,4),24);AssertEq(Binary.read_be(d,603,4),3);AssertEq(Binary.read_be(d,623,4),635);
+    AssertEq(Binary.read_be(d,627,4),80);AssertEq(d.Slice(631,635).AsString(),"mdat");
+    AssertEq(Crypto.HexEncode(d.Slice(635,659)),"ffff0000ff10a030ff204060ffffffffff000000ff152a3f");
+}
+
+@Test
+fn RejectsInvalidInputsBeforeAnyOutput(){
+    const frames=Fixture();const tooSmall=Mov.EncodeMovArgb32(frames,3,2,30000,1001,0x204060,706);Assert(!tooSmall.Ok);AssertEq(tooSmall.Error,"OutputLimit");AssertEq(tooSmall.Data.Len(),0);
+    Assert(!Mov.EncodeMovArgb32(frames,0,2,30,1,0,707).Ok);
+    Assert(!Mov.EncodeMovArgb32(frames,3,2,0,1,0,707).Ok);
+    Assert(!Mov.EncodeMovArgb32(frames,3,2,1,0,0,707).Ok);
+    Assert(!Mov.EncodeMovArgb32(frames,3,2,30,1,16777216,707).Ok);
+    Assert(!Mov.EncodeMovArgb32(frames,32767,32767,30,1,0,707).Ok);
+    const duration=Mov.EncodeMovArgb32(frames,3,2,1,2147483647,0,707);Assert(!duration.Ok);AssertEq(duration.Error,"DurationOutOfRange");AssertEq(duration.Data.Len(),0);
+    const wrong=Mov.EncodeMovArgb32([Bytes.New(23)],3,2,30,1,0,707);Assert(!wrong.Ok);AssertEq(wrong.Error,"InvalidFrameLength");AssertEq(wrong.Data.Len(),0);
+    const reduced=Mov.EncodeMovArgb32(frames,3,2,2147483647,2147483647,0,707);Assert(reduced.Ok);AssertEq(Binary.read_be(reduced.Data,48,4),1);AssertEq(Binary.read_be(reduced.Data,52,4),3);
+}

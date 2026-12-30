@@ -1,0 +1,124 @@
+// One self-contained QuickTime movie, opaque ARGB32 raw video, constant rate.
+// The caller owns top-down contiguous straight-alpha RGBA8 frames and an
+// explicit RGB matte and output-byte budget. No file I/O or native codec.
+import Binary;
+
+pub class MovEncoded {
+    Ok: bool;
+    Error: string;
+    Data: bytes;
+    Width: int32;
+    Height: int32;
+    FrameCount: int32;
+    FpsNumerator: int32;
+    FpsDenominator: int32;
+}
+
+fn Rejected(code:string)->MovEncoded {
+    return new MovEncoded{Ok:false,Error:code,Data:Bytes.New(0),Width:0,Height:0,FrameCount:0,FpsNumerator:0,FpsDenominator:0};
+}
+
+// QuickTime atom header (size includes this eight-byte header), big endian.
+fn Atom(data:bytes,at:int32,size:int64,tag:int64) {
+    Binary.write_be(data,at,4,size);
+    Binary.write_be(data,at+4,4,tag);
+}
+
+fn IdentityMatrix(data:bytes,at:int32) {
+    Binary.write_be(data,at,4,0x00010000);
+    Binary.write_be(data,at+16,4,0x00010000);
+    Binary.write_be(data,at+32,4,0x40000000);
+}
+
+pub fn EncodeMovArgb32(frames:[bytes],width:int32,height:int32,fpsNumerator:int32,fpsDenominator:int32,matteRgb:int64,maxOutputBytes:int32)->MovEncoded {
+    // Same signed display-dimension envelope as classic AVI; byte carrier is
+    // int32-sized. One chunk has identical sample sizes, so no per-frame table.
+    if(width<1||height<1||width>32767||height>32767||frames.Len()<1){return Rejected("InvalidDimensionsOrFrameCount");}
+    if(fpsNumerator<1||fpsDenominator<1){return Rejected("InvalidFrameRate");}
+    if(matteRgb<0||matteRgb>16777215){return Rejected("InvalidMatte");}
+    const header:int64=635; // ftyp20 + moov607 + mdat header8
+    if((maxOutputBytes as int64)<header){return Rejected("OutputLimit");}
+    const frameBytes:int64=(width as int64)*(height as int64)*4;
+    if(frameBytes>2147483647){return Rejected("InputFrameLimit");}
+    const count:int64=frames.Len() as int64;
+    if(count>(maxOutputBytes as int64-header)/frameBytes){return Rejected("OutputLimit");}
+    // Movie and media share an exact rational timebase. Reduce first so an
+    // equivalent oversized ratio does not unnecessarily exhaust v0 duration.
+    var a:int64=fpsNumerator as int64;var b:int64=fpsDenominator as int64;
+    while(b>0){const rem:int64=a%b;a=b;b=rem;}
+    const timeScale:int64=(fpsNumerator as int64)/a;
+    const sampleDelta:int64=(fpsDenominator as int64)/a;
+    if(count>4294967295/sampleDelta){return Rejected("DurationOutOfRange");}
+    const duration:int64=count*sampleDelta;
+    for i in 0..frames.Len(){if(frames.Get(i).Len() as int64!=frameBytes){return Rejected("InvalidFrameLength");}}
+    const mediaBytes:int64=count*frameBytes;
+    const total:int64=header+mediaBytes;
+    const out=Bytes.New(total as int32);
+
+    // Deterministic fast-start file: one QT ftyp, complete moov, one mdat.
+    Atom(out,0,20,0x66747970); // ftyp
+    Binary.write_be(out,8,4,0x71742020); // qt  , minor version zero
+    Binary.write_be(out,16,4,0x71742020); // compatible brand qt
+    Atom(out,20,607,0x6d6f6f76); // moov
+    Atom(out,28,108,0x6d766864); // mvhd v0, zero creation/modification time
+    Binary.write_be(out,48,4,timeScale);Binary.write_be(out,52,4,duration);
+    Binary.write_be(out,56,4,0x00010000); // normal playback rate; no audio volume
+    IdentityMatrix(out,72);Binary.write_be(out,132,4,2); // next track ID
+    Atom(out,136,491,0x7472616b); // trak
+    Atom(out,144,92,0x746b6864); // tkhd v0
+    Binary.write_be(out,152,4,7); // enabled, in movie, in preview
+    Binary.write_be(out,164,4,1);Binary.write_be(out,172,4,duration);
+    IdentityMatrix(out,192);
+    Binary.write_be(out,228,4,(width as int64)*65536);
+    Binary.write_be(out,232,4,(height as int64)*65536);
+    Atom(out,236,391,0x6d646961); // mdia
+    Atom(out,244,32,0x6d646864); // mdhd v0
+    Binary.write_be(out,264,4,timeScale);Binary.write_be(out,268,4,duration);
+    Atom(out,276,43,0x68646c72); // hdlr, QuickTime media handler
+    Binary.write_be(out,288,4,0x6d686c72);Binary.write_be(out,292,4,0x76696465);
+    out[308]=10;Binary.write_be(out,309,4,0x57616e67);Binary.write_be(out,313,4,0x20566964);Binary.write_be(out,317,2,0x656f); // Wang Video
+    Atom(out,319,308,0x6d696e66); // minf
+    Atom(out,327,20,0x766d6864);Binary.write_be(out,335,4,1); // vmhd
+    Atom(out,347,42,0x68646c72); // hdlr, QuickTime data handler
+    Binary.write_be(out,359,4,0x64686c72);Binary.write_be(out,363,4,0x616c6973);
+    out[379]=9;Binary.write_be(out,380,4,0x57616e67);Binary.write_be(out,384,4,0x20446174);out[388]=97; // Wang Data
+    Atom(out,389,36,0x64696e66); // dinf
+    Atom(out,397,28,0x64726566);Binary.write_be(out,409,4,1); // dref one entry
+    Atom(out,413,12,0x616c6973);Binary.write_be(out,421,4,1); // alis, self contained
+    Atom(out,425,202,0x7374626c); // stbl
+    Atom(out,433,102,0x73747364);Binary.write_be(out,445,4,1); // stsd one description
+    Atom(out,449,86,0x72617720); // raw  (uncompressed RGB, not H.264)
+    Binary.write_be(out,463,2,1); // data reference index
+    Binary.write_be(out,481,2,width as int64);Binary.write_be(out,483,2,height as int64);
+    Binary.write_be(out,485,4,0x00480000);Binary.write_be(out,489,4,0x00480000); // 72 DPI fixed point
+    Binary.write_be(out,497,2,1); // one frame per sample
+    out[499]=13;Binary.write_be(out,500,4,0x57616e67);Binary.write_be(out,504,4,0x20526177);Binary.write_be(out,508,4,0x20415247);out[512]=66; // Wang Raw ARGB
+    Binary.write_be(out,531,2,32);Binary.write_be(out,533,2,65535); // ARGB32, no color table
+    Atom(out,535,24,0x73747473); // stts
+    Binary.write_be(out,547,4,1);Binary.write_be(out,551,4,count);Binary.write_be(out,555,4,sampleDelta);
+    Atom(out,559,28,0x73747363); // stsc, one chunk all samples
+    Binary.write_be(out,571,4,1);Binary.write_be(out,575,4,1);Binary.write_be(out,579,4,count);Binary.write_be(out,583,4,1);
+    Atom(out,587,20,0x7374737a); // stsz, constant sample size
+    Binary.write_be(out,599,4,frameBytes);Binary.write_be(out,603,4,count);
+    Atom(out,607,20,0x7374636f); // stco, absolute file offset
+    Binary.write_be(out,619,4,1);Binary.write_be(out,623,4,header);
+    Atom(out,627,mediaBytes+8,0x6d646174); // mdat
+    // All samples are keyframes (no stss needed); no inter-frame prediction.
+    // ARGB32 scan lines are naturally even-byte aligned. Preserve top-left
+    // orientation; alpha is explicitly composited and made opaque.
+    const matteR:int64=(matteRgb/65536)%256;const matteG:int64=(matteRgb/256)%256;const matteB:int64=matteRgb%256;
+    for i in 0..frames.Len(){
+        const frame=frames.Get(i);const destStart:int64=header+(i as int64)*frameBytes;
+        var source:int32=0;
+        while(source<(frameBytes as int32)){
+            const dest:int32=(destStart+(source as int64)) as int32;
+            const alpha:int64=frame[source+3] as int64;const opposite:int64=255-alpha;
+            out[dest]=255;
+            out[dest+1]=(((frame[source] as int64)*alpha+matteR*opposite+127)/255) as int32;
+            out[dest+2]=(((frame[source+1] as int64)*alpha+matteG*opposite+127)/255) as int32;
+            out[dest+3]=(((frame[source+2] as int64)*alpha+matteB*opposite+127)/255) as int32;
+            source+=4;
+        }
+    }
+    return new MovEncoded{Ok:true,Error:"",Data:out,Width:width,Height:height,FrameCount:frames.Len(),FpsNumerator:fpsNumerator,FpsDenominator:fpsDenominator};
+}

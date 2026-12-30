@@ -55,3 +55,19 @@ its source check failed on the canonical Binary builtin and missing cold typed
 ByteCodec Git cache. No old compiler compatibility claim. The generated 7×5 input
 and current official-compiler qualification remain pending 1.0.11; materialize
 exact locked dependencies without updating pins, and verify lock bytes before/after.
+
+## Raw QuickTime MOV export
+
+`Av.EncodeMovArgb32(frames,width,height,fpsNumerator,fpsDenominator,matteRgb,maxOutputBytes)`
+accepts exact top-down straight RGBA8 frame buffers, nonzero dimensions,
+positive rational constant frame rate, explicit 0xRRGGBB matte and output budget.
+Returns MovEncoded Ok/Error/Data and dimensions, frame count/rate. It writes a
+genuine self-contained QuickTime raw video sample track with ftyp/moov/mdat,
+stsd/stts/stsc/stsz/stco, opaque top-down ARGB32 samples and exact reduced
+integer-rational timing, with straight-alpha matte compositing. All lengths,
+duration, dimensions and output capacity checked before full output allocation.
+No audio, H.264, HEVC, VP8 or other compression/encoding claim. No runtime
+external codec, C toolchain or filesystem writes. Requires exact Wang 1.0.11
+(`v1.0.11`), declared in `wang-toolchain.toml`; no older fallback.
+
+See [MOV verification](docs/MovVerification.md).

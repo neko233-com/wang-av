@@ -3,6 +3,7 @@
 
 import ByteCodec;
 import Binary;
+import "./Mov.wang" as Mov;
 
 pub class WavInfo {
     Ok: bool;
@@ -777,4 +778,9 @@ pub fn EncodeAviRgb24(frames:[bytes],width:int32,height:int32,fpsNumerator:int32
         Binary.write_le(out,(entry+12) as int32,4,payload);
     }
     return new AviEncoded{Ok:true,Error:"",Data:out,Width:width,Height:height,FrameCount:frames.Len(),FpsNumerator:fpsNumerator,FpsDenominator:fpsDenominator};
+}
+
+// Self-contained constant-rate raw ARGB32 video, explicit matte and budget.
+pub fn EncodeMovArgb32(frames:[bytes],width:int32,height:int32,fpsNumerator:int32,fpsDenominator:int32,matteRgb:int64,maxOutputBytes:int32)->Mov.MovEncoded {
+    return Mov.EncodeMovArgb32(frames,width,height,fpsNumerator,fpsDenominator,matteRgb,maxOutputBytes);
 }

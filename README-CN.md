@@ -42,3 +42,13 @@ Current canonical source entry `src/Av.wang`; exact v3 lock ByteCodec e5fda831 a
 Binary 及 ByteCodec 冷缓存缺失而失败；不宣称旧版兼容。7×5 实际生成和当前正式编译器验证
 等待 1.0.11 发布，届时仅物化现有精确锁定依赖，不更新依赖 pin，并校验锁文件字节不变。
 FFmpeg 仅用于测试，不是运行依赖。
+
+## 原始 QuickTime MOV 导出
+
+`Av.EncodeMovArgb32(frames,width,height,fpsNumerator,fpsDenominator,matteRgb,maxOutputBytes)`
+接受逐帧自顶向下直通 RGBA8、正有理帧率、显式 0xRRGGBB 背景色与输出预算，
+返回 Ok/Error/Data、尺寸、帧数和帧率。生成真实 QuickTime 原始视频轨，
+包含完整样本表、精确有理时间轴和合成背景后的不透明 ARGB32 像素。
+分配输出前检查尺寸、帧长度、时长和预算。无音轨，不宣称 H.264/HEVC/VP8
+或其他压缩编码。纯 Wang，不依赖外部运行时编解码器或 C 工具链，要求 Wang 1.0.11。
+见 [验证记录](docs/MovVerification.md)。
