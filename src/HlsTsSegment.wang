@@ -1,0 +1,136 @@
+// One bounded, independently framed TS body per exact selected HLS lease.
+// Payload/metadata are provisional until exact TS Finish and caller sole Ack.
+// No transport, media-duration/PTS inference, cross-segment CC or codec.
+import "./HlsCursor.wang" as Hls;
+import "./MpegTs.wang" as Ts;
+const Limit:int64=9223372036854775807;
+pub class SegmentEvent{readonly Ok:bool;readonly Error:string;readonly Kind:int32;readonly Consumed:int32;}
+fn Event(ok:bool,e:string,k:int32,n:int32)->SegmentEvent{return new SegmentEvent{Ok:ok,Error:e,Kind:k,Consumed:n};}
+pub class SegmentPacket{
+    readonly Ok:bool;readonly Error:string;readonly Epoch:int64;readonly Sequence:int64;readonly Attempt:int32;
+    readonly Index:int32;readonly PacketOffset:int64;readonly ResourcePacketOffset:int64;readonly DiscontinuitySequence:int64;
+    readonly Pid:int32;readonly Counter:int32;readonly Start:bool;readonly PayloadBytes:int32;readonly RandomAccess:bool;readonly Pcr27Mhz:int64;
+    readonly PesStreamId:int32;readonly Pts90Khz:int64;readonly Dts90Khz:int64;readonly EsPayloadBytes:int32;
+    readonly PesPacketLength:int32;readonly PesRemaining:int32;readonly HasSpan:bool;readonly PesOffset:int64;readonly Data:bytes;
+    readonly ProgramNumber:int32;readonly ProgramMapPid:int32;readonly ClockPid:int32;readonly StreamCount:int32;
+}
+fn BadPacket(e:string)->SegmentPacket{return new SegmentPacket{Ok:false,Error:e,Epoch:0,Sequence:0,Attempt:0,Index:-1,PacketOffset:-1,ResourcePacketOffset:-1,DiscontinuitySequence:0,Pid:0,Counter:0,Start:false,PayloadBytes:0,RandomAccess:false,Pcr27Mhz:-1,PesStreamId:0,Pts90Khz:-1,Dts90Khz:-1,EsPayloadBytes:0,PesPacketLength:-1,PesRemaining:-2,HasSpan:false,PesOffset:-1,Data:Bytes.New(0),ProgramNumber:0,ProgramMapPid:-1,ClockPid:-1,StreamCount:0};}
+pub class SelectedStream{
+    readonly Ok:bool;readonly Epoch:int64;readonly Sequence:int64;readonly Attempt:int32;readonly Pid:int32;readonly StreamType:int32;
+}
+fn BadStream()->SelectedStream{return new SelectedStream{Ok:false,Epoch:0,Sequence:0,Attempt:0,Pid:0,StreamType:0};}
+pub class SegmentOwner{
+    private Reader:Ts.Reader;private State:int32;private Why:string;
+    private Identity:string;private Epoch:int64;private Next:int64;private Position:int64;
+    private MaxSegment:int64;private MaxChunk:int32;
+    private Previous:bool;private CommittedDisc:int64;
+    private Attempt:int32;private Uri:string;private RangeOffset:int64;private RangeLength:int64;
+    private Expected:int64;private Base:int64;private DeclaredUs:int64;private Deadline:int64;private Disc:int64;private Discontinuity:bool;
+    private Count:int32;
+    // 0 invalid; 1 ready; 2 active; 3 failed attempt; 4 closed; 5 prepared.
+    pub fn Status()->int32{return self.State;}
+    pub fn Error()->string{return self.Why;}
+    pub fn NextSequence()->int64{return self.Next;}
+    // Playlist position only, never independently validated media duration.
+    pub fn PositionUs()->int64{return self.Position;}
+    pub fn CommittedDiscontinuitySequence()->int64{return self.CommittedDisc;}
+    pub fn Offset()->int64{return self.Reader.Offset();}
+    pub fn ProvisionalPackets()->int32{return self.Count;}
+    fn Fail(e:string){self.Reader.Cancel();self.Why=e;self.State=3;}
+    fn Current(cursor:Hls.Cursor)->bool{return cursor.SelectedIdentity()==self.Identity&&cursor.MatchesLease(self.Epoch,self.Next,self.Attempt);}
+    fn NoMap(l:Hls.SegmentLease)->bool{return l.MapUri==""&&l.MapOffset== -1&&l.MapLength==0&&!l.InitRequired;}
+    fn Matches(l:Hls.SegmentLease)->bool{
+        return l.Ok&&l.Epoch==self.Epoch&&l.Sequence==self.Next&&l.Attempt==self.Attempt&&l.StartUs==self.Position&&l.DurationUs==self.DeclaredUs&&l.DeadlineUs==self.Deadline&&
+            l.Uri==self.Uri&&l.RangeOffset==self.RangeOffset&&l.RangeLength==self.RangeLength&&l.DiscontinuitySequence==self.Disc&&l.Discontinuity==self.Discontinuity&&self.NoMap(l);
+    }
+    // expectedBytes comes from the actual verified caller transport body
+    // extent (for explicit range, equals the exact manifest lease length).
+    // A ready owner has no provisional bytes yet, so first admission may
+    // observe any actual current attempt after pre-body transport failures.
+    pub fn Begin(cursor:Hls.Cursor,expectedBytes:int64)->bool{
+        if((self.State!=1&&self.State!=3)||cursor.SelectedIdentity()!=self.Identity||expectedBytes<188||expectedBytes>self.MaxSegment||expectedBytes%188!=0){return false;}
+        const l=cursor.Lease();
+        if(!l.Ok||l.Epoch!=self.Epoch||l.Sequence!=self.Next||l.StartUs!=self.Position||l.Attempt<1||l.Attempt>32||self.Next==Limit||
+           l.DurationUs<1||l.DurationUs>Limit-self.Position||l.Uri==""||l.DiscontinuitySequence<0||!self.NoMap(l)){return false;}
+        var base:int64=0;
+        if(l.RangeOffset>=0){if(l.RangeLength!=expectedBytes||l.RangeOffset>Limit-expectedBytes){return false;}base=l.RangeOffset;}
+        else if(l.RangeOffset!= -1||l.RangeLength!=0){return false;}
+        if(self.State==3){
+            if(self.Attempt>=32||l.Attempt!=self.Attempt+1||expectedBytes!=self.Expected||l.Uri!=self.Uri||l.RangeOffset!=self.RangeOffset||l.RangeLength!=self.RangeLength||
+               l.DurationUs!=self.DeclaredUs||l.DeadlineUs!=self.Deadline||l.DiscontinuitySequence!=self.Disc||l.Discontinuity!=self.Discontinuity){return false;}
+        }
+        if(self.Previous){
+            if(l.DiscontinuitySequence==self.CommittedDisc){if(l.Discontinuity){return false;}}
+            else if(!l.Discontinuity||self.CommittedDisc==Limit||l.DiscontinuitySequence!=self.CommittedDisc+1){return false;}
+        }
+        // Fresh exact packet-count owner each independent segment/attempt.
+        const reader=Ts.CreateReader((expectedBytes/188) as int32,self.MaxChunk);
+        if(!reader.Ready()){return false;}
+        self.Reader=reader;self.State=2;self.Why="";self.Attempt=l.Attempt;self.Uri=l.Uri;self.RangeOffset=l.RangeOffset;self.RangeLength=l.RangeLength;
+        self.Expected=expectedBytes;self.Base=base;self.DeclaredUs=l.DurationUs;self.Deadline=l.DeadlineUs;self.Disc=l.DiscontinuitySequence;self.Discontinuity=l.Discontinuity;self.Count=0;return true;
+    }
+    pub fn Push(cursor:Hls.Cursor,chunk:bytes,offset:int32)->SegmentEvent{
+        if(self.State!=2){return Event(false,"NoAttempt",0,0);}
+        if(!self.Current(cursor)){self.Fail("StaleLease");return Event(false,self.Why,0,0);}
+        if(offset<0||offset>chunk.Len()||chunk.Len()>self.MaxChunk){self.Fail("ChunkLimit");return Event(false,self.Why,0,0);}
+        const at=self.Reader.Offset();const offered=(chunk.Len()-offset) as int64;
+        if(at<0||at>self.Expected||offered>self.Expected-at){self.Fail("SegmentExtent");return Event(false,self.Why,0,0);}
+        const e=self.Reader.Push(chunk,offset);
+        if(!e.Ok){self.Fail(e.Error);return Event(false,self.Why,0,e.Consumed);}
+        if(e.Consumed<0||(e.Consumed as int64)>offered){self.Fail("ReaderReceipt");return Event(false,self.Why,0,0);}
+        return Event(true,"",e.Kind,e.Consumed);
+    }
+    pub fn PendingPesData(cursor:Hls.Cursor)->bool{return self.State==2&&self.Current(cursor)&&self.Reader.PendingPesData();}
+    pub fn StreamAt(cursor:Hls.Cursor,index:int32)->SelectedStream{
+        if(self.State!=2||!self.Current(cursor)){return BadStream();}
+        const s=self.Reader.StreamAt(index);if(!s.Ok){return BadStream();}
+        return new SelectedStream{Ok:true,Epoch:self.Epoch,Sequence:self.Next,Attempt:self.Attempt,Pid:s.Pid,StreamType:s.StreamType};
+    }
+    fn Mark(index:int32)->bool{
+        if(index!=self.Count||index<0||(index as int64)>=self.Expected/188){return false;}
+        const at=(index as int64)*188;if(self.Reader.Offset()!=at+188){return false;}
+        self.Count+=1;return true;
+    }
+    pub fn TakeMetadata(cursor:Hls.Cursor)->SegmentPacket{
+        if(self.State!=2){return BadPacket("NoAttempt");}
+        if(!self.Current(cursor)){self.Fail("StaleLease");return BadPacket(self.Why);}
+        const p=self.Reader.Take();if(!p.Ok){return BadPacket("NoPacket");}
+        if(!self.Mark(p.Index)){self.Fail("PacketReceipt");return BadPacket(self.Why);}
+        const at=(p.Index as int64)*188;
+        return new SegmentPacket{Ok:true,Error:"",Epoch:self.Epoch,Sequence:self.Next,Attempt:self.Attempt,Index:p.Index,PacketOffset:at,ResourcePacketOffset:self.Base+at,DiscontinuitySequence:self.Disc,Pid:p.Pid,Counter:p.Counter,Start:p.Start,PayloadBytes:p.PayloadBytes,RandomAccess:p.RandomAccess,Pcr27Mhz:p.Pcr27Mhz,PesStreamId:p.PesStreamId,Pts90Khz:p.Pts90Khz,Dts90Khz:p.Dts90Khz,EsPayloadBytes:p.EsPayloadBytes,PesPacketLength:p.PesPacketLength,PesRemaining:p.PesRemaining,HasSpan:false,PesOffset:-1,Data:Bytes.New(0),ProgramNumber:self.Reader.ProgramNumber(),ProgramMapPid:self.Reader.ProgramMapPid(),ClockPid:self.Reader.ClockPid(),StreamCount:self.Reader.StreamCount()};
+    }
+    pub fn TakePesData(cursor:Hls.Cursor)->SegmentPacket{
+        if(self.State!=2){return BadPacket("NoAttempt");}
+        if(!self.Current(cursor)){self.Fail("StaleLease");return BadPacket(self.Why);}
+        if(!self.Reader.PendingPesData()){return BadPacket("NoPesSpan");}
+        const p=self.Reader.TakePesData();const n=p.Data.Len();
+        if(!p.Ok||n<0||n>184||p.Offset<0||!self.Mark(p.Index)){self.Fail("PacketReceipt");return BadPacket(self.Why);}
+        const at=(p.Index as int64)*188;
+        return new SegmentPacket{Ok:true,Error:"",Epoch:self.Epoch,Sequence:self.Next,Attempt:self.Attempt,Index:p.Index,PacketOffset:at,ResourcePacketOffset:self.Base+at,DiscontinuitySequence:self.Disc,Pid:p.Pid,Counter:p.Counter,Start:p.Start,PayloadBytes:p.PayloadBytes,RandomAccess:p.RandomAccess,Pcr27Mhz:p.Pcr27Mhz,PesStreamId:p.StreamId,Pts90Khz:p.Pts90Khz,Dts90Khz:p.Dts90Khz,EsPayloadBytes:n,PesPacketLength:p.PacketLength,PesRemaining:p.Remaining,HasSpan:true,PesOffset:p.Offset,Data:p.Data,ProgramNumber:self.Reader.ProgramNumber(),ProgramMapPid:self.Reader.ProgramMapPid(),ClockPid:self.Reader.ClockPid(),StreamCount:self.Reader.StreamCount()};
+    }
+    // Full extent and all exact packet takes/sole Reader.Finish, no inference
+    // about actual duration from raw TS timestamps. Caller still owns Ack.
+    pub fn PrepareFinish(cursor:Hls.Cursor)->bool{
+        if(self.State!=2){return false;}
+        if(!self.Current(cursor)||!self.Matches(cursor.Lease())){self.Fail("StaleLease");return false;}
+        if(self.Reader.Offset()!=self.Expected||(self.Count as int64)!=self.Expected/188||!self.Reader.Finish()){self.Fail("SegmentFinish");return false;}
+        self.State=5;return true;
+    }
+    pub fn CommitPrepared(cursor:Hls.Cursor)->bool{
+        if(self.State!=5||cursor.SelectedIdentity()!=self.Identity||cursor.CurrentEpoch()!=self.Epoch||(cursor.Status()!=1&&cursor.Status()!=3)){return false;}
+        const r=cursor.LastAck();
+        if(!r.Ok||r.Identity!=self.Identity||r.Epoch!=self.Epoch||r.Sequence!=self.Next||r.Attempt!=self.Attempt||r.NextSequence!=self.Next+1||r.PositionUs!=self.Position+self.DeclaredUs||cursor.NextSequence()!=r.NextSequence||cursor.PositionUs()!=r.PositionUs){return false;}
+        self.Next=r.NextSequence;self.Position=r.PositionUs;self.CommittedDisc=self.Disc;self.Previous=true;self.State=1;self.Why="";self.Attempt=0;self.Count=0;return true;
+    }
+    pub fn Abort(epoch:int64,seq:int64,attempt:int32)->bool{
+        if((self.State!=2&&self.State!=5)||epoch!=self.Epoch||seq!=self.Next||attempt!=self.Attempt){return false;}self.Fail("Aborted");return true;
+    }
+    pub fn Close(){if(self.State!=0&&self.State!=4){self.Reader.Cancel();self.State=4;self.Why="Closed";}}
+}
+pub fn CreateSegment(cursor:Hls.Cursor,maxSegmentBytes:int64,maxChunkBytes:int32)->SegmentOwner{
+    const valid=(cursor.Status()==1||cursor.Status()==2)&&cursor.SelectedIdentity()!=""&&cursor.CurrentEpoch()>0&&cursor.NextSequence()>=0&&cursor.PositionUs()>=0&&
+        maxSegmentBytes>=188&&maxSegmentBytes<=67108864&&maxChunkBytes>=1&&maxChunkBytes<=1048576;
+    var state:int32=0;var why="SegmentLimitsOrCursor";var identity="";if(valid){state=1;why="";identity=cursor.SelectedIdentity();}
+    const reader=Ts.CreateReader(0,1);
+    return new SegmentOwner{Reader:reader,State:state,Why:why,Identity:identity,Epoch:cursor.CurrentEpoch(),Next:cursor.NextSequence(),Position:cursor.PositionUs(),MaxSegment:maxSegmentBytes,MaxChunk:maxChunkBytes,Previous:false,CommittedDisc:-1,Attempt:0,Uri:"",RangeOffset:-1,RangeLength:0,Expected:0,Base:0,DeclaredUs:0,Deadline:0,Disc:0,Discontinuity:false,Count:0};
+}

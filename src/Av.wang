@@ -14,6 +14,7 @@ import "./EbmlWrite.wang" as EbmlWrite;
 import "./Vp8Dc.wang" as Vp8Dc;
 import "./Hls.wang" as Hls;
 import "./HlsCursor.wang" as HlsCursor;
+import "./HlsTsSegment.wang" as HlsTsSegment;
 import "./IsoBmffStream.wang" as IsoBmffStream;
 import "./MpegTs.wang" as MpegTs;
 import "./Fmp4Fragment.wang" as Fmp4Fragment;
@@ -889,3 +890,6 @@ pub fn CreateFmp4TrackTimeline(rawInit:bytes,cursor:HlsCursor.Cursor,conf:Fmp4Tr
 
 // Aligned finite MPEG-2 TS metadata only, no codec or payload assembly.
 pub fn CreateMpegTsReader(maxPackets:int32,maxChunk:int32)->MpegTs.Reader{return MpegTs.CreateReader(maxPackets,maxChunk);}
+
+// Independent finite TS body bound to one selected HLS lease; caller owns Ack.
+pub fn CreateHlsTsSegment(cursor:HlsCursor.Cursor,maxSegmentBytes:int64,maxChunkBytes:int32)->HlsTsSegment.SegmentOwner{return HlsTsSegment.CreateSegment(cursor,maxSegmentBytes,maxChunkBytes);}

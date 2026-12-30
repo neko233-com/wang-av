@@ -1,0 +1,64 @@
+import "../src/HlsTsSegment.wang" as Segment;
+import "../src/Av.wang" as Av;
+import "../src/HlsCursor.wang" as Hls;
+import "MpegTsFixture.wang" as Fixture;
+import "MpegTsSpanFixture.wang" as More;
+fn Ranges()->string{return "#EXTM3U\n#EXT-X-VERSION:6\n#EXT-X-TARGETDURATION:2\n#EXT-X-MEDIA-SEQUENCE:42\n#EXT-X-DISCONTINUITY-SEQUENCE:3\n#EXTINF:1.25,\n#EXT-X-BYTERANGE:2256@17\nasset.ts\n#EXT-X-DISCONTINUITY\n#EXTINF:2,\n#EXT-X-BYTERANGE:2632\nasset.ts\n#EXT-X-ENDLIST\n";}
+fn Full()->string{return "#EXTM3U\n#EXT-X-TARGETDURATION:3\n#EXT-X-MEDIA-SEQUENCE:42\n#EXTINF:3,\nwhole.ts\n#EXT-X-ENDLIST\n";}
+fn Cursor(identity:string,epoch:int64,start:int64,timeout:int64)->Hls.Cursor{return Av.CreateHlsCursor(identity,epoch,42,start,0,Av.CreateHlsCursorConfig(2048,4,3,timeout));}
+fn Feed(t:Segment.SegmentOwner,c:Hls.Cursor,raw:bytes)->string{
+    const l=c.Lease();Assert(l.Ok);var base:int64=0;if(l.RangeOffset>=0){base=l.RangeOffset;}var pos:int32=0;var result="";var index=t.ProvisionalPackets();
+    while(pos<raw.Len()){
+        var end=pos+13;if(end>raw.Len()){end=raw.Len();}const chunk=raw.Slice(pos,end);var at:int32=0;
+        while(at<chunk.Len()){
+            const ev=t.Push(c,chunk,at);if(!ev.Ok){return result;}Assert(ev.Consumed>0&&ev.Consumed<=chunk.Len()-at);at+=ev.Consumed;
+            if(ev.Kind==1){
+                const paused=t.Push(c,chunk,at);Assert(paused.Ok&&paused.Kind==1&&paused.Consumed==0);
+                if(t.PendingPesData(c)){
+                    const p=t.TakePesData(c);Assert(p.Ok&&p.HasSpan&&p.Epoch==l.Epoch&&p.Sequence==l.Sequence&&p.Attempt==l.Attempt&&p.DiscontinuitySequence==l.DiscontinuitySequence&&p.Index==index&&p.PacketOffset==index as int64*188&&p.ResourcePacketOffset==base+p.PacketOffset&&p.Data.Len()==p.EsPayloadBytes&&p.Data.Len()<=184&&p.ProgramNumber==7&&p.ProgramMapPid==256&&p.ClockPid==257&&p.StreamCount==2);
+                    if(index==2){Assert(p.Pcr27Mhz==2576980377299&&p.RandomAccess&&p.Dts90Khz==8589934590);AssertEq(Crypto.Sha256Hex(Crypto.HexEncode(p.Data)),"f22b2e614e92d6453612b707385038300293d2cc292b148bc5335754b5ea30fd");}
+                    if(index==3){AssertEq(Crypto.Sha256Hex(Crypto.HexEncode(p.Data)),"666a596df2cf2181e69835c4f812f7c6117ecbe5136a3a6be2a07ef4aaccd343");}
+                    result+=ToString(p.Index)+":"+ToString(p.PesOffset)+":"+ToString(p.Data.Len())+":"+ToString(p.PesRemaining)+":"+ToString(p.Pts90Khz)+";";
+                }else{
+                    Assert(!t.TakePesData(c).Ok);const p=t.TakeMetadata(c);
+                    Assert(p.Ok&&!p.HasSpan&&p.Data.Len()==0&&p.PesOffset== -1&&p.Epoch==l.Epoch&&p.Sequence==l.Sequence&&p.Attempt==l.Attempt&&p.Index==index&&p.PacketOffset==index as int64*188&&p.ResourcePacketOffset==base+p.PacketOffset);
+                    if(index==1){const a=t.StreamAt(c,0);const b=t.StreamAt(c,1);Assert(p.StreamCount==2&&a.Ok&&a.Pid==257&&a.StreamType==2&&a.Attempt==l.Attempt&&a.Sequence==l.Sequence&&b.Ok&&b.Pid==258&&b.StreamType==15&&!t.StreamAt(c,2).Ok);}
+                }
+                Assert(!t.TakeMetadata(c).Ok&&!t.TakePesData(c).Ok);index+=1;
+            }
+        }
+        pos=end;
+    }
+    return result;
+}
+fn Five()->string{return "2:0:150:30:8589934591;3:150:30:0:-1;5:0:4:0:90000;6:0:3:-1:0;7:3:5:-1:-1;";}
+@Test fn ExactTwoIndependentRangeSegmentsAndPlaylistAck(){
+    const c=Cursor("selected",9,100,1000);const t=Av.CreateHlsTsSegment(c,4096,13);Assert(t.Status()==1&&t.CommittedDiscontinuitySequence()== -1);AssertEq(c.Offer("selected",Ranges().AsBytes(),1),2);
+    const l=c.Lease();Assert(l.Ok&&l.RangeOffset==17&&l.RangeLength==2256&&l.DiscontinuitySequence==3&&!l.InitRequired);
+    Assert(!t.Begin(c,2255)&&!t.Begin(c,2632)&&t.Begin(c,2256));AssertEq(Feed(t,c,Fixture.Valid()),Five());Assert(t.Offset()==2256&&t.ProvisionalPackets()==12&&t.NextSequence()==42&&t.PositionUs()==100);
+    Assert(!t.CommitPrepared(c)&&t.PrepareFinish(c)&&!t.CommitPrepared(c));Assert(!c.Ack(9,42,2,2));Assert(c.Ack(9,42,1,2)&&t.CommitPrepared(c)&&!t.CommitPrepared(c));Assert(t.NextSequence()==43&&t.PositionUs()==1250100&&t.CommittedDiscontinuitySequence()==3);
+    AssertEq(c.Offer("selected",Ranges().AsBytes(),3),2);const b=c.Lease();Assert(b.RangeOffset==2273&&b.RangeLength==2632&&b.Discontinuity&&b.DiscontinuitySequence==4);
+    Assert(t.Begin(c,2632));AssertEq(Feed(t,c,More.WithEmptyStart()),Five()+"12:0:0:4:180000;13:0:4:0:-1;");Assert(t.ProvisionalPackets()==14&&t.Offset()==2632&&t.PrepareFinish(c));Assert(c.Ack(9,43,1,4)&&t.CommitPrepared(c)&&c.Status()==3&&t.NextSequence()==44&&t.PositionUs()==3250100&&t.CommittedDiscontinuitySequence()==4&&!t.StreamAt(c,0).Ok);
+}
+@Test fn TruncatedOrInvalidBodyRetryAndProvisionalDiscard(){
+    const c=Cursor("selected",11,0,1000);const t=Av.CreateHlsTsSegment(c,4096,13);AssertEq(c.Offer("selected",Ranges().AsBytes(),1),2);Assert(t.Begin(c,2256));
+    const raw=Fixture.Valid();AssertEq(Feed(t,c,raw.Slice(0,raw.Len()-1)),Five());Assert(t.ProvisionalPackets()==11&&!t.PrepareFinish(c)&&t.Error()=="SegmentFinish"&&t.Status()==3&&t.NextSequence()==42&&t.PositionUs()==0&&!c.LastAck().Ok&&!t.TakePesData(c).Ok);
+    Assert(!t.Begin(c,2256)&&c.Retry(11,42,1,2)&&!c.Ack(11,42,1,2)&&!t.Begin(c,2444)&&t.Begin(c,2256)&&!t.Abort(11,42,1));
+    AssertEq(Feed(t,c,Fixture.Crc()),"");Assert(t.Status()==3&&t.Error()=="PatSection"&&!t.PrepareFinish(c)&&!c.LastAck().Ok&&t.PositionUs()==0);
+    Assert(c.Retry(11,42,2,3)&&!c.Ack(11,42,2,3)&&t.Begin(c,2256));AssertEq(Feed(t,c,raw),Five());Assert(t.PrepareFinish(c)&&!t.CommitPrepared(c));Assert(c.Ack(11,42,3,4)&&t.CommitPrepared(c)&&t.PositionUs()==1250000&&t.NextSequence()==43);
+}
+@Test fn FullResourceExplicitExtentAndPreBodyRetry(){
+    const c=Cursor("selected",12,50,1000);const t=Av.CreateHlsTsSegment(c,4096,13);AssertEq(c.Offer("selected",Full().AsBytes(),1),2);const l=c.Lease();Assert(l.RangeOffset== -1&&l.RangeLength==0);
+    // Network failed before validated response length/body, no owner attempt.
+    Assert(c.Retry(12,42,1,2)&&!t.Begin(c,0)&&!t.Begin(c,2255)&&t.Begin(c,2256));Assert(t.Abort(12,42,2)&&!t.TakeMetadata(c).Ok);
+    Assert(c.Retry(12,42,2,3)&&!t.Begin(c,2444)&&t.Begin(c,2256));AssertEq(Feed(t,c,Fixture.Valid()),Five());Assert(t.PrepareFinish(c)&&!t.CommitPrepared(c)&&c.Ack(12,42,3,4)&&t.CommitPrepared(c)&&t.PositionUs()==3000050&&t.NextSequence()==43&&c.Status()==3);
+}
+@Test fn MapBoundsForeignStaleAndExplicitClose(){
+    const c=Cursor("selected",13,0,10);const t=Av.CreateHlsTsSegment(c,4096,4096);const foreign=Cursor("foreign",13,0,10);AssertEq(foreign.Offer("foreign",Ranges().AsBytes(),1),2);Assert(!t.Begin(foreign,2256));
+    Assert(Av.CreateHlsTsSegment(c,187,13).Status()==0&&Av.CreateHlsTsSegment(c,67108865,13).Status()==0&&Av.CreateHlsTsSegment(c,4096,1048577).Status()==0);
+    const map=Ranges().Replace("#EXTINF:1.25,","#EXT-X-MAP:URI=\"init.ts\"\n#EXTINF:1.25,");AssertEq(c.Offer("selected",map.AsBytes(),1),2);Assert(!t.Begin(c,2256));
+    const a=Cursor("selected",14,0,10);const x=Av.CreateHlsTsSegment(a,4096,4096);AssertEq(a.Offer("selected",Ranges().AsBytes(),1),2);Assert(x.Begin(a,2256));
+    const raw=Fixture.Valid();const extra=Crypto.HexDecodeBytes(Crypto.HexEncode(raw)+"00");const e=x.Push(a,extra,0);Assert(!e.Ok&&e.Consumed==0&&x.Error()=="SegmentExtent"&&!a.LastAck().Ok);
+    Assert(a.Retry(14,42,1,2)&&x.Begin(a,2256));const p=x.Push(a,raw.Slice(0,188),0);Assert(p.Ok&&p.Kind==1);Assert(a.Retry(14,42,2,3));Assert(!x.TakeMetadata(a).Ok&&x.Error()=="StaleLease"&&!a.LastAck().Ok);
+    Assert(x.Begin(a,2256));AssertEq(a.Tick(11),6);Assert(!x.PrepareFinish(a)&&x.Status()==3&&!x.CommitPrepared(a)&&!a.LastAck().Ok);x.Close();Assert(x.Status()==4&&!x.Begin(a,2256));
+}

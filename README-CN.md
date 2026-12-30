@@ -180,3 +180,7 @@ VP9/AV1/帧间编码，不验证全部熵编码。调用方必须提供真实压
 两项精确能力：有界严格188对齐单 program TS 元数据与已声明 ES 的逐包 PES 脱离负载 span。官方 Wang1.0.11 Mac ARM64 CWANG=0 严格504/25零诊断，24文件70项三种模式实际210次全绿，精确根依赖锁不变。[聚合回执](docs/Av0100AggregateReceipt.json)。独立不可变标签安装通过后才正式发布。原 AV0.9 和各独立组件标签/依赖锁不变，无通用 TS/HLS、编解码、传输或设备声明。
 
 稳定 [v0.10.0](https://github.com/neko233-com/wang-av/releases/tag/v0.10.0)，精确提交 `9195647171fc667367d7c1f0432f5816644e8284`。实际独立安装不可变标签（打标签后），严格508/27零诊断、代表性真实微型合成 TS 不透明 span 与原始时钟三种模式各1项及 marker 全部通过，官方锁与74个根包文件精确校验。[独立示例](examples/installed-v0100/README.md)。原 AV0.9 与独立组件标签/依赖锁不变。
+
+## 开发源码：HLS 独立 TS segment owner
+
+`Av.CreateHlsTsSegment` 绑定明确选择的 URI/范围/epoch/序号/attempt 与实际有界188对齐 body 长度，拒绝 EXT-X-MAP；每独立 segment/重试使用唯一 TS parser 的新 owner，逐包暂定元数据或脱离 PES span，准确 PrepareFinish 后调用方执行唯一 Ack，再验证实际 LastAck 回执 CommitPrepared。失败前缀丢弃，精确重试；仅清单 EXTINF 时间，并非媒体时长校验，无跨 segment CC/PTS、编解码、传输、ES 组装或跨 owner 原子事务声明。独立4×3和根包受影响14×3实际全绿，稳定 AV0.10 不变。[范围](docs/HlsTsSegment.md)。
