@@ -168,3 +168,5 @@ VP9/AV1/帧间编码，不验证全部熵编码。调用方必须提供真实压
 ## 开发源码：有限 MPEG-2 TS 对齐包元数据
 
 `Av.CreateMpegTsReader` 严格处理188字节对齐包、当前单 program PAT/PMT 与 CRC、continuity、已声明 ES 的 PES 长度及原始 PCR/PTS/DTS，单个待取标量回执、有界包缓存、Finish/Cancel。独立合成12包2256B，独立及根包受影响3项三种执行模式实际全绿。不宣称 ES 负载组装、编解码、重同步、加密/版本切换、时钟回绕、通用 TS/HLS 或外部运行时。[范围](docs/MpegTs.md)，稳定 AV0.9 不变。
+
+同一 TS reader 新增显式 `PendingPesData` / `TakePesData`：已验证 ES 的单包 PES payload span（≤184B）、准确 PES 内字节偏移，保留原始 packet/PCR/PTS/DTS 元数据；与标量 Take 互斥，支持零字节首 span 和取消。原3+新3 三种模式实测全通过，独立7段不透明字节验证。不宣称整 PES/访问单元组装、编解码、时间推断或通用 TS/HLS。[范围](docs/MpegTsSpan.md)。

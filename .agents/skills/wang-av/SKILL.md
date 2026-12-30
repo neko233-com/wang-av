@@ -109,3 +109,5 @@ Root0.9 candidate exact official strict467/24, actual64×3/22 files with unchang
 Root0.9 stable exact tag independent actual strict469/25, representative1×3 + marker (examples/installed-v090/README.md). Prior AV0.8 and optional graph pins remain immutable.
 
 - Development after stable AV0.9: `Av.CreateMpegTsReader` aligned188 strict one-current-program PAT/PMT CRC, declared PES finite/unbounded metadata and raw PCR/PTS/DTS, bounded one-packet scalar receipt. Use explicit Take then Finish/Cancel; never infer ES payload/codec/general HLS/TS/clock recovery. Actual independent tiny2256B fixture and standalone/package affected3×3. docs/MpegTs.md.
+
+- Optional `PendingPesData` / `TakePesData` on same TS reader: detached actual declared PES payload per packet ≤184B, exact within-PES offset, raw PCR/PTS/DTS; mutually exclusive metadata Take, no assembly or inferred timestamp. Actual old3+new3 each modes, unchanged factory/lock, independent seven opaque spans incl zero start. docs/MpegTsSpan.md.

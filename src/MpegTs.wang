@@ -10,6 +10,15 @@ pub class PacketInfo{
     readonly EsPayloadBytes:int32;readonly PesPacketLength:int32;readonly PesRemaining:int32;
 }
 pub class StreamInfo{readonly Ok:bool;readonly Pid:int32;readonly StreamType:int32;}
+// Detached declared elementary PES payload span only. No access units,
+// codec inference, timestamp synthesis, or whole PES retention.
+pub class PesSpan{
+    readonly Ok:bool;readonly Index:int32;readonly Pid:int32;readonly Counter:int32;readonly Start:bool;
+    readonly PayloadBytes:int32;readonly RandomAccess:bool;readonly Pcr27Mhz:int64;
+    readonly StreamId:int32;readonly Pts90Khz:int64;readonly Dts90Khz:int64;
+    readonly PacketLength:int32;readonly Remaining:int32;readonly Offset:int64;readonly Data:bytes;
+}
+fn BadSpan()->PesSpan{return new PesSpan{Ok:false,Index:-1,Pid:0,Counter:0,Start:false,PayloadBytes:0,RandomAccess:false,Pcr27Mhz:-1,StreamId:0,Pts90Khz:-1,Dts90Khz:-1,PacketLength:-1,Remaining:-2,Offset:-1,Data:Bytes.New(0)};}
 fn XorNibble(a:int32,b:int32)->int32{var x=a;var y=b;var m:int32=1;var r:int32=0;for i in 0..4{if(x%2!=y%2){r+=m;}x/=2;y/=2;m*=2;}return r;}
 fn XorWord(table:bytes,a:int64,b:int64)->int64{var x=a;var y=b;var m:int64=1;var r:int64=0;for i in 0..8{r+=(table[(x%16) as int32*16+(y%16) as int32] as int64)*m;x/=16;y/=16;m*=16;}return r;}
 fn IsStuffing(raw:bytes,a:int32,b:int32)->bool{if(a<0||b<a||b>raw.Len()){return false;}for i in a..b{if(raw[i]!=255){return false;}}return true;}
@@ -27,9 +36,9 @@ pub class Reader{
     private Cc:bytes;private Nibble:bytes;private Crc:bytes;
     private Why:string;private Done:bool;private Pending:bool;
     private Pat:bytes;private Pmt:bytes;private Program:int32;private PmtPid:int32;private PcrPid:int32;
-    private EsCount:int32;private EsPid:List<int32>;private EsType:List<int32>;private EsRemain:List<int32>;private PesStarts:int32;
+    private EsCount:int32;private EsPid:List<int32>;private EsType:List<int32>;private EsRemain:List<int32>;private EsOffsets:List<int64>;private PesStarts:int32;
     private Pid:int32;private Counter:int32;private Start:bool;private Payload:int32;private Random:bool;
-    private Pcr:int64;private PesId:int32;private Pts:int64;private Dts:int64;private EsBytes:int32;private PesLength:int32;private Remaining:int32;
+    private Pcr:int64;private PesId:int32;private Pts:int64;private Dts:int64;private EsBytes:int32;private PesLength:int32;private Remaining:int32;private SpanAt:int32;private SpanOffset:int64;
     pub fn Ready()->bool{return self.Why=="";}
     pub fn Error()->string{return self.Why;}
     pub fn Finished()->bool{return self.Done&&self.Why=="";}
@@ -39,7 +48,15 @@ pub class Reader{
     pub fn ClockPid()->int32{return self.PcrPid;}
     pub fn StreamCount()->int32{return self.EsCount;}
     pub fn StreamAt(i:int32)->StreamInfo{if(i<0||i>=self.EsCount){return new StreamInfo{Ok:false,Pid:0,StreamType:0};}return new StreamInfo{Ok:true,Pid:self.EsPid.Get(i),StreamType:self.EsType.Get(i)};}
-    fn Fail(e:string,n:int32)->PushEvent{self.Why=e;self.Pending=false;return Event(false,e,0,n);}
+    pub fn PendingPesData()->bool{return self.Pending&&self.Why==""&&self.SpanAt>=4;}
+    fn ForgetSpan(){self.SpanAt= -1;self.SpanOffset= -1;}
+    fn Fail(e:string,n:int32)->PushEvent{self.Why=e;self.Pending=false;self.ForgetSpan();for i in 0..self.Raw.Len(){self.Raw[i]=0;}return Event(false,e,0,n);}
+    // The sole parser calls this only after exact declared PES/header extent
+    // checks. A complete packet can contain a zero-byte PES start span.
+    fn MarkSpan(i:int32,a:int32,n:int32,offset:int64)->bool{
+        if(a<4||a>188||n<0||n>184||n!=188-a||offset<0||offset>self.MaxPackets as int64*184-n as int64){return false;}
+        self.SpanAt=a;self.SpanOffset=offset;self.EsOffsets.Set(i,offset+n as int64);return true;
+    }
     fn CrcOk(a:int32,b:int32)->bool{
         var crc:int64=4294967295;
         for i in a..b{const top=XorWord(self.Nibble,crc/16777216,self.Raw[i] as int64) as int32;crc=XorWord(self.Nibble,(crc%16777216)*256,Binary.read_le(self.Crc,top*4,4));}
@@ -83,6 +100,7 @@ pub class Reader{
         const previous=self.EsRemain.Get(i);
         if(!self.Start){
             if(previous== -2||previous==0||(previous>0&&self.Payload>previous)){return "PesContinuation";}
+            if(!self.MarkSpan(i,a,self.Payload,self.EsOffsets.Get(i))){return "PesSpanExtent";}
             self.EsBytes=self.Payload;self.Remaining=previous;if(previous>0){self.Remaining=previous-self.Payload;self.EsRemain.Set(i,self.Remaining);}return "";
         }
         if(previous>0||188-a<9||self.Raw[a]!=0||self.Raw[a+1]!=0||self.Raw[a+2]!=1){return "PesStart";}
@@ -96,10 +114,10 @@ pub class Reader{
         if(n==3){self.Dts=Ts90(self.Raw,a+14,1);if(self.Dts<0){return "PesTimestamp";}}
         const bytes=188-a-9-h;var rem:int32= -1;
         if(length>0){if(length<3+h||bytes>length-3-h){return "PesExtent";}rem=length-3-h-bytes;}
-        self.EsRemain.Set(i,rem);self.PesStarts+=1;self.PesId=sid;self.PesLength=length;self.EsBytes=bytes;self.Remaining=rem;return "";
+        if(!self.MarkSpan(i,a+9+h,bytes,0)){return "PesSpanExtent";}self.EsRemain.Set(i,rem);self.PesStarts+=1;self.PesId=sid;self.PesLength=length;self.EsBytes=bytes;self.Remaining=rem;return "";
     }
     fn Decode()->string{
-        self.Pid=0;self.Counter=0;self.Start=false;self.Payload=0;self.Random=false;self.Pcr= -1;self.PesId=0;self.Pts= -1;self.Dts= -1;self.EsBytes=0;self.PesLength= -1;self.Remaining= -2;
+        self.Pid=0;self.Counter=0;self.Start=false;self.Payload=0;self.Random=false;self.Pcr= -1;self.PesId=0;self.Pts= -1;self.Dts= -1;self.EsBytes=0;self.PesLength= -1;self.Remaining= -2;self.ForgetSpan();
         if(self.Raw[0]!=71||self.Raw[1] as int32>=128||self.Raw[3] as int32/64!=0){return "PacketHeader";}
         const pid=U13(self.Raw,1);const cc=self.Raw[3] as int32%16;const af=self.Raw[3] as int32/16%4;
         if(af==0){return "PacketHeader";}
@@ -137,7 +155,15 @@ pub class Reader{
     }
     pub fn Take()->PacketInfo{
         if(!self.Pending||self.Why!=""){return new PacketInfo{Ok:false,Index:-1,Pid:0,Counter:0,Start:false,PayloadBytes:0,RandomAccess:false,Pcr27Mhz:-1,PesStreamId:0,Pts90Khz:-1,Dts90Khz:-1,EsPayloadBytes:0,PesPacketLength:-1,PesRemaining:-2};}
-        self.Pending=false;return new PacketInfo{Ok:true,Index:self.Count-1,Pid:self.Pid,Counter:self.Counter,Start:self.Start,PayloadBytes:self.Payload,RandomAccess:self.Random,Pcr27Mhz:self.Pcr,PesStreamId:self.PesId,Pts90Khz:self.Pts,Dts90Khz:self.Dts,EsPayloadBytes:self.EsBytes,PesPacketLength:self.PesLength,PesRemaining:self.Remaining};
+        self.Pending=false;self.ForgetSpan();return new PacketInfo{Ok:true,Index:self.Count-1,Pid:self.Pid,Counter:self.Counter,Start:self.Start,PayloadBytes:self.Payload,RandomAccess:self.Random,Pcr27Mhz:self.Pcr,PesStreamId:self.PesId,Pts90Khz:self.Pts,Dts90Khz:self.Dts,EsPayloadBytes:self.EsBytes,PesPacketLength:self.PesLength,PesRemaining:self.Remaining};
+    }
+    // Exactly one of Take (metadata only) or TakePesData can consume a
+    // pending packet. Non-PES pending remains available for metadata Take.
+    pub fn TakePesData()->PesSpan{
+        if(!self.PendingPesData()){return BadSpan();}
+        const data=self.Raw.Slice(self.SpanAt,188);const offset=self.SpanOffset;
+        self.Pending=false;self.ForgetSpan();
+        return new PesSpan{Ok:true,Index:self.Count-1,Pid:self.Pid,Counter:self.Counter,Start:self.Start,PayloadBytes:self.Payload,RandomAccess:self.Random,Pcr27Mhz:self.Pcr,StreamId:self.PesId,Pts90Khz:self.Pts,Dts90Khz:self.Dts,PacketLength:self.PesLength,Remaining:self.Remaining,Offset:offset,Data:data};
     }
     pub fn Finish()->bool{
         if(self.Done){return true;}if(self.Why!=""){return false;}
@@ -153,6 +179,6 @@ pub fn CreateReader(maxPackets:int32,maxChunk:int32)->Reader{
     const nibble=Bytes.New(tableCap);const crc=Bytes.New(crcCap);
     if(valid){for a in 0..16{for b in 0..16{nibble[a*16+b]=XorNibble(a,b);}}
         for i in 0..256{var x=(i as int64)*16777216;for j in 0..8{const top=x/2147483648;x=(x%2147483648)*2;if(top==1){x=XorWord(nibble,x,79764919);}}Binary.write_le(crc,i*4,4,x);}}
-    const ids:List<int32> = List.New();const types:List<int32> = List.New();const rem:List<int32> = List.New();for i in 0..esCap{ids.Push(0);types.Push(0);rem.Push(-2);}
-    return new Reader{MaxPackets:maxPackets,MaxChunk:maxChunk,Raw:Bytes.New(rawCap),Used:0,Count:0,Cc:Bytes.New(pidCap),Nibble:nibble,Crc:crc,Why:why,Done:false,Pending:false,Pat:Bytes.New(0),Pmt:Bytes.New(0),Program:0,PmtPid:-1,PcrPid:-1,EsCount:0,EsPid:ids,EsType:types,EsRemain:rem,PesStarts:0,Pid:0,Counter:0,Start:false,Payload:0,Random:false,Pcr:-1,PesId:0,Pts:-1,Dts:-1,EsBytes:0,PesLength:-1,Remaining:-2};
+    const ids:List<int32> = List.New();const types:List<int32> = List.New();const rem:List<int32> = List.New();const offsets:List<int64> = List.New();for i in 0..esCap{ids.Push(0);types.Push(0);rem.Push(-2);offsets.Push(0);}
+    return new Reader{MaxPackets:maxPackets,MaxChunk:maxChunk,Raw:Bytes.New(rawCap),Used:0,Count:0,Cc:Bytes.New(pidCap),Nibble:nibble,Crc:crc,Why:why,Done:false,Pending:false,Pat:Bytes.New(0),Pmt:Bytes.New(0),Program:0,PmtPid:-1,PcrPid:-1,EsCount:0,EsPid:ids,EsType:types,EsRemain:rem,EsOffsets:offsets,PesStarts:0,Pid:0,Counter:0,Start:false,Payload:0,Random:false,Pcr:-1,PesId:0,Pts:-1,Dts:-1,EsBytes:0,PesLength:-1,Remaining:-2,SpanAt:-1,SpanOffset:-1};
 }

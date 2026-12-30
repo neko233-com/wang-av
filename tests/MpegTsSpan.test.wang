@@ -1,0 +1,39 @@
+import "../src/MpegTs.wang" as Ts;
+import "../src/Av.wang" as Av;
+import "MpegTsFixture.wang" as Fixture;
+import "MpegTsSpanFixture.wang" as SpanFixture;
+fn Packet(r:Ts.Reader,raw:bytes,index:int32){const p=r.Push(raw,index*188);Assert(p.Ok&&p.Kind==1&&p.Consumed==188);}
+fn FirstPayload(r:Ts.Reader,raw:bytes)->Ts.PesSpan{
+    for i in 0..2{Packet(r,raw,i);Assert(!r.PendingPesData()&&!r.TakePesData().Ok&&r.Take().Ok);}
+    Packet(r,raw,2);Assert(r.PendingPesData());const b=r.Push(raw,3*188);Assert(b.Ok&&b.Kind==1&&b.Consumed==0);
+    const p=r.TakePesData();Assert(p.Ok&&p.Index==2&&p.Pid==257&&p.Counter==4&&p.Start&&p.RandomAccess&&p.PayloadBytes==169&&p.Pcr27Mhz==2576980377299&&p.StreamId==224&&p.Pts90Khz==8589934591&&p.Dts90Khz==8589934590&&p.PacketLength==193&&p.Offset==0&&p.Remaining==30&&p.Data.Len()==150);
+    AssertEq(Crypto.Sha256Hex(Crypto.HexEncode(p.Data)),"f22b2e614e92d6453612b707385038300293d2cc292b148bc5335754b5ea30fd");
+    Assert(!r.PendingPesData()&&!r.Take().Ok&&!r.TakePesData().Ok);return p;
+}
+@Test fn ExactDetachedPayloadSpansAndZeroStart(){
+    const raw=SpanFixture.WithEmptyStart();AssertEq(Crypto.Sha256Hex(Crypto.HexEncode(raw)),"b2650a6be6e6e37f76c96664fc23c482c750527670dc4b4e179d8c26cbea798e");
+    const r=Av.CreateMpegTsReader(14,4096);const first=FirstPayload(r,raw);Packet(r,raw,3);const next=r.TakePesData();Assert(next.Ok&&!next.Start&&next.Index==3&&next.Pid==257&&next.Counter==5&&next.Offset==150&&next.PacketLength== -1&&next.Remaining==0&&next.Pts90Khz== -1&&next.Dts90Khz== -1&&next.Data.Len()==30);AssertEq(Crypto.Sha256Hex(Crypto.HexEncode(next.Data)),"666a596df2cf2181e69835c4f812f7c6117ecbe5136a3a6be2a07ef4aaccd343");
+    Packet(r,raw,4);Assert(!r.PendingPesData()&&!r.TakePesData().Ok&&r.Take().Ok);
+    Packet(r,raw,5);const audio=r.TakePesData();Assert(audio.Ok&&audio.Start&&audio.Pid==258&&audio.Pts90Khz==90000&&audio.Offset==0&&audio.Remaining==0);AssertEq(Crypto.HexEncode(audio.Data),"41424344");
+    Packet(r,raw,6);const open=r.TakePesData();Assert(open.Ok&&open.Start&&open.Pid==257&&open.Pts90Khz==0&&open.PacketLength==0&&open.Offset==0&&open.Remaining== -1);AssertEq(Crypto.HexEncode(open.Data),"555657");
+    Packet(r,raw,7);const cont=r.TakePesData();Assert(cont.Ok&&!cont.Start&&cont.Offset==3&&cont.Remaining== -1);AssertEq(Crypto.HexEncode(cont.Data),"6162636465");
+    for i in 8..12{Packet(r,raw,i);Assert(!r.PendingPesData()&&!r.TakePesData().Ok&&r.Take().Ok);}
+    Packet(r,raw,12);Assert(r.PendingPesData());const empty=r.TakePesData();Assert(empty.Ok&&empty.Start&&empty.Pid==258&&empty.Pts90Khz==180000&&empty.Offset==0&&empty.Data.Len()==0&&empty.Remaining==4&&empty.PacketLength==12);
+    Packet(r,raw,13);const e=r.TakePesData();Assert(e.Ok&&!e.Start&&e.Offset==0&&e.Remaining==0);AssertEq(Crypto.HexEncode(e.Data),"01020304");
+    Assert(r.Finish()&&r.Offset()==2632&&!r.PendingPesData()&&!r.TakePesData().Ok);AssertEq(Crypto.Sha256Hex(Crypto.HexEncode(first.Data)),"f22b2e614e92d6453612b707385038300293d2cc292b148bc5335754b5ea30fd");AssertEq(Crypto.Sha256Hex(Crypto.HexEncode(next.Data)),"666a596df2cf2181e69835c4f812f7c6117ecbe5136a3a6be2a07ef4aaccd343");
+}
+@Test fn MetadataConsumptionStillAdvancesOffsetsAndCancelRetires(){
+    const raw=Fixture.Valid();const r=Av.CreateMpegTsReader(12,4096);
+    for i in 0..2{Packet(r,raw,i);Assert(!r.PendingPesData()&&r.Take().Ok);}
+    Packet(r,raw,2);Assert(r.PendingPesData());const m=r.Take();Assert(m.Ok&&m.EsPayloadBytes==150&&!r.PendingPesData()&&!r.TakePesData().Ok);
+    Packet(r,raw,3);const n=r.TakePesData();Assert(n.Ok&&n.Offset==150&&n.Data.Len()==30&&!r.Take().Ok);
+    Packet(r,raw,4);Assert(r.Take().Ok);Packet(r,raw,5);Assert(r.PendingPesData()&&r.Cancel()&&!r.PendingPesData()&&!r.TakePesData().Ok&&!r.Take().Ok&&!r.Finish());AssertEq(r.Error(),"Cancelled");
+    AssertEq(Crypto.Sha256Hex(Crypto.HexEncode(n.Data)),"666a596df2cf2181e69835c4f812f7c6117ecbe5136a3a6be2a07ef4aaccd343");
+}
+@Test fn BadOrIncompletePacketNeverPublishesSpan(){
+    const raw=Fixture.Overrun();const r=Av.CreateMpegTsReader(12,4096);const first=FirstPayload(r,raw);
+    const ev=r.Push(raw,3*188);Assert(!ev.Ok&&ev.Error=="PesContinuation"&&!r.PendingPesData()&&!r.TakePesData().Ok&&!r.Take().Ok&&!r.Finish());
+    AssertEq(Crypto.Sha256Hex(Crypto.HexEncode(first.Data)),"f22b2e614e92d6453612b707385038300293d2cc292b148bc5335754b5ea30fd");
+    const valid=Fixture.Valid();const q=Av.CreateMpegTsReader(12,4096);for i in 0..2{Packet(q,valid,i);Assert(q.Take().Ok);}
+    const part=valid.Slice(2*188,3*188-1);const p=q.Push(part,0);Assert(p.Ok&&p.Kind==0&&p.Consumed==187&&!q.PendingPesData()&&!q.TakePesData().Ok&&!q.Finish());AssertEq(q.Error(),"TruncatedOrUndrained");
+}
