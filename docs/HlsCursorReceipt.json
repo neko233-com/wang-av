@@ -1,0 +1,106 @@
+{
+  "compilerSha256": "da1e03b7ec26f5a51114ba8cb23aaad987791f16a361fcdc2c4cd2a0422f9f9b",
+  "cwang": 0,
+  "format": "wang-av-hls-cursor/1",
+  "initialPrivateCacheOverlapSha256": "8acf636cf4b98cb13a84ba3a1d3678262a97fcdcad1f84cdba2e1cbe64b56b88",
+  "package": {
+    "records": [
+      {
+        "exit": 0,
+        "name": "locked",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_sha256": "254497f343f65023d9ba910277a095581ef3874d2d483b341d310c5697a30772"
+      },
+      {
+        "exit": 0,
+        "name": "strict",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_sha256": "3bd0a3ff12018eccac6a51c1ac1d2b344e7b1e9ebcbf97d1c71b777b28d285b6"
+      },
+      {
+        "exit": 0,
+        "name": "source",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_sha256": "e67414b482dee22e7c206bd658b588b883f6530aa90a380b24bcd0b701a3a3d6"
+      },
+      {
+        "exit": 0,
+        "name": "wbc",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_sha256": "f8cb53c0d5f714f57cc6a177203f31019ce88dcc04746e505e5782f17eb6340d"
+      },
+      {
+        "exit": 0,
+        "name": "native",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_sha256": "da56034841b55892feec8486784dab28a85bda67c7409cbbd518be930592e8be"
+      }
+    ],
+    "source": {
+      "src/Av.wang": "1efc8ab6fc493238c2eb128875be7ad6129dce135917062f20ef292599af5aaf",
+      "src/Hls.wang": "e03ea950545646ccd104fece6cf8824b3cbcff228fb48a302056a58eed666a4a",
+      "src/HlsCursor.wang": "695032562d2b223152eb07ab70d04a9caf55a4217376eb824e3b0dc578ef0e16",
+      "tests/Hls.test.wang": "c98281086b108a17a96ca05c9c354939a364c97fc3e87d0826f4d4a4c9948cf6",
+      "tests/HlsCursor.test.wang": "52c668d3dc2e7fc0b0ee87812a9fcefd14aec90602bf4c4478832367c7de4861",
+      "wang.lock": "0da12978087afbd45e8fc0f8529f185ad44c7ba92269c37048cfe557e7ad6bda"
+    },
+    "strict": {
+      "diagnostics": [],
+      "format": "wang-check/1",
+      "functions": 424,
+      "modules": 22,
+      "ok": true,
+      "ownership": "strict"
+    }
+  },
+  "scope": "pure selected metadata cursor development source only, package old3+new4 each Source/WBC/native; no transport or codec claim",
+  "source": {
+    "src/Av.wang": "1efc8ab6fc493238c2eb128875be7ad6129dce135917062f20ef292599af5aaf",
+    "src/Hls.wang": "e03ea950545646ccd104fece6cf8824b3cbcff228fb48a302056a58eed666a4a",
+    "src/HlsCursor.wang": "695032562d2b223152eb07ab70d04a9caf55a4217376eb824e3b0dc578ef0e16",
+    "tests/Hls.test.wang": "c98281086b108a17a96ca05c9c354939a364c97fc3e87d0826f4d4a4c9948cf6",
+    "tests/HlsCursor.test.wang": "52c668d3dc2e7fc0b0ee87812a9fcefd14aec90602bf4c4478832367c7de4861",
+    "wang.lock": "0da12978087afbd45e8fc0f8529f185ad44c7ba92269c37048cfe557e7ad6bda"
+  },
+  "standalone": {
+    "records": [
+      {
+        "exit": 0,
+        "name": "strict",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_sha256": "fc4e753ddaa99d8f6d7c347dd3c33a4d29cd4d504d9f45fb78851dccd148ff33"
+      },
+      {
+        "exit": 0,
+        "name": "source",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_sha256": "2877ed3a46eea61dafa69ca57ec8efc2f6d02eee89fa2c898a0ee5800977ca2b"
+      },
+      {
+        "exit": 0,
+        "name": "wbc",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_sha256": "d935b814c4d652e60aa694ffe8ff666354744793ad3aa57061c9b496521b4667"
+      },
+      {
+        "exit": 0,
+        "name": "native",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_sha256": "119173283604d29ccbbccb8f22c7119517c348e5feda8f2c73dfc7193ab9fa01"
+      }
+    ],
+    "source": {
+      "src/Hls.wang": "e03ea950545646ccd104fece6cf8824b3cbcff228fb48a302056a58eed666a4a",
+      "src/HlsCursor.wang": "695032562d2b223152eb07ab70d04a9caf55a4217376eb824e3b0dc578ef0e16",
+      "tests/HlsCursor.test.wang": "de1e4593546b23a457414ff7a4c75b9bd68af5925606e2f3dcabb20f7d735c91"
+    },
+    "strict": {
+      "diagnostics": [],
+      "format": "wang-check/1",
+      "functions": 106,
+      "modules": 4,
+      "ok": true,
+      "ownership": "strict"
+    }
+  }
+}

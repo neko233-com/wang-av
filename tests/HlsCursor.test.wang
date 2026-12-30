@@ -1,0 +1,49 @@
+import "../src/Av.wang" as Av;
+import "../src/HlsCursor.wang" as HlsCursor;
+fn Config()->HlsCursor.CursorConfig{return Av.CreateHlsCursorConfig(4096,8,2,100);}
+fn List7()->string{return "#EXTM3U\n#EXT-X-VERSION:6\n#EXT-X-TARGETDURATION:2\n#EXT-X-MEDIA-SEQUENCE:7\n#EXT-X-DISCONTINUITY-SEQUENCE:4\n#EXT-X-MAP:URI=\"init.mp4\",BYTERANGE=\"16@0\"\n#EXTINF:1.25,\n#EXT-X-BYTERANGE:32@16\nseg.m4s\n#EXTINF:2,\n#EXT-X-BYTERANGE:16\nseg.m4s\n";}
+fn List8()->string{return "#EXTM3U\n#EXT-X-VERSION:6\n#EXT-X-TARGETDURATION:2\n#EXT-X-MEDIA-SEQUENCE:8\n#EXT-X-DISCONTINUITY-SEQUENCE:4\n#EXT-X-MAP:URI=\"init.mp4\",BYTERANGE=\"16@0\"\n#EXTINF:2,\n#EXT-X-BYTERANGE:16@48\nseg.m4s\n#EXT-X-DISCONTINUITY\n#EXT-X-MAP:URI=\"init2.mp4\"\n#EXTINF:1,\nlast.m4s\n";}
+@Test
+fn SlidingPendingRangeMapAndExactCompletion(){
+    const c=Av.CreateHlsCursor("selected",2,7,100,0,Config());
+    AssertEq(c.Status(),1);AssertEq(c.Offer("other",List7().AsBytes(),2),-1);
+    AssertEq(c.Offer("selected",List7().AsBytes(),2),2);
+    const first=c.Lease();Assert(first.Ok&&first.InitRequired);AssertEq(first.Sequence,7);AssertEq(first.StartUs,100);AssertEq(first.RangeOffset,16);AssertEq(first.RangeLength,32);AssertEq(first.MapLength,16);
+    Assert(c.Retry(2,7,1,3));Assert(!c.Ack(2,7,1,3));Assert(c.Ack(2,7,2,4));AssertEq(c.PositionUs(),1250100);
+    AssertEq(c.Offer("selected",List7().AsBytes(),5),2);const second=c.Lease();Assert(!second.InitRequired);AssertEq(second.RangeOffset,48);
+    AssertEq(c.Offer("selected",List8().AsBytes(),6),2);AssertEq(c.Lease().StartUs,1250100);Assert(c.Ack(2,8,1,7));
+    AssertEq(c.Offer("selected",List8().AsBytes(),8),2);const last=c.Lease();Assert(last.InitRequired&&last.Discontinuity);AssertEq(last.DiscontinuitySequence,5);AssertEq(last.MapUri,"init2.mp4");
+    Assert(c.Ack(2,9,1,9));AssertEq(c.Status(),1);AssertEq(c.Offer("selected",List7().AsBytes(),10),1);
+    AssertEq(c.Offer("selected",(List8()+"#EXT-X-ENDLIST\n").AsBytes(),11),3);AssertEq(c.PositionUs(),4250100);AssertEq(c.NextSequence(),10);Assert(!c.Lease().Ok);AssertEq(first.Uri,"seg.m4s");
+}
+@Test
+fn WindowLossRestartAndChangedDescriptor(){
+    const c=Av.CreateHlsCursor("selected",4,7,0,0,Config());
+    AssertEq(c.Offer("selected",List7().AsBytes(),0),2);const stale=c.Lease();
+    AssertEq(c.Offer("selected",List8().AsBytes(),1),4);Assert(!c.Lease().Ok);Assert(!c.Ack(4,7,1,1));
+    Assert(!c.Restart(4,8,9000,1));Assert(!c.Restart(5,6,9000,1));Assert(c.Restart(5,8,9000,1));AssertEq(c.SkippedSequences(),1);
+    AssertEq(c.Offer("selected",List8().AsBytes(),2),2);Assert(c.Lease().InitRequired);AssertEq(c.Lease().StartUs,9000);
+    AssertEq(c.Offer("selected",List8().Replace("16@48","16@49").AsBytes(),3),5);Assert(!c.Ack(5,8,1,3));AssertEq(c.NextSequence(),8);AssertEq(stale.RangeOffset,16);
+    Assert(c.Restart(6,8,9000,3));AssertEq(c.Offer("selected",(List8()+"#EXT-X-ENDLIST\n").AsBytes(),4),2);
+    Assert(c.Ack(6,8,1,5));AssertEq(c.Offer("selected",(List8()+"#EXT-X-ENDLIST\n").AsBytes(),6),2);Assert(c.Ack(6,9,1,7));AssertEq(c.Status(),3);
+}
+@Test
+fn ClockRetryCancelAndOverflow(){
+    const c=Av.CreateHlsCursor("selected",1,7,0,10,Config());AssertEq(c.Offer("selected",List7().AsBytes(),10),2);Assert(c.Retry(1,7,1,11));Assert(!c.Retry(1,7,2,12));AssertEq(c.Status(),6);AssertEq(c.PositionUs(),0);
+    Assert(c.Restart(2,7,0,12));AssertEq(c.Offer("selected",List7().AsBytes(),12),2);AssertEq(c.Tick(112),6);Assert(!c.Ack(2,7,1,112));
+    Assert(c.Restart(3,7,0,112));AssertEq(c.Offer("selected",List7().AsBytes(),112),2);AssertEq(c.Tick(111),5);Assert(!c.Restart(4,7,0,111));Assert(c.Restart(4,7,0,112));
+    AssertEq(c.Offer("selected","bad".AsBytes(),112),-1);AssertEq(c.Status(),1);c.Cancel();AssertEq(c.Status(),7);Assert(!c.Restart(5,7,0,112));
+    const o=Av.CreateHlsCursor("selected",1,7,9223372036854775807,0,Config());AssertEq(o.Offer("selected",List7().AsBytes(),0),5);
+    const d=Av.CreateHlsCursor("selected",1,7,0,9223372036854775800,Config());AssertEq(d.Offer("selected",List7().AsBytes(),9223372036854775800),5);
+    AssertEq(Av.CreateHlsCursor("",1,7,0,0,Config()).Status(),0);
+}
+
+@Test
+fn LateFinalRequiresExactLastAckAndNoDiscRegression(){
+    const c=Av.CreateHlsCursor("selected",1,8,0,0,Config());
+    AssertEq(c.Offer("selected",List8().AsBytes(),0),2);Assert(c.Ack(1,8,1,1));
+    AssertEq(c.Offer("selected",List8().Replace("#EXT-X-DISCONTINUITY-SEQUENCE:4","#EXT-X-DISCONTINUITY-SEQUENCE:2").AsBytes(),2),5);
+    Assert(c.Restart(2,9,2000000,2));AssertEq(c.Offer("selected",List8().AsBytes(),3),2);Assert(c.Ack(2,9,1,4));
+    AssertEq(c.Offer("selected",(List8().Replace("last.m4s","wrong.m4s")+"#EXT-X-ENDLIST\n").AsBytes(),5),5);
+    AssertEq(c.PositionUs(),3000000);
+}

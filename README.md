@@ -90,7 +90,7 @@ No runtime external codec or system toolchain. See [actual verification](docs/We
 
 ## Bounded HLS manifest source stage
 
-`Av.ParseHls` parses strict bounded master/media playlist metadata, exact integer microsecond timing, sequence/discontinuity/byte ranges/map and explicit codec-qualified variant selection. No URI fetch, encryption/DRM, adaptive measurement or complete playback claim. See [HLS scope and verification](docs/Hls.md) and [capability matrix](docs/MediaCapabilities.md).
+`Av.ParseHls` parses strict bounded master/media playlist metadata, exact integer microsecond timing, sequence/discontinuity/byte ranges/map and explicit codec-qualified variant selection. No URI fetch, encryption/DRM, adaptive measurement or complete playback claim. See [HLS scope and verification](docs/Hls.md) and [capability matrix](docs/MediaCapabilities.md). Current development source adds [pure selected snapshot cursor](docs/HlsCursor.md) with one detached metadata lease, sliding range/map/discontinuity identity, bounded retry/deadline, explicit forward restart and ENDLIST ack; affected7×3 actual. No fetching or codec/playback claim.
 
 ## VP8 bounded DC+AC source checkpoint
 

@@ -13,6 +13,7 @@ import "./WebmPlayback.wang" as WebmPlayback;
 import "./EbmlWrite.wang" as EbmlWrite;
 import "./Vp8Dc.wang" as Vp8Dc;
 import "./Hls.wang" as Hls;
+import "./HlsCursor.wang" as HlsCursor;
 import "./IsoBmffStream.wang" as IsoBmffStream;
 import "./Fmp4Fragment.wang" as Fmp4Fragment;
 import "./Fmp4SampleDemux.wang" as Fmp4SampleDemux;
@@ -870,3 +871,7 @@ pub fn WriteFiniteEbmlBinary(var out:bytes,at:int32,id:int64,source:bytes)->int3
 
 // Visible packet envelope only, not entropy validation or a decoder.
 pub fn VisibleVp8Envelope(frame:bytes,validBytes:int32,width:int32,height:int32)->bool{return Webm.ValidVisibleVp8Envelope(frame,validBytes,width,height);}
+
+// Pure selected HLS snapshot cursor; no URL or transport authority.
+pub fn CreateHlsCursorConfig(maxBytes:int32,maxSegments:int32,maxAttempts:int32,timeoutUs:int64)->HlsCursor.CursorConfig{return HlsCursor.CreateConfig(maxBytes,maxSegments,maxAttempts,timeoutUs);}
+pub fn CreateHlsCursor(identity:string,epoch:int64,next:int64,startUs:int64,nowUs:int64,conf:HlsCursor.CursorConfig)->HlsCursor.Cursor{return HlsCursor.CreateCursor(identity,epoch,next,startUs,nowUs,conf);}

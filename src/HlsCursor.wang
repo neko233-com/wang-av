@@ -1,0 +1,127 @@
+// Explicit selected media snapshot cursor. No network or payload ownership.
+import "./Hls.wang" as Hls;
+pub class CursorConfig{
+    readonly MaxBytes:int32;readonly MaxSegments:int32;readonly MaxAttempts:int32;readonly TimeoutUs:int64;
+}
+pub class SegmentLease{
+    readonly Ok:bool;readonly Epoch:int64;readonly Sequence:int64;readonly Attempt:int32;
+    readonly Uri:string;readonly StartUs:int64;readonly DurationUs:int64;
+    readonly DiscontinuitySequence:int64;readonly Discontinuity:bool;
+    readonly RangeOffset:int64;readonly RangeLength:int64;
+    readonly MapUri:string;readonly MapOffset:int64;readonly MapLength:int64;
+    readonly InitRequired:bool;readonly DeadlineUs:int64;
+}
+fn EmptyLease()->SegmentLease{return new SegmentLease{Ok:false,Epoch:0,Sequence:0,Attempt:0,Uri:"",StartUs:0,DurationUs:0,DiscontinuitySequence:0,Discontinuity:false,RangeOffset:-1,RangeLength:0,MapUri:"",MapOffset:-1,MapLength:0,InitRequired:false,DeadlineUs:0};}
+fn IdentityOk(id:string)->bool{
+    if(id.Len()<1||id.Len()>128){return false;}
+    for b in id.AsBytes(){if(b<33||b>126){return false;}}
+    return true;
+}
+pub class Cursor{
+    private State:int32;private Identity:string;private Epoch:int64;private Next:int64;private Position:int64;private LastNow:int64;
+    private MaxBytes:int32;private MaxSegments:int32;private MaxAttempts:int32;private Timeout:int64;
+    private Attempt:int32;private Deadline:int64;private Final:bool;
+    private Uri:string;private Duration:int64;private Disc:int64;private Discontinuity:bool;
+    private RangeOffset:int64;private RangeLength:int64;private MapUri:string;private MapOffset:int64;private MapLength:int64;
+    private Previous:bool;private PrevDisc:int64;private PrevMap:string;private PrevMapOffset:int64;private PrevMapLength:int64;
+    private InitRequired:bool;private Skipped:int64;
+    // 0 invalid, 1 refresh, 2 pending, 3 complete, 4 window lost,
+    // 5 changed/invalid progression, 6 expired, 7 cancelled.
+    pub fn Status()->int32{return self.State;}
+    pub fn NextSequence()->int64{return self.Next;}
+    pub fn PositionUs()->int64{return self.Position;}
+    pub fn CurrentEpoch()->int64{return self.Epoch;}
+    pub fn SkippedSequences()->int64{return self.Skipped;}
+    fn ClearPending(){self.Attempt=0;self.Final=false;self.Uri="";self.MapUri="";self.Duration=0;self.Deadline=0;}
+    fn Stop(state:int32)->int32{self.ClearPending();self.State=state;return state;}
+    fn Observe(now:int64)->bool{
+        if(now<self.LastNow){self.Stop(5);return false;}
+        self.LastNow=now;
+        if(self.State==2&&now>=self.Deadline){self.Stop(6);return false;}
+        return true;
+    }
+    fn Same(s:Hls.HlsSegment)->bool{
+        return s.Uri==self.Uri&&s.DurationUs==self.Duration&&s.DiscontinuitySequence==self.Disc&&s.Discontinuity==self.Discontinuity&&
+            s.RangeOffset==self.RangeOffset&&s.RangeLength==self.RangeLength&&s.MapUri==self.MapUri&&s.MapOffset==self.MapOffset&&s.MapLength==self.MapLength;
+    }
+    pub fn Offer(identity:string,raw:bytes,now:int64)->int32{
+        if(self.State!=1&&self.State!=2){return self.State;}
+        if(identity!=self.Identity){return -1;}
+        if(!self.Observe(now)){return self.State;}
+        const p=Hls.ParseHls(raw,self.MaxBytes,self.MaxSegments,1);
+        if(!p.IsMedia()){return -1;}
+        const start=p.MediaSequence();const n=p.SegmentCount() as int64;
+        if(self.Next<start){return self.Stop(4);}
+        const index=self.Next-start;
+        if(index>=n){
+            // Late ENDLIST is authoritative only for an exact just-acked tail.
+            if(self.State==1&&self.Previous&&index==n&&p.EndList()){
+                const tail=p.SegmentAt((n-1) as int32);
+                if(!tail.Ok||tail.Sequence!=self.Next-1||!self.Same(tail)){return self.Stop(5);}
+                return self.Stop(3);
+            }
+            return self.State;
+        }
+        const s=p.SegmentAt(index as int32);
+        if(!s.Ok||s.Sequence!=self.Next){return self.Stop(5);}
+        const final=p.EndList()&&index==n-1;
+        if(self.State==2){
+            if(!self.Same(s)||(self.Final&&!final)){return self.Stop(5);}
+            self.Final=final;return self.State;
+        }
+        if(self.Next==9223372036854775807||s.DurationUs>9223372036854775807-self.Position||self.Timeout>9223372036854775807-now){return self.Stop(5);}
+        if(self.Previous){
+            if(s.DiscontinuitySequence<self.PrevDisc){return self.Stop(5);}
+            if(s.DiscontinuitySequence!=self.PrevDisc){
+                if(!s.Discontinuity||self.PrevDisc==9223372036854775807||s.DiscontinuitySequence!=self.PrevDisc+1){return self.Stop(5);}
+            }else{if(s.Discontinuity){return self.Stop(5);}}
+        }
+        self.Uri=s.Uri;self.Duration=s.DurationUs;self.Disc=s.DiscontinuitySequence;self.Discontinuity=s.Discontinuity;
+        self.RangeOffset=s.RangeOffset;self.RangeLength=s.RangeLength;self.MapUri=s.MapUri;self.MapOffset=s.MapOffset;self.MapLength=s.MapLength;
+        self.InitRequired=s.MapUri!=""&&(!self.Previous||s.Discontinuity||s.MapUri!=self.PrevMap||s.MapOffset!=self.PrevMapOffset||s.MapLength!=self.PrevMapLength);
+        self.Attempt=1;self.Deadline=now+self.Timeout;self.Final=final;self.State=2;
+        return 2;
+    }
+    pub fn Lease()->SegmentLease{
+        if(self.State!=2){return EmptyLease();}
+        return new SegmentLease{Ok:true,Epoch:self.Epoch,Sequence:self.Next,Attempt:self.Attempt,Uri:self.Uri,StartUs:self.Position,DurationUs:self.Duration,DiscontinuitySequence:self.Disc,Discontinuity:self.Discontinuity,RangeOffset:self.RangeOffset,RangeLength:self.RangeLength,MapUri:self.MapUri,MapOffset:self.MapOffset,MapLength:self.MapLength,InitRequired:self.InitRequired,DeadlineUs:self.Deadline};
+    }
+    fn Token(epoch:int64,seq:int64,attempt:int32)->bool{return self.State==2&&epoch==self.Epoch&&seq==self.Next&&attempt==self.Attempt;}
+    pub fn Retry(epoch:int64,seq:int64,attempt:int32,now:int64)->bool{
+        if(!self.Token(epoch,seq,attempt)){return false;}
+        if(!self.Observe(now)){return false;}
+        if(self.Attempt>=self.MaxAttempts){self.Stop(6);return false;}
+        self.Attempt+=1;return true;
+    }
+    pub fn Ack(epoch:int64,seq:int64,attempt:int32,now:int64)->bool{
+        if(!self.Token(epoch,seq,attempt)){return false;}
+        if(!self.Observe(now)){return false;}
+        self.Position+=self.Duration;self.Next+=1;
+        self.Previous=true;self.PrevDisc=self.Disc;self.PrevMap=self.MapUri;self.PrevMapOffset=self.MapOffset;self.PrevMapLength=self.MapLength;
+        var state:int32=1;if(self.Final){state=3;}
+        // Preserve last acked descriptor for exact late ENDLIST comparison.
+        self.State=state;self.Attempt=0;self.Final=false;self.Deadline=0;return true;
+    }
+    pub fn Tick(now:int64)->int32{
+        if(self.State==1||self.State==2){self.Observe(now);}
+        return self.State;
+    }
+    // Explicit forward restart only after window loss, conflict or expiry.
+    // Caller sets a new timeline anchor, never infer lost elapsed duration.
+    pub fn Restart(epoch:int64,next:int64,startUs:int64,now:int64)->bool{
+        if((self.State!=4&&self.State!=5&&self.State!=6)||epoch<=self.Epoch||next<self.Next||startUs<self.Position||now<self.LastNow){return false;}
+        self.Skipped=next-self.Next;self.Epoch=epoch;self.Next=next;self.Position=startUs;self.LastNow=now;
+        self.Previous=false;self.PrevMap="";self.ClearPending();self.State=1;return true;
+    }
+    pub fn Cancel(){if(self.State!=0&&self.State!=3){self.Stop(7);}}
+}
+pub fn CreateCursor(identity:string,epoch:int64,next:int64,startUs:int64,now:int64,conf:CursorConfig)->Cursor{
+    var state:int32=0;
+    if(IdentityOk(identity)&&epoch>0&&next>=0&&startUs>=0&&now>=0&&conf.MaxBytes>=1&&conf.MaxBytes<=1048576&&conf.MaxSegments>=1&&conf.MaxSegments<=4096&&conf.MaxAttempts>=1&&conf.MaxAttempts<=32&&conf.TimeoutUs>0){state=1;}
+    var retainedIdentity="";if(state==1){retainedIdentity=identity;}
+    return new Cursor{State:state,Identity:retainedIdentity,Epoch:epoch,Next:next,Position:startUs,LastNow:now,MaxBytes:conf.MaxBytes,MaxSegments:conf.MaxSegments,MaxAttempts:conf.MaxAttempts,Timeout:conf.TimeoutUs,Attempt:0,Deadline:0,Final:false,Uri:"",Duration:0,Disc:0,Discontinuity:false,RangeOffset:-1,RangeLength:0,MapUri:"",MapOffset:-1,MapLength:0,Previous:false,PrevDisc:0,PrevMap:"",PrevMapOffset:-1,PrevMapLength:0,InitRequired:false,Skipped:0};
+}
+
+pub fn CreateConfig(maxBytes:int32,maxSegments:int32,maxAttempts:int32,timeoutUs:int64)->CursorConfig{
+    return new CursorConfig{MaxBytes:maxBytes,MaxSegments:maxSegments,MaxAttempts:maxAttempts,TimeoutUs:timeoutUs};
+}
