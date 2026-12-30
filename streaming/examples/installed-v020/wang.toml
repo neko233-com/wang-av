@@ -1,0 +1,6 @@
+[package]
+name="streaming-v020-external"
+version="0.1.0"
+entry="Main.wang"
+[dependencies]
+Streaming={git_package={origin="https://github.com/neko233-com/wang-av",branch="main",subdir="streaming"}}

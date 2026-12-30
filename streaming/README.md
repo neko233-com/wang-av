@@ -32,11 +32,13 @@ Exact installed distinct root+component source replay: [synthetic local VP8 publ
 
 [wang-av-secure](secure/README.md) is a separate native-only package. Its stock TLS1.3 pipe is not imported by this portable Streaming entry, so the existing pure Source/WBC/native protocol graph remains independent. Stable native-only source tag secure-v0.1.0 exact f30ef983 has ten local cases plus independent installed local consumer. New pure [HTTPS request preparation](docs/HttpsPrepare.md) qualifies wire-only Source/WBC/native; actual native fixed-length HTTPS is separate [secure package development source](secure/examples/https-loopback/README.md). No external broadcast or RTMPS claim.
 
-## Portable streaming0.2.0 development candidate
+## Portable streaming0.2.0 stable source component
 
 Pure [RTMP VP8 media accounting](docs/RtmpMediaAccounting.md) uses the same
 command/control lease, checked hard window and peer acknowledgement counters.
 Pure [HTTPS request preparation](docs/HttpsPrepare.md) is independent of
-native TLS. Full portable aggregate and independent installed consumer are
-pending for the 0.2.0 source release; streaming-v0.1.0 remains immutable.
+native TLS. Actual full portable aggregate20×Source/WBC/native and independent installed
+consumer1×each at exact source28cd890, now immutable streaming-v0.2.0.
+See [exact installed proof](examples/installed-v020/README.md); no post-tag
+runtime repeat. streaming-v0.1.0 remains immutable.
 No native RTMPS or external broadcast qualification is implied.
