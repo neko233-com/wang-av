@@ -1,6 +1,7 @@
 // Native-only independent secure media transport entry.
 import "./SecurePipe.wang" as Pipe;
 import "./HttpsSegmentFetch.wang" as Https;
+import "./RtmpsPublisher.wang" as Rtmps;
 pub const RawNoAlpn:int32=1;
 pub const Http1Alpn:int32=2;
 pub fn ValidOptions(endpoint:string,expectedName:string,mode:int32,timeoutMs:int32)->bool{return Pipe.ValidOptions(endpoint,expectedName,mode,timeoutMs);}
@@ -8,3 +9,6 @@ pub fn CreateSecurePipe(endpoint:string,expectedName:string,mode:int32,timeoutMs
 pub fn CreateHttpsSegmentFetch(baseUrl:string,reference:string,allowedEndpoint:string,trustedName:string,rangeStart:int64,rangeLength:int64,maxBodyBytes:int64,timeoutMs:int32,chunkBytes:int32)->Https.HttpsSegmentFetch{
     return Https.CreateHttpsSegmentFetch(baseUrl,reference,allowedEndpoint,trustedName,rangeStart,rangeLength,maxBodyBytes,timeoutMs,chunkBytes);
 }
+
+// One native raw TLS and negotiated serial RTMP VP8 publisher, no fallback.
+pub fn CreateRtmpsPublisher(endpoint:string,expectedName:string,app:string,streamName:string,timeoutMs:int32)->Rtmps.RtmpsPublisher{return Rtmps.CreateRtmpsPublisher(endpoint,expectedName,app,streamName,timeoutMs);}

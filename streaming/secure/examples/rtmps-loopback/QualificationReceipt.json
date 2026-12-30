@@ -1,0 +1,86 @@
+{
+  "compilerSha256": "da1e03b7ec26f5a51114ba8cb23aaad987791f16a361fcdc2c4cd2a0422f9f9b",
+  "cwang": 0,
+  "fixture": {
+    "buildSha256": "98b8348dfe112822379ca42c1f1fc2725e96bb596513c85dd04884464e19c8c2",
+    "developerOnlyFfmpegSha256": "591260c945d0eef150e3bf82b0ef988bd36a9cecc18ff05d6679617159f0a95e",
+    "diagnostics": 0,
+    "functions": 550,
+    "modules": 20,
+    "peer": {
+      "cases": [
+        {
+          "closeNotify": true,
+          "decodedBytes": 384,
+          "decodedSha256": "9a28ebe5322a0d00b8da23457bd9136f6e9bed918a11bfb40f72f099d8647e1a",
+          "media": true,
+          "mode": "publish",
+          "packetBytes": 391,
+          "packetSha256": "395764f3c49390c41c21b4f09debeb3dfe126e273b32762a5c52f6a60d6cf952",
+          "peerAckBytes": 705,
+          "wireBytes": 722
+        },
+        {
+          "media": false,
+          "mode": "unnegotiated",
+          "negotiated": false,
+          "wireBytes": 166
+        },
+        {
+          "media": false,
+          "mode": "bad-ca",
+          "tlsApplicationBytes": 0
+        },
+        {
+          "media": false,
+          "mode": "bad-name",
+          "tlsApplicationBytes": 0
+        },
+        {
+          "media": false,
+          "mode": "bad-echo",
+          "tlsApplicationBytes": 1537
+        }
+      ],
+      "externalRuntime": false,
+      "scope": "native TLS1.3 raw verified localhost RTMPS serial VP8 publish and authenticated close, no external broadcast"
+    },
+    "peerSha256": "ec4dcd99e65141b22565845e870b57319f1fc285314c9d2e45e38722a114febe",
+    "strictSha256": "349b5b6b24897bf4c63efcddb3cd64ac160f749f63b3fb77ac4138432f62ab19"
+  },
+  "format": "wang-av-native-rtmps/1",
+  "lockSha256": "623c4085a668bba92b5ccd19bde57d489ff0db2b096b1fb96295aad92ab8e135",
+  "portableDependencyCommit": "28cd8905090c4ca99bfe50641d3fafdadac72313",
+  "portableDependencyTag": "streaming-v0.2.0",
+  "raw": {
+    "build.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "build.out": "98b8348dfe112822379ca42c1f1fc2725e96bb596513c85dd04884464e19c8c2",
+    "fixture-check.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "fixture-check.json": "349b5b6b24897bf4c63efcddb3cd64ac160f749f63b3fb77ac4138432f62ab19",
+    "lock.after": "0eeb1d2904cc9de876388759d415741e499e88dce8d46f655f7dd3ce561b9900",
+    "lock.before": "0eeb1d2904cc9de876388759d415741e499e88dce8d46f655f7dd3ce561b9900",
+    "package.toml": "470aa6f0a2758b6b73107544b79303f3932ccdb468b837fd28709684d7f8f720",
+    "peer.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "peer.json": "ec4dcd99e65141b22565845e870b57319f1fc285314c9d2e45e38722a114febe",
+    "strict.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "strict.json": "9c883108cfdf55dbe9b1f50b1ffdd85fe22fffad69aa1117f489de0a788ed746"
+  },
+  "scope": "native stock TLS1.3 raw/no ALPN localhost simple serial RTMPS VP8 command/media and authenticated close, actual independent developer decoder, no runtime external process or broadcast",
+  "source": {
+    "examples/rtmps-loopback/Main.wang": "4e81e162b01c0e2ba8c53f656f955f2238823f5ba00e600ef508e1ce5fb9903d",
+    "examples/rtmps-loopback/VerifyRtmps.py": "15efa7cd3846097965fbc6f2c107215434d31bb0729605c492c5b4b941b03900",
+    "src/HttpsSegmentFetch.wang": "3f26b46c61a3ee36c94b6fd34ac69ed0298023e8d5e8e46619f1fcf25ae87303",
+    "src/RtmpsPublisher.wang": "2cae91e69ad0f70a0e10abe9cf6e5ef1e440c728e03aff42bf7a82553f1194e8",
+    "src/Secure.wang": "abb6d697b66f021887f650931531769760e10a48d69560cc4459dbb94e6b210c",
+    "src/SecurePipe.wang": "4c39fc04c2350f4b6e87f94bc502bbc0b3d45b638781ce4714d95f36cd6c901d",
+    "wang.toml": "470aa6f0a2758b6b73107544b79303f3932ccdb468b837fd28709684d7f8f720"
+  },
+  "strict": {
+    "diagnostics": 0,
+    "functions": 547,
+    "modules": 19,
+    "sha256": "9c883108cfdf55dbe9b1f50b1ffdd85fe22fffad69aa1117f489de0a788ed746"
+  },
+  "target": "aarch64-apple-darwin",
+  "toolchain": "Wang 1.0.11"
+}

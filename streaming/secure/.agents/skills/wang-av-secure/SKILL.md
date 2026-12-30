@@ -1,6 +1,6 @@
 ---
 name: wang-av-secure
-description: Explicit owner-local bounded native Wang stock TLS media pipes, trust and readiness; bounded native fixed HTTPS, not generic HTTPS/RTMP.
+description: Explicit owner-local bounded native Wang stock TLS media pipes, trust and readiness; bounded native fixed HTTPS and simple serial negotiated RTMPS, not generic HTTPS/RTMP.
 ---
 Use the pinned Wang1.0.11 target and native CWANG=0. Import this separate
 package only into native-scoped consumers. Explicitly supply literal IPv4
@@ -14,3 +14,5 @@ modification or unsolicited broadcasts. Actual developer proof uses
 disposable synthetic localhost peer; WBC/native provider parity unavailable.
 
 Native HTTPS uses exact locked portable Streaming request/response prep; caller owns explicit CA/host and deadline. Final body chunk withheld until verified TLS close_notify and outgoing drain; discard incomplete prefixes on refusal. No redirect, decompression, chunked response, RTMPS or external broadcast claim.
+
+Native RTMPS binds expected name/endpoint/CA before RTMP wire bytes, one owner and actual portable epoch/token/media lease. Local send drain is distinct from remote ACK. Explicit one-shot close/cancel, no stale replay or external broadcast. No broad protocol/audio/physical/WBC claim.

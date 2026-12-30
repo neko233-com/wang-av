@@ -69,12 +69,21 @@ cases, strict0 485/18 and fixture487/19. See
 [HTTPS qualification](examples/https-loopback/README.md). No RTMPS, full
 HLS player, external network media or portable WBC claim.
 
-Native package version0.2.0 is a development candidate only; prior stable secure-v0.1.0 remains immutable. Actual independent installed HTTPS consumer and release qualification pending. Source and dependency lock unchanged from exact native HTTPS proof.
+Initial version-only native 0.2.0 candidate retained prior source/lock. Prior stable secure-v0.1.0 remains immutable.
 
 The 0.2.0 candidate now pins immutable portable component
 streaming-v0.2.0 (28cd890) via actual generated lock623c4085. Native
 HTTPS affected regression actual strict0 519/18, fixture521/19 and
 all nine local cases identical. Previous independent branch/transitive
 acquisition failed the Wang1.0.11 grouped-pin boundary; no hand lock.
-Independent installed consumer using this exact tag dependency remains
-pending; see examples/https-loopback/RepinReceipt.json. No RTMPS claim.
+Independent installed native range17-byte and bad-CA local consumer subsequently passed on exact source0b2539d and three-row lockef7b583e. That source is now immutable secure-v0.2.0; no post-tag runtime repetition. See examples/https-loopback/RepinReceipt.json and release record.
+
+## Native RTMPS simple serial publish (development)
+
+The independent native package adds CreateRtmpsPublisher, exact verified
+raw TLS followed by simple handshake and actual portable Publisher media
+leases. Local five-case VP8 interop with ACK and authenticated close;
+encode-only/CA/name/echo refusal. See
+[RTMPS qualification](examples/rtmps-loopback/README.md). No external
+broadcast or generic protocol/WBC transport claim. Stable secure-v0.2.0
+remains immutable and does not include this later source.

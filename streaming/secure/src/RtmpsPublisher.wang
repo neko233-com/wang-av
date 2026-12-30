@@ -1,0 +1,135 @@
+// One native stock raw TLS1.3 session, simple serial RTMP v3 publish and
+// negotiated VP8 media. No external endpoint selection or plaintext fallback.
+// The portable publisher owns all command/media wire accounting and leases.
+import Streaming;
+import "./SecurePipe.wang" as SecurePipe;
+const MaxWire:int32=8192;
+pub class RtmpsPublisher{
+    private Valid:bool;private Pipe:SecurePipe.Pipe;private Session:Streaming.RtmpPublisherHandle;
+    private Phase:int32;private Why:string;private EpochValue:int64;private ReadTime:int64;
+    private Hello:bytes;private Out:bytes;private OutAt:int32;private OutCount:int32;private Lease:int64;
+    private In:bytes;private InUsed:int32;private InWant:int32;private HeaderDone:bool;
+    pub fn Ready()->bool{return self.Valid;}
+    pub fn Published()->bool{return self.Phase==6&&self.Session.Vp8Negotiated();}
+    pub fn Done()->bool{return self.Phase==8;}
+    pub fn Error()->string{return self.Why;}
+    pub fn Epoch()->int64{return self.EpochValue;}
+    pub fn PollHandle()->int64{return self.Pipe.PollHandle();}
+    pub fn Interest()->int32{return self.Pipe.Interest();}
+    pub fn VideoEnded()->bool{return self.Published()&&self.Session.VideoEnded()&&self.OutCount==0;}
+    pub fn SentWireBytes()->int64{return self.Session.SentWireBytes();}pub fn PeerAcknowledgedBytes()->int64{return self.Session.PeerAcknowledgedBytes();}
+    fn Fail(why:string)->int32{
+        self.Pipe.Cancel();self.Session.Cancel(self.EpochValue);self.Phase=9;self.Why=why;if(self.Why==""){self.Why="RtmpsFailure";}
+        self.OutAt=0;self.OutCount=0;self.Lease=0;self.InUsed=0;self.InWant=0;return -1;
+    }
+    fn LoadOut(data:bytes,token:int64)->bool{
+        if(self.OutCount!=0||data.Len()<1||data.Len()>MaxWire){return false;}
+        for i in 0..data.Len(){self.Out[i]=data[i];}self.OutAt=0;self.OutCount=data.Len();self.Lease=token;return true;
+    }
+    fn ClearOut(){self.OutAt=0;self.OutCount=0;self.Lease=0;}
+    fn ResetInput(want:int32){self.InUsed=0;self.InWant=want;self.HeaderDone=false;}
+    // Absolute monotonic TLS handshake deadline, caller's bounded RTMP
+    // random/time wire fields (not used as authentication or security).
+    pub fn Start(epoch:int64,now:int64,ca:bytes,helloTime:int64,readTime:int64,random:bytes)->bool{
+        if(!self.Valid||self.Phase!=0||epoch<=0){return false;}
+        if(readTime<0||readTime>4294967295){self.Fail("HandshakeTime");return false;}
+        const hello=Streaming.RtmpClientHello(helloTime,random);if(!hello.Ok||hello.Data.Len()!=1537){self.Fail("HandshakeHello");return false;}
+        self.EpochValue=epoch;self.ReadTime=readTime;self.Hello=hello.Data.Slice(0,hello.Data.Len());
+        if(!self.LoadOut(self.Hello,0)){self.Fail("HandshakeHello");return false;}
+        if(!self.Pipe.Start(now,ca)){self.Fail(self.Pipe.Error());return false;}
+        self.Phase=1;return true;
+    }
+    // A complete output lease is acknowledged only after all plaintext was
+    // accepted and all local TLS ciphertext was drained, never as peer ACK.
+    fn SendOut(now:int64)->int32{
+        if(self.OutCount<1){return -1;}
+        if(self.OutAt<self.OutCount){
+            const remaining=self.OutCount-self.OutAt;const n=self.Pipe.Write(self.Out,self.OutAt,remaining,now);
+            if(n== -1){return 0;}if(n<1||n>remaining){return -1;}self.OutAt+=n;
+        }
+        if(self.OutAt!=self.OutCount||!self.Pipe.Flushed()){return 0;}return 1;
+    }
+    // Read at most one bounded exact currently required window; no alias of
+    // provider buffers escapes and no read beyond an admitted wire extent.
+    fn ReadInput(now:int64)->int32{
+        if(self.InWant<1||self.InWant>MaxWire||self.InUsed<0||self.InUsed>self.InWant){return -1;}
+        if(self.InUsed==self.InWant){return 1;}
+        const n=self.Pipe.Read(self.InWant-self.InUsed,now);if(n== -1){return 0;}if(n<=0||n>self.InWant-self.InUsed){return -1;}
+        const data=self.Pipe.TakeRead(now);if(data.Len()!=n){return -1;}
+        for i in 0..n{self.In[self.InUsed+i]=data[i];}self.InUsed+=n;
+        if(self.InUsed==self.InWant){return 1;}return 0;
+    }
+    fn ReadWire(now:int64)->int32{
+        const part=self.ReadInput(now);if(part<1){return part;}
+        if(!self.HeaderDone){
+            if(self.InWant==12&&self.In[1]==255&&self.In[2]==255&&self.In[3]==255){self.InWant=16;return 0;}
+            const extent=Streaming.RtmpExpectedWireExtent(self.In.Slice(0,self.InWant),self.Session.InboundChunkBytes(),4096,MaxWire);
+            if(extent<=self.InWant||extent>MaxWire){return -1;}self.InWant=extent;self.HeaderDone=true;return 0;
+        }
+        return 1;
+    }
+    // 0 pending, 1 negotiated publish ready (may still have output), 2 clean
+    // closed, -1 terminal. Owner drives bounded progress only.
+    pub fn Step(now:int64)->int32{
+        if(self.Phase==8){return 2;}if(self.Phase==0||self.Phase==9){return -1;}
+        const tls=self.Pipe.Step(now);if(tls== -2){return self.Fail(self.Pipe.Error());}
+        if(self.Phase==7){
+            if(self.Pipe.Closed()){self.Session.Cancel(self.EpochValue);self.Phase=8;return 2;}
+            const n=self.Pipe.Read(1,now);if(n== -2){return self.Fail(self.Pipe.Error());}if(n>0){return self.Fail("TrailingRtmpOnClose");}return 0;
+        }
+        if(self.Phase==1){if(self.Pipe.Verified()){self.Phase=2;}return 0;}
+        if(self.Phase==2||self.Phase==4){
+            const sent=self.SendOut(now);if(sent<0){return self.Fail("HandshakeWrite");}if(sent==0){return 0;}self.ClearOut();
+            if(self.Phase==2){self.Phase=3;self.ResetInput(3073);return 0;}
+            if(!self.Session.Begin(self.EpochValue)){return self.Fail(self.Session.Error());}self.Phase=5;self.ResetInput(12);return 0;
+        }
+        if(self.Phase==3){
+            const read=self.ReadInput(now);if(read<0){return self.Fail("HandshakeRead");}if(read==0){return 0;}
+            const finish=Streaming.RtmpClientFinish(self.Hello,self.In.Slice(0,3073),self.ReadTime);
+            if(!finish.Ok||finish.Data.Len()!=1536||!self.LoadOut(finish.Data,0)){return self.Fail("HandshakeEcho");}
+            self.Phase=4;return 0;
+        }
+        if(self.OutCount>0){
+            const sent=self.SendOut(now);if(sent<0){return self.Fail("LeaseWrite");}if(sent==0){return 0;}
+            if(self.Lease<=0||!self.Session.AckSend(self.EpochValue,self.Lease)){return self.Fail("LeaseAck");}
+            self.ClearOut();return 0;
+        }
+        if(self.Session.Pending()){
+            const lease=self.Session.LeaseOutput(self.EpochValue);
+            if(lease.Ok){if(lease.Epoch!=self.EpochValue||lease.Token<=0||!self.LoadOut(lease.Data,lease.Token)){return self.Fail("LeaseIdentity");}return 0;}
+            if(lease.Error!="PeerBackpressure"){return self.Fail(lease.Error);}
+        }
+        const read=self.ReadWire(now);if(read<0){return self.Fail("MessageRead");}
+        if(read==1){
+            const accepted=self.Session.AcceptWire(self.EpochValue,self.In.Slice(0,self.InWant));
+            if(accepted<0){return self.Fail(self.Session.Error());}if(accepted==0){return self.Fail("UnsupportedBlockedInterleave");}
+            self.ResetInput(12);
+            if(self.Session.Vp8Negotiated()){self.Phase=6;}
+        }
+        if(self.Phase==6){return 1;}return 0;
+    }
+    fn CanQueue()->bool{return self.Published()&&self.OutCount==0&&self.InUsed==0&&!self.Session.Pending();}
+    pub fn QueueVp8Sequence(chromaSiting:int32,fullRange:bool,primaries:int32,transfer:int32,matrix:int32)->bool{
+        if(!self.CanQueue()){return false;}return self.Session.QueueVp8Sequence(self.EpochValue,chromaSiting,fullRange,primaries,transfer,matrix);
+    }
+    pub fn QueueVp8Keyframe(packet:bytes,width:int32,height:int32,timestamp:int64)->bool{
+        if(!self.CanQueue()){return false;}return self.Session.QueueVp8Keyframe(self.EpochValue,packet,width,height,timestamp);
+    }
+    pub fn QueueVp8End(timestamp:int64)->bool{
+        if(!self.CanQueue()){return false;}return self.Session.QueueVp8End(self.EpochValue,timestamp);
+    }
+    pub fn SetDeadline(now:int64,timeoutMs:int32)->bool{
+        if(!self.Published()){return false;}if(!self.Pipe.SetDeadline(now,timeoutMs)){if(self.Pipe.Error()!=""){self.Fail(self.Pipe.Error());}return false;}return true;
+    }
+    pub fn BeginClose(now:int64)->bool{
+        if(!self.VideoEnded()||self.InUsed!=0){return false;}
+        if(!self.Pipe.BeginClose(now)){self.Fail(self.Pipe.Error());return false;}self.Phase=7;return true;
+    }
+    pub fn Cancel()->bool{if(self.Phase==0||self.Phase==8||self.Phase==9){return false;}self.Fail("Cancelled");return true;}
+}
+pub fn CreateRtmpsPublisher(endpoint:string,expectedName:string,app:string,streamName:string,timeoutMs:int32)->RtmpsPublisher{
+    const pipe=SecurePipe.CreateSecurePipe(endpoint,expectedName,SecurePipe.RawNoAlpn,timeoutMs);
+    const session=Streaming.CreateRtmpSecurePublisher(endpoint,expectedName,app,streamName,true);
+    const valid=pipe.Ready()&&session.Ready();var cap:int32=0;var why="Options";if(valid){cap=MaxWire;why="";}
+    return new RtmpsPublisher{Valid:valid,Pipe:pipe,Session:session,Phase:0,Why:why,EpochValue:0,ReadTime:0,Hello:Bytes.New(0),Out:Bytes.New(cap),OutAt:0,OutCount:0,Lease:0,In:Bytes.New(cap),InUsed:0,InWant:0,HeaderDone:false};
+}
