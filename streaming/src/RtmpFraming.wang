@@ -85,3 +85,15 @@ pub fn DecodeMessage(wire:bytes,chunkBytes:int32,maxMessageBytes:int32,maxWireBy
     }
     return new RtmpMessage{Ok:true,Error:"",Csid:csid,Kind:kind,StreamId:stream,Timestamp:timestamp,Data:data};
 }
+
+// Exact first-chunk header preflight for a caller-owned bounded stream
+// reader. Header is precisely 12 bytes or 16 for extended timestamp. This
+// computes expected total only; DecodeMessage still validates full wire.
+pub fn ExpectedWireExtent(header:bytes,chunkBytes:int32,maxMessageBytes:int32,maxWireBytes:int32)->int32{
+    if(header.Len()!=12&&header.Len()!=16){return -1;}
+    const csid=header[0] as int32;const short=U24(header,1);const len=U24(header,4);const kind=header[7] as int32;const stream=U32Le(header,8);var timestamp=short;
+    if(short==TimestampMarker){if(header.Len()!=16){return -1;}timestamp=U32Be(header,12);if(timestamp<TimestampMarker){return -1;}}
+    else if(header.Len()!=12){return -1;}
+    if(!Limits(csid,kind,stream,timestamp,chunkBytes,maxMessageBytes,maxWireBytes)||len<1||len>maxMessageBytes as int64){return -1;}
+    const extent=WireBytes(len as int32,chunkBytes,timestamp);if(extent>maxWireBytes as int64){return -1;}return extent as int32;
+}

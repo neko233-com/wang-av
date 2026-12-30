@@ -1,0 +1,16 @@
+// Narrow RTMP protocol-control payload validation; message CSID/stream checked
+// by the applicable complete wire framing and session. No implicit I/O.
+pub class Control{readonly Ok:bool;readonly Error:string;readonly Kind:int32;readonly Event:int32;readonly Value:int64;readonly LimitType:int32;}
+fn Bad()->Control{return new Control{Ok:false,Error:"ControlProfile",Kind:0,Event:0,Value:0,LimitType:0};}
+fn Good(kind:int32,event:int32,value:int64,limitType:int32)->Control{return new Control{Ok:true,Error:"",Kind:kind,Event:event,Value:value,LimitType:limitType};}
+fn U32(raw:bytes,at:int32)->int64{return (raw[at] as int64)*16777216+(raw[at+1] as int64)*65536+(raw[at+2] as int64)*256+(raw[at+3] as int64);}
+fn PutU32(var raw:bytes,at:int32,value:int64){var v=value;for i in 0..4{raw[at+3-i]=(v%256) as int32;v/=256;}}
+pub fn ParseControl(kind:int32,csid:int32,streamId:int64,payload:bytes)->Control{
+    if(csid!=2||streamId!=0){return Bad();}
+    if(kind==1||kind==3||kind==5){if(payload.Len()!=4){return Bad();}const v=U32(payload,0);if(kind==1&&(v<1||v>65536)||kind==5&&v<1){return Bad();}return Good(kind,0,v,0);}
+    if(kind==6){if(payload.Len()!=5){return Bad();}const v=U32(payload,0);const l=payload[4] as int32;if(v<1||l>2){return Bad();}return Good(kind,0,v,l);}
+    if(kind==4){if(payload.Len()!=6){return Bad();}const event=(payload[0] as int32)*256+(payload[1] as int32);const v=U32(payload,2);if(event==0||event==1){if(v<1){return Bad();}}else if(event!=6&&event!=7){return Bad();}return Good(kind,event,v,0);}
+    return Bad(); // Abort/interleaving and expanded event profiles not admitted.
+}
+pub fn AcknowledgePayload(received:int64)->bytes{if(received<0){return Bytes.New(0);}var p=Bytes.New(4);PutU32(p,0,received%4294967296);return p;}
+pub fn PingResponsePayload(timestamp:int64)->bytes{if(timestamp<0||timestamp>4294967295){return Bytes.New(0);}var p=Bytes.New(6);p[1]=7;PutU32(p,2,timestamp);return p;}

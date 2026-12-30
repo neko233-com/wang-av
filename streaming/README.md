@@ -21,3 +21,7 @@ Independent owner-local fixed byte/descriptor ring with explicit generation and 
 ## RTMP wire primitives
 
 Independent bounded simple handshake and complete serial message framing; real localhost synthetic peer, no AMF publish/TLS/socket lifecycle or complete RTMP client yet. See [scope](docs/RtmpFraming.md).
+
+## RTMP publish-command and negotiated VP8 proof
+
+Bounded simple RTMP serial command phase with exact AMF0 transactions, selected control messages, explicit hard window/ACK and ping, owner generation and send lease. Actual independent native localhost synthetic peer accepted one negotiated VP8 packet and rejected encode-only server capability before media. See [scope and evidence](docs/RtmpPublish.md). No generic server/RTMPS, external broadcast, actual screen capture or integrated live sink.

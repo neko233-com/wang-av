@@ -8,3 +8,5 @@ Use Wang 1.0.11 with this package's exact v3 lock and verified WangHttp dependen
 Use the separate LiveQueue API for encoded packet staging only. Respect exact epoch/sequence, per-track timescales, keyframe/discontinuity restart, and one lease/ack. Discard detached old leases on generation change; do not infer codec authenticity or broadcast. Focused tests: `tests/LivePacketQueue`.
 
 RTMP primitives only: exact simple handshake echo, complete serial fmt0/fmt3 message, explicit caps. Never infer authentication or publish; no external broadcast or runtime tools.
+
+RTMP publish-command phase only after caller-owned simple handshake. Bind exact generation, drain/ack complete wire lease, enforce hard peer window/current chunk and exact AMF status. Require actual server `vp08` decode/forward capability, not local encode-only. Separate VP8 payload constructors and synthetic localhost proof do not make a complete network publisher or capture pipeline. Unsupported profile must fail closed.

@@ -1,0 +1,31 @@
+// E-RTMP v2 ExVideoTagHeader single visible VP8 keyframe cohort.
+// https://veovera.org/docs/enhanced/enhanced-rtmp-v2
+// https://www.webmproject.org/vp9/mp4/ VPCodecConfigurationRecord (not FullBox).
+// No video stream/session/negotiation authority, no VP9/interframe decoder.
+pub class EnhancedVideo{readonly Ok:bool;readonly Error:string;readonly Data:bytes;}
+fn Bad(e:string)->EnhancedVideo{return new EnhancedVideo{Ok:false,Error:e,Data:Bytes.New(0)};}
+fn Header(var out:bytes,packetType:int32){out[0]=144+packetType;out[1]=118;out[2]=112;out[3]=48;out[4]=56;}
+// Color metadata comes from the caller's exact source format, not inferred
+// from bitstream. First profile fixes 8-bit I420, profile0, undefined level,
+// caller chooses one standardized chroma siting and limited/full range.
+// Restrict CICP IDs to BT.709 (1), unspecified (2) or SMPTE170M (6).
+fn Color(v:int32)->bool{return v==1||v==2||v==6;}
+pub fn Vp8SequenceStart(chromaSiting:int32,fullRange:bool,primaries:int32,transfer:int32,matrix:int32)->EnhancedVideo{
+    if(chromaSiting<0||chromaSiting>1||!Color(primaries)||!Color(transfer)||!Color(matrix)){return Bad("ColorProfile");}
+    var out=Bytes.New(13);Header(out,0); // +8-byte VPCodecConfigurationRecord
+    out[5]=0;out[6]=0;out[7]=128+chromaSiting*2;if(fullRange){out[7]+=1;}out[8]=primaries;out[9]=transfer;out[10]=matrix; // initialization length 0
+    return new EnhancedVideo{Ok:true,Error:"",Data:out};
+}
+// Only externally actual complete visible version-0 keyframe packet header,
+// no scaling or entropy decode claim. Caller provides exact frame geometry.
+pub fn Vp8CodedKeyframe(packet:bytes,width:int32,height:int32,maxPayloadBytes:int32)->EnhancedVideo{
+    if(width<1||width>16383||height<1||height>16383||maxPayloadBytes<16||maxPayloadBytes>1048576||packet.Len()<11||packet.Len()>maxPayloadBytes-5){return Bad("FrameExtent");}
+    const tag=(packet[0] as int32)+(packet[1] as int32)*256+(packet[2] as int32)*65536;
+    if(tag%32!=16||packet[3]!=157||packet[4]!=1||packet[5]!=42){return Bad("KeyframeProfile");}
+    const first=tag/32;if(first<1||first>=packet.Len()-10){return Bad("PartitionExtent");}
+    const w=(packet[6] as int32)+(packet[7] as int32)*256;const h=(packet[8] as int32)+(packet[9] as int32)*256;
+    if(w!=width||h!=height){return Bad("Dimensions");}
+    var out=Bytes.New(5+packet.Len());Header(out,1);for i in 0..packet.Len(){out[5+i]=packet[i];}
+    return new EnhancedVideo{Ok:true,Error:"",Data:out};
+}
+pub fn Vp8SequenceEnd()->EnhancedVideo{var out=Bytes.New(5);Header(out,2);return new EnhancedVideo{Ok:true,Error:"",Data:out};}

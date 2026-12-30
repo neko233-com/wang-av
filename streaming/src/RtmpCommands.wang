@@ -1,0 +1,103 @@
+// Narrow AMF0 commands for one client publishing session (no media transport).
+// Adobe RTMP section 7.2 and Adobe AMF0 number/string/object/null; E-RTMP
+// v2 videoFourCcInfoMap exact vp08 encode capability. No generic AMF graph.
+import Utf8;
+const MaxCommand:int32=4096;
+pub class CommandBytes{readonly Ok:bool;readonly Error:string;readonly Data:bytes;}
+fn Bad(e:string)->CommandBytes{return new CommandBytes{Ok:false,Error:e,Data:Bytes.New(0)};}
+fn Leaf(s:string)->bool{const raw=s.AsBytes();if(raw.Len()<1||raw.Len()>128){return false;}for i in 0..raw.Len(){const c=raw[i] as int32;if(!(c>=65&&c<=90||c>=97&&c<=122||c>=48&&c<=57||c==45||c==95||c==46)){return false;}}return s!="."&&s!="..";}
+// Explicit narrow tcUrl authority: only literal IPv4 decimal endpoint, no
+// userinfo/credentials, query, fragment, percent escapes, or default port.
+fn Endpoint(s:string)->bool{
+    const raw=s.AsBytes();if(raw.Len()<9||raw.Len()>21){return false;}var parts:int32=0;var digits:int32=0;var value:int32=0;var leading:bool=false;var port:bool=false;
+    for i in 0..raw.Len(){const c=raw[i] as int32;
+        if(c>=48&&c<=57){if(digits==0){leading=c==48;}else if(leading){return false;}digits+=1;if(!port&&digits>3||port&&digits>5){return false;}value=value*10+c-48;if(!port&&value>255||port&&value>65535){return false;}}
+        else if(!port&&(c==46||c==58)){if(digits==0){return false;}if(c==46){if(parts>=3){return false;}parts+=1;}else{if(parts!=3){return false;}port=true;}digits=0;value=0;leading=false;}
+        else{return false;}
+    }return port&&digits>0&&value>0;
+}
+class Out{
+    private Raw:bytes;private Pos:int32;private Good:bool;
+    fn Byte(v:int32){if(!self.Good||self.Pos>=self.Raw.Len()||v<0||v>255){self.Good=false;return;}self.Raw[self.Pos]=v;self.Pos+=1;}
+    fn Key(s:string){const raw=s.AsBytes();if(raw.Len()>512||raw.Len()>self.Raw.Len()-self.Pos-2){self.Good=false;return;}self.Byte(raw.Len()/256);self.Byte(raw.Len()%256);for i in 0..raw.Len(){self.Byte(raw[i] as int32);}}
+    fn Text(s:string){self.Byte(2);self.Key(s);}
+    // Nonnegative exact integer ≤u32, encoded IEEE754 binary64 without
+    // float rounding or platform bitcast. All representable exactly.
+    fn Integer(n:int64){
+        if(n<0||n>4294967295){self.Good=false;return;}self.Byte(0);if(n==0){for i in 0..8{self.Byte(0);}return;}
+        var power:int64=1;var exponent:int32=0;while(power<=n/2){power*=2;exponent+=1;}
+        const frac=(n-power)*(4503599627370496/power);const top=1023+exponent;
+        self.Byte(top/16);self.Byte((top%16)*16+(frac/281474976710656) as int32);var f=frac%281474976710656;var divisor:int64=1099511627776;
+        for i in 0..6{self.Byte((f/divisor) as int32);f%=divisor;if(divisor>1){divisor/=256;}}
+    }
+    fn Null(){self.Byte(5);}fn Object(){self.Byte(3);}fn End(){self.Byte(0);self.Byte(0);self.Byte(9);}
+    fn Result()->CommandBytes{if(!self.Good){return Bad("CommandLimit");}return new CommandBytes{Ok:true,Error:"",Data:self.Raw.Slice(0,self.Pos)};}
+}
+fn Writer()->Out{return new Out{Raw:Bytes.New(MaxCommand),Pos:0,Good:true};}
+pub fn Connect(endpoint:string,app:string,vp8Encode:bool)->CommandBytes{
+    if(!Endpoint(endpoint)||!Leaf(app)){return Bad("EndpointOrApp");}const w=Writer();w.Text("connect");w.Integer(1);w.Object();w.Key("app");w.Text(app);w.Key("tcUrl");w.Text("rtmp://"+endpoint+"/"+app);w.Key("objectEncoding");w.Integer(0);
+    if(vp8Encode){w.Key("videoFourCcInfoMap");w.Object();w.Key("vp08");w.Integer(2);w.End();}w.End();return w.Result();
+}
+pub fn CreateStream()->CommandBytes{const w=Writer();w.Text("createStream");w.Integer(2);w.Null();return w.Result();}
+pub fn Publish(streamName:string)->CommandBytes{if(!Leaf(streamName)){return Bad("StreamName");}const w=Writer();w.Text("publish");w.Integer(0);w.Null();w.Text(streamName);w.Text("live");return w.Result();}
+
+pub class CommandReply{readonly Ok:bool;readonly Error:string;readonly StreamId:int64;readonly Vp8Accepted:bool;}
+fn BadReply(e:string)->CommandReply{return new CommandReply{Ok:false,Error:e,StreamId:0,Vp8Accepted:false};}
+class In{
+    private Raw:bytes;private Pos:int32;private Good:bool;private Fields:int32;private Status:string;private SeenStatus:bool;private Level:string;private SeenLevel:bool;private SeenMap:bool;private SeenVp8:bool;private Vp8Flags:int64;
+    fn Byte()->int32{if(!self.Good||self.Pos>=self.Raw.Len()){self.Good=false;return -1;}const v=self.Raw[self.Pos] as int32;self.Pos+=1;return v;}
+    fn Need(v:int32)->bool{if(self.Byte()!=v){self.Good=false;}return self.Good;}
+    fn TextRaw()->string{
+        const h=self.Byte();const l=self.Byte();if(!self.Good){return "";}const n=h*256+l;
+        if(n>512||n>self.Raw.Len()-self.Pos){self.Good=false;return "";}
+        const raw=self.Raw.Slice(self.Pos,self.Pos+n);self.Pos+=n;if(Utf8.first_error(raw)>=0){self.Good=false;return "";}return raw.AsString();
+    }
+    fn Text()->string{if(!self.Need(2)){return "";}return self.TextRaw();}
+    fn NumberBody()->int64{
+        if(!self.Good||self.Raw.Len()-self.Pos<8){self.Good=false;return -1;}
+        const a=self.Byte();const b=self.Byte();var fraction:int64=(b%16) as int64;for i in 0..6{fraction=fraction*256+(self.Byte() as int64);}
+        const exponent=a*16+b/16;if(exponent==0&&fraction==0){return 0;}
+        if(a>=128||exponent<1023||exponent>1054){self.Good=false;return -1;}
+        var divisor:int64=1;for i in 0..(1075-exponent){divisor*=2;}
+        const significand=4503599627370496+fraction;
+        if(significand%divisor!=0){self.Good=false;return -1;}const n=significand/divisor;
+        if(n>4294967295){self.Good=false;return -1;}return n;
+    }
+    fn Number()->int64{if(!self.Need(0)){return -1;}return self.NumberBody();}
+    // Bounded scalar/object reply subset. No reference, arrays, AMF3,
+    // unknown numeric fractional/nonfinite values or arbitrary nested graphs.
+    fn Skip(depth:int32){const marker=self.Byte();if(marker==0){self.NumberBody();}else if(marker==1){const b=self.Byte();if(b!=0&&b!=1){self.Good=false;}}else if(marker==2){self.TextRaw();}else if(marker==3){self.FieldsBody(depth,0);}else if(marker!=5&&marker!=6){self.Good=false;}}
+    // mode1 reads status code, mode2 reads top-level capabilities,
+    // mode3 reads the actual nested videoFourCcInfoMap. Unknown fields may
+    // only be validated scalar/object subset; duplicate keys never accepted.
+    fn FieldsBody(depth:int32,mode:int32){
+        if(depth>2){self.Good=false;return;}const names:List<string> = List.New();
+        while(self.Good){
+            const key=self.TextRaw();if(!self.Good){return;}if(key==""){self.Need(9);return;}
+            self.Fields+=1;if(self.Fields>64||names.Len()>=32){self.Good=false;return;}for i in 0..names.Len(){if(names.Get(i)==key){self.Good=false;return;}}names.Push(key);
+            if(mode==1&&key=="code"){if(self.SeenStatus){self.Good=false;return;}self.SeenStatus=true;self.Status=self.Text();}
+            else if(mode==1&&key=="level"){if(self.SeenLevel){self.Good=false;return;}self.SeenLevel=true;self.Level=self.Text();}
+            else if((mode==1||mode==2)&&key=="videoFourCcInfoMap"){if(self.SeenMap||!self.Need(3)){self.Good=false;return;}self.SeenMap=true;self.FieldsBody(depth+1,3);}
+            else if(mode==3&&key=="vp08"){if(self.SeenVp8){self.Good=false;return;}self.SeenVp8=true;self.Vp8Flags=self.Number();if(self.Vp8Flags<1||self.Vp8Flags>7){self.Good=false;return;}}
+            else{self.Skip(depth+1);}
+        }
+    }
+    fn Object(mode:int32){if(self.Need(3)){self.FieldsBody(0,mode);}}
+    fn Complete()->bool{return self.Good&&self.Pos==self.Raw.Len();}
+    fn Code()->string{return self.Status;}fn StatusLevel()->bool{return self.SeenLevel&&self.Level=="status";}fn Vp8Sink()->bool{return self.SeenVp8&&(self.Vp8Flags%2==1||self.Vp8Flags>=4);}
+}
+fn Reader(raw:bytes)->In{const valid=raw.Len()>=1&&raw.Len()<=MaxCommand;var owned=Bytes.New(0);if(valid){owned=raw.Slice(0,raw.Len());}return new In{Raw:owned,Pos:0,Good:valid,Fields:0,Status:"",SeenStatus:false,Level:"",SeenLevel:false,SeenMap:false,SeenVp8:false,Vp8Flags:0};}
+pub fn ReadConnectReply(raw:bytes,requireVp8:bool)->CommandReply{
+    const r=Reader(raw);if(r.Text()!="_result"||r.Number()!=1){return BadReply("ConnectReply");}r.Object(2);r.Object(1);
+    if(!r.Complete()||!r.StatusLevel()||r.Code()!="NetConnection.Connect.Success"){return BadReply("ConnectReply");}
+    if(requireVp8&&!r.Vp8Sink()){return BadReply("Vp8NotNegotiated");}
+    return new CommandReply{Ok:true,Error:"",StreamId:0,Vp8Accepted:r.Vp8Sink()};
+}
+pub fn ReadCreateStreamReply(raw:bytes)->CommandReply{
+    const r=Reader(raw);if(r.Text()!="_result"||r.Number()!=2||!r.Need(5)){return BadReply("CreateStreamReply");}const stream=r.Number();
+    if(!r.Complete()||stream<1){return BadReply("CreateStreamReply");}return new CommandReply{Ok:true,Error:"",StreamId:stream,Vp8Accepted:false};
+}
+pub fn ReadPublishReply(raw:bytes)->CommandReply{
+    const r=Reader(raw);if(r.Text()!="onStatus"||r.Number()!=0||!r.Need(5)){return BadReply("PublishReply");}r.Object(1);
+    if(!r.Complete()||!r.StatusLevel()||r.Code()!="NetStream.Publish.Start"){return BadReply("PublishReply");}return new CommandReply{Ok:true,Error:"",StreamId:0,Vp8Accepted:false};
+}

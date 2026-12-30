@@ -1,0 +1,102 @@
+// Owner-local bounded RTMP publish command phase after an explicitly
+// completed simple handshake. Complete serial wire messages only; caller
+// owns connection, timeout, input framing and output send completion.
+import "RtmpFraming.wang" as Framing;
+import "RtmpCommands.wang" as Commands;
+import "RtmpControls.wang" as Controls;
+const MaxCounter:int64=9223372036854775807;
+pub class PublishOutput{readonly Ok:bool;readonly Error:string;readonly Epoch:int64;readonly Token:int64;readonly Data:bytes;}
+fn Bad(e:string)->PublishOutput{return new PublishOutput{Ok:false,Error:e,Epoch:0,Token:0,Data:Bytes.New(0)};}
+pub class Publisher{
+    private Valid:bool;private Endpoint:string;private App:string;private Name:string;private NeedVp8:bool;
+    private Generation:int64;private Phase:int32;private Why:string;private Stream:int64;private Vp8:bool;private InChunk:int32;
+    private Received:int64;private Sent:int64;private LastAck:int64;private AckWindow:int64;
+    private PeerAck:int64;private PeerWindow:int64;private PeerMode:int32;
+    private NextToken:int64;private LeaseToken:int64;private First:bytes;private Second:bytes;
+    pub fn Ready()->bool{return self.Valid;}pub fn Epoch()->int64{return self.Generation;}
+    pub fn Published()->bool{return self.Phase==4;}pub fn StreamId()->int64{return self.Stream;}pub fn Vp8Negotiated()->bool{return self.Published()&&self.Vp8;}
+    pub fn Error()->string{return self.Why;}pub fn InboundChunkBytes()->int32{return self.InChunk;}
+    pub fn Pending()->bool{return self.First.Len()>0;}pub fn ReceivedWireBytes()->int64{return self.Received;}
+    fn Reset(){self.First=Bytes.New(0);self.Second=Bytes.New(0);self.LeaseToken=0;self.NextToken=1;self.Stream=0;self.Vp8=false;self.Received=0;self.Sent=0;self.LastAck=0;self.PeerAck=0;self.PeerWindow=0;self.PeerMode= -1;self.AckWindow=0;self.InChunk=128;}
+    fn Fail(e:string)->bool{self.First=Bytes.New(0);self.Second=Bytes.New(0);self.LeaseToken=0;self.Phase=5;self.Why=e;return false;}
+    fn Queue(csid:int32,kind:int32,stream:int64,body:bytes)->bool{
+        if(self.Second.Len()>0){return self.Fail("OutputInvariant");}
+        const w=Framing.EncodeMessage(csid,kind,stream,0,128,4096,8192,body);if(!w.Ok){return self.Fail(w.Error);}
+        if(self.First.Len()==0){self.First=w.Data;}else{self.Second=w.Data;}return true;
+    }
+    // The caller must supply fresh handshake authority externally. Epoch
+    // monotonic means old transport/leases cannot advance this new session.
+    pub fn Begin(epoch:int64)->bool{
+        if(!self.Valid||epoch<=0||epoch<=self.Generation||self.Phase!=0&&self.Phase!=5){return false;}
+        self.Reset();self.Generation=epoch;self.Phase=1;self.Why="";
+        const c=Commands.Connect(self.Endpoint,self.App,self.NeedVp8);if(!c.Ok){return self.Fail(c.Error);}return self.Queue(3,20,0,c.Data);
+    }
+    pub fn Cancel(epoch:int64)->bool{if(epoch!=self.Generation||self.Phase==0||self.Phase==5){return false;}self.Fail("Cancelled");return true;}
+    // A detached owned exact wire packet. Caller may transmit partially but
+    // AckSend only after complete success; abandon generation on failure.
+    fn PeerBlocked()->bool{return self.First.Len()>0&&self.PeerWindow>0&&(self.First.Len() as int64>self.PeerWindow||self.Sent-self.PeerAck>self.PeerWindow-(self.First.Len() as int64));}
+    fn ScheduleAck()->bool{if(self.AckWindow>0&&self.Received-self.LastAck>=self.AckWindow&&self.Second.Len()==0){if(!self.Queue(2,3,0,Controls.AcknowledgePayload(self.Received))){return false;}self.LastAck=self.Received;}return true;}
+    pub fn LeaseOutput(epoch:int64)->PublishOutput{
+        if(epoch!=self.Generation||self.Phase==0||self.Phase==5){return Bad("StaleEpoch");}
+        if(self.LeaseToken!=0){return Bad("LeaseBusy");}if(self.First.Len()==0){return Bad("Empty");}
+        if(self.NextToken>=MaxCounter){self.Fail("TokenLimit");return Bad("TokenLimit");}
+        if(self.PeerBlocked()){return Bad("PeerBackpressure");}
+        self.LeaseToken=self.NextToken;return new PublishOutput{Ok:true,Error:"",Epoch:epoch,Token:self.LeaseToken,Data:self.First.Slice(0,self.First.Len())};
+    }
+    pub fn AckSend(epoch:int64,token:int64)->bool{
+        if(epoch!=self.Generation||token<=0||token!=self.LeaseToken||self.First.Len()==0||self.Phase==5){return false;}
+        if(self.Sent>MaxCounter-(self.First.Len() as int64)){return self.Fail("WireCounter");}self.Sent+=self.First.Len() as int64;
+        const next=self.Second.Slice(0,self.Second.Len());self.First=next;self.Second=Bytes.New(0);self.LeaseToken=0;self.NextToken+=1;return self.ScheduleAck();
+    }
+    // Post-handshake wire-byte counts. Narrow serial peer; no compressed
+    // headers or interleaving. The peer's ACK is lifted into a monotone u32
+    // epoch and checked against actually completed sends; no wrap ambiguity
+    // because enforced outstanding window ≤u32.
+    fn PeerAcknowledge(value:int64)->bool{
+        if(self.PeerWindow==0){return self.Fail("UnexpectedPeerAck");}
+        const base=self.PeerAck-self.PeerAck%4294967296;if(value>MaxCounter-base){return self.Fail("PeerAckLimit");}var absolute=base+value;
+        if(absolute<self.PeerAck){if(absolute>MaxCounter-4294967296){return self.Fail("PeerAckLimit");}absolute+=4294967296;}
+        if(absolute>self.Sent){return self.Fail("PeerAckPastSend");}self.PeerAck=absolute;return true;
+    }
+    fn ProcessControl(m:Framing.RtmpMessage)->bool{
+        const c=Controls.ParseControl(m.Kind,m.Csid,m.StreamId,m.Data);if(!c.Ok){return self.Fail(c.Error);}
+        if(c.Kind==1){self.InChunk=c.Value as int32;}
+        else if(c.Kind==3){return self.PeerAcknowledge(c.Value);}
+        else if(c.Kind==5){self.AckWindow=c.Value;}
+        else if(c.Kind==6){
+            // First cohort admits only explicit hard peer window. Soft/dynamic
+            // changes have different negotiation semantics, so fail closed.
+            if(c.LimitType!=0||c.Value<8192){return self.Fail("PeerWindowProfile");}const changed=self.PeerWindow!=c.Value;self.PeerWindow=c.Value;self.PeerMode=0;if(changed){return self.Queue(2,5,0,Controls.AcknowledgePayload(c.Value));}
+        }else if(c.Kind==4){
+            if(c.Event==6){return self.Queue(2,4,0,Controls.PingResponsePayload(c.Value));}
+            if(c.Event==7){return self.Fail("UnexpectedPingResponse");}
+            if(c.Value!=self.Stream||self.Stream<=0||c.Event==1){return self.Fail("StreamControl");}
+        }
+        return true;
+    }
+    // 1 applied, 0 output must be drained first, -1 terminal/stale/invalid.
+    // A blocked hard peer window may consume only a complete peer ACK to
+    // retire sent bytes; all other pending-output input stays caller-owned.
+    pub fn AcceptWire(epoch:int64,wire:bytes)->int32{
+        if(epoch!=self.Generation||self.Phase==0||self.Phase==5){return -1;}
+        const blocked=self.PeerBlocked()&&self.LeaseToken==0;
+        if(self.First.Len()>0&&!blocked){return 0;}
+        const m=Framing.DecodeMessage(wire,self.InChunk,4096,8192);if(!m.Ok){self.Fail(m.Error);return -1;}
+        if(blocked&&m.Kind!=3){return 0;}
+        if(self.Received>MaxCounter-(wire.Len() as int64)){self.Fail("WireCounter");return -1;}self.Received+=wire.Len() as int64;
+        var ok:bool=false;
+        if(m.Kind>=1&&m.Kind<=6){ok=self.ProcessControl(m);}
+        else if(m.Kind==20){
+            if(self.Phase==1&&m.StreamId==0){const reply=Commands.ReadConnectReply(m.Data,self.NeedVp8);if(reply.Ok){self.Vp8=reply.Vp8Accepted;self.Phase=2;const c=Commands.CreateStream();ok=c.Ok&&self.Queue(3,20,0,c.Data);}else{self.Fail(reply.Error);}}
+            else if(self.Phase==2&&m.StreamId==0){const reply=Commands.ReadCreateStreamReply(m.Data);if(reply.Ok){self.Stream=reply.StreamId;self.Phase=3;const c=Commands.Publish(self.Name);ok=c.Ok&&self.Queue(3,20,self.Stream,c.Data);}else{self.Fail(reply.Error);}}
+            else if(self.Phase==3&&m.StreamId==self.Stream){const reply=Commands.ReadPublishReply(m.Data);if(reply.Ok){self.Phase=4;ok=true;}else{self.Fail(reply.Error);}}
+        }
+        if(!ok){if(self.Phase!=5){self.Fail("UnexpectedMessage");}return -1;}
+        if(!self.ScheduleAck()){return -1;}
+        return 1;
+    }
+}
+pub fn CreatePublisher(endpoint:string,app:string,streamName:string,requireVp8:bool)->Publisher{
+    const c=Commands.Connect(endpoint,app,requireVp8);const p=Commands.Publish(streamName);const valid=c.Ok&&p.Ok;
+    return new Publisher{Valid:valid,Endpoint:endpoint,App:app,Name:streamName,NeedVp8:requireVp8,Generation:0,Phase:0,Why:"",Stream:0,Vp8:false,InChunk:128,Received:0,Sent:0,LastAck:0,AckWindow:0,PeerAck:0,PeerWindow:0,PeerMode:-1,NextToken:1,LeaseToken:0,First:Bytes.New(0),Second:Bytes.New(0)};
+}

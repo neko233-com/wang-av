@@ -1,0 +1,12 @@
+import "../src/SegmentFetch.wang" as C;
+fn B(h:string)->bytes{return Crypto.HexDecodeBytes(h);}
+@Test
+fn ExactControlPayloads(){
+    const size=C.RtmpParseControl(1,2,0,B("00010000"));Assert(size.Ok&&size.Value==65536);Assert(!C.RtmpParseControl(1,2,0,B("80000001")).Ok);Assert(!C.RtmpParseControl(1,2,0,B("00010001")).Ok);
+    const ack=C.RtmpParseControl(3,2,0,B("ffffffff"));Assert(ack.Ok&&ack.Value==4294967295);AssertEq(Crypto.HexEncode(C.RtmpAcknowledgePayload(4294967297)),"00000001");
+    const window=C.RtmpParseControl(5,2,0,B("00010000"));Assert(window.Ok&&window.Value==65536);Assert(!C.RtmpParseControl(5,2,0,B("00000000")).Ok);
+    const bandwidth=C.RtmpParseControl(6,2,0,B("0002000002"));Assert(bandwidth.Ok&&bandwidth.LimitType==2&&bandwidth.Value==131072);Assert(!C.RtmpParseControl(6,2,0,B("0002000003")).Ok);
+    const ping=C.RtmpParseControl(4,2,0,B("000612345678"));Assert(ping.Ok&&ping.Event==6&&ping.Value==305419896);AssertEq(Crypto.HexEncode(C.RtmpPingResponsePayload(ping.Value)),"000712345678");
+    Assert(C.RtmpParseControl(4,2,0,B("000000000001")).Ok);Assert(!C.RtmpParseControl(4,2,0,B("000000000000")).Ok);
+    Assert(!C.RtmpParseControl(4,3,0,B("000612345678")).Ok);Assert(!C.RtmpParseControl(4,2,1,B("000612345678")).Ok);Assert(!C.RtmpParseControl(4,2,0,B("0006123456")).Ok);Assert(!C.RtmpParseControl(2,2,0,B("00000005")).Ok);
+}

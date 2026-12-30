@@ -5,6 +5,10 @@ import WangHttp;
 import Uri;
 import "./LivePacketQueue.wang" as LivePacketQueue;
 import "./RtmpFraming.wang" as RtmpFraming;
+import "./RtmpCommands.wang" as RtmpCommands;
+import "./RtmpControls.wang" as RtmpControls;
+import "./RtmpVp8.wang" as RtmpVp8;
+import "./RtmpPublishSession.wang" as RtmpPublishSession;
 
 pub class SegmentRequest{
     readonly Ok:bool;readonly Error:string;readonly Url:string;readonly Endpoint:string;
@@ -171,3 +175,19 @@ pub fn RtmpClientHello(time:int64,random:bytes)->RtmpFraming.WireResult{return R
 pub fn RtmpClientFinish(clientHello:bytes,serverHello:bytes,readTime:int64)->RtmpFraming.WireResult{return RtmpFraming.ClientFinish(clientHello,serverHello,readTime);}
 pub fn RtmpEncodeMessage(csid:int32,kind:int32,stream:int64,timestamp:int64,chunkBytes:int32,maxMessageBytes:int32,maxWireBytes:int32,payload:bytes)->RtmpFraming.WireResult{return RtmpFraming.EncodeMessage(csid,kind,stream,timestamp,chunkBytes,maxMessageBytes,maxWireBytes,payload);}
 pub fn RtmpDecodeMessage(wire:bytes,chunkBytes:int32,maxMessageBytes:int32,maxWireBytes:int32)->RtmpFraming.RtmpMessage{return RtmpFraming.DecodeMessage(wire,chunkBytes,maxMessageBytes,maxWireBytes);}
+
+// Narrow complete serial command/control and negotiated VP8 payload profiles.
+pub fn RtmpExpectedWireExtent(header:bytes,chunkBytes:int32,maxMessageBytes:int32,maxWireBytes:int32)->int32{return RtmpFraming.ExpectedWireExtent(header,chunkBytes,maxMessageBytes,maxWireBytes);}
+pub fn RtmpConnect(endpoint:string,app:string,vp8Encode:bool)->RtmpCommands.CommandBytes{return RtmpCommands.Connect(endpoint,app,vp8Encode);}
+pub fn RtmpCreateStream()->RtmpCommands.CommandBytes{return RtmpCommands.CreateStream();}
+pub fn RtmpPublish(streamName:string)->RtmpCommands.CommandBytes{return RtmpCommands.Publish(streamName);}
+pub fn RtmpReadConnectReply(raw:bytes,requireVp8:bool)->RtmpCommands.CommandReply{return RtmpCommands.ReadConnectReply(raw,requireVp8);}
+pub fn RtmpReadCreateStreamReply(raw:bytes)->RtmpCommands.CommandReply{return RtmpCommands.ReadCreateStreamReply(raw);}
+pub fn RtmpReadPublishReply(raw:bytes)->RtmpCommands.CommandReply{return RtmpCommands.ReadPublishReply(raw);}
+pub fn RtmpParseControl(kind:int32,csid:int32,streamId:int64,payload:bytes)->RtmpControls.Control{return RtmpControls.ParseControl(kind,csid,streamId,payload);}
+pub fn RtmpAcknowledgePayload(received:int64)->bytes{return RtmpControls.AcknowledgePayload(received);}
+pub fn RtmpPingResponsePayload(timestamp:int64)->bytes{return RtmpControls.PingResponsePayload(timestamp);}
+pub fn RtmpVp8SequenceStart(chromaSiting:int32,fullRange:bool,primaries:int32,transfer:int32,matrix:int32)->RtmpVp8.EnhancedVideo{return RtmpVp8.Vp8SequenceStart(chromaSiting,fullRange,primaries,transfer,matrix);}
+pub fn RtmpVp8CodedKeyframe(packet:bytes,width:int32,height:int32,maxPayloadBytes:int32)->RtmpVp8.EnhancedVideo{return RtmpVp8.Vp8CodedKeyframe(packet,width,height,maxPayloadBytes);}
+pub fn RtmpVp8SequenceEnd()->RtmpVp8.EnhancedVideo{return RtmpVp8.Vp8SequenceEnd();}
+pub fn CreateRtmpPublisher(endpoint:string,app:string,streamName:string,requireVp8:bool)->RtmpPublishSession.Publisher{return RtmpPublishSession.CreatePublisher(endpoint,app,streamName,requireVp8);}

@@ -1,0 +1,24 @@
+import "../src/SegmentFetch.wang" as Session;
+import "../src/RtmpFraming.wang" as Wire;
+import "../src/RtmpCommands.wang" as Command;
+fn B(h:string)->bytes{return Crypto.HexDecodeBytes(h);}
+fn Message(csid:int32,kind:int32,stream:int64,chunk:int32,payload:bytes)->bytes{const w=Wire.EncodeMessage(csid,kind,stream,0,chunk,4096,8192,payload);Assert(w.Ok);return w.Data;}
+@Test
+fn ExactPublishCommandsAndGeneration(){
+    const p=Session.CreateRtmpPublisher("127.0.0.1:1935","live","camera",true);Assert(p.Ready()&&p.Begin(1));
+    const old=p.LeaseOutput(1);Assert(old.Ok&&old.Token==1);Assert(p.Cancel(1));Assert(!p.AckSend(1,old.Token));Assert(p.Begin(2));Assert(!p.LeaseOutput(1).Ok);
+    const start=p.LeaseOutput(2);Assert(start.Ok&&start.Token==1);Assert(!p.LeaseOutput(2).Ok);const conn=Wire.DecodeMessage(start.Data,128,4096,8192);Assert(conn.Ok&&conn.Kind==20&&conn.StreamId==0);AssertEq(Crypto.HexEncode(conn.Data),Crypto.HexEncode(Command.Connect("127.0.0.1:1935","live",true).Data));
+    const chunk=Message(2,1,0,128,B("00000040"));AssertEq(p.AcceptWire(2,chunk),0);Assert(p.AckSend(2,start.Token));AssertEq(p.AcceptWire(2,chunk),1);AssertEq(p.InboundChunkBytes(),64);
+    const win=Message(2,5,0,64,B("00002710"));AssertEq(p.AcceptWire(2,win),1);
+    const c=Message(3,20,0,64,B("0200075f726573756c74003ff0000000000000030012766964656f466f75724363496e666f4d6170030004767030380040140000000000000000090000090300056c6576656c0200067374617475730004636f646502001d4e6574436f6e6e656374696f6e2e436f6e6e6563742e53756363657373000b6465736372697074696f6e02001473796e746865746963206c6f63616c2070656572000009"));AssertEq(p.AcceptWire(2,c),1);const create=p.LeaseOutput(2);Assert(create.Ok&&create.Token==2);const cm=Wire.DecodeMessage(create.Data,128,4096,8192);Assert(cm.Ok&&cm.Kind==20&&cm.StreamId==0);AssertEq(Crypto.HexEncode(cm.Data),Crypto.HexEncode(Command.CreateStream().Data));Assert(p.AckSend(2,create.Token));
+    const d=Message(3,20,0,64,B("0200075f726573756c74004000000000000000050041efffffffe00000"));AssertEq(p.AcceptWire(2,d),1);AssertEq(p.StreamId(),4294967295);const publishWire=p.LeaseOutput(2);const pm=Wire.DecodeMessage(publishWire.Data,128,4096,8192);Assert(pm.Ok&&pm.Kind==20&&pm.StreamId==4294967295);AssertEq(Crypto.HexEncode(pm.Data),Crypto.HexEncode(Command.Publish("camera").Data));Assert(p.AckSend(2,publishWire.Token));
+    const ping=Message(2,4,0,64,B("000612345678"));AssertEq(p.AcceptWire(2,ping),1);const pong=p.LeaseOutput(2);const pv=Wire.DecodeMessage(pong.Data,128,4096,8192);Assert(pv.Ok&&pv.Kind==4);AssertEq(Crypto.HexEncode(pv.Data),"000712345678");Assert(p.AckSend(2,pong.Token));
+    const result=Message(3,20,4294967295,64,B("0200086f6e537461747573000000000000000000050300056c6576656c0200067374617475730004636f64650200174e657453747265616d2e5075626c6973682e5374617274000b6465736372697074696f6e02001473796e746865746963206c6f63616c2070656572000009"));AssertEq(p.AcceptWire(2,result),1);Assert(p.Published()&&p.Vp8Negotiated());Assert(!p.Pending());Assert(p.Cancel(2));Assert(!p.Published());
+}
+@Test
+fn ControlAckAndUnsupportedNegotiationRefusal(){
+    const p=Session.CreateRtmpPublisher("127.0.0.1:1935","live","camera",true);Assert(p.Begin(1));const start=p.LeaseOutput(1);Assert(p.AckSend(1,start.Token));
+    const hard=Message(2,6,0,128,B("0000200000"));AssertEq(p.AcceptWire(1,hard),1);const window=p.LeaseOutput(1);const w=Wire.DecodeMessage(window.Data,128,4096,8192);Assert(w.Ok&&w.Kind==5);AssertEq(Crypto.HexEncode(w.Data),"00002000");Assert(p.AckSend(1,window.Token));
+    const threshold=Message(2,5,0,128,B("00000001"));AssertEq(p.AcceptWire(1,threshold),1);const ack=p.LeaseOutput(1);const a=Wire.DecodeMessage(ack.Data,128,4096,8192);Assert(a.Ok&&a.Kind==3);AssertEq(Crypto.HexEncode(a.Data),"00000021");Assert(p.AckSend(1,ack.Token));
+    const bad=Message(3,20,0,128,B("0200075f726573756c74003ff0000000000000030012766964656f466f75724363496e666f4d6170030004767030380040000000000000000000090000090300056c6576656c0200067374617475730004636f646502001d4e6574436f6e6e656374696f6e2e436f6e6e6563742e53756363657373000b6465736372697074696f6e02001473796e746865746963206c6f63616c2070656572000009"));AssertEq(p.AcceptWire(1,bad),-1);AssertEq(p.Error(),"Vp8NotNegotiated");Assert(!p.Pending()&&!p.Published());Assert(!p.Begin(1));Assert(p.Begin(2));
+}
