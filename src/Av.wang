@@ -15,6 +15,7 @@ import "./Vp8Dc.wang" as Vp8Dc;
 import "./Hls.wang" as Hls;
 import "./HlsCursor.wang" as HlsCursor;
 import "./IsoBmffStream.wang" as IsoBmffStream;
+import "./MpegTs.wang" as MpegTs;
 import "./Fmp4Fragment.wang" as Fmp4Fragment;
 import "./Fmp4Init.wang" as Fmp4Init;
 import "./Fmp4TrackTimeline.wang" as Fmp4TrackTimeline;
@@ -885,3 +886,6 @@ pub fn ExactFmp4DurationUs(ticks:int64,timescale:int64)->int64{return Fmp4Init.E
 // Sequential exact same-init HLS track clock, separate receipt-based commit.
 pub fn CreateFmp4TrackTimelineConfig(maxInit:int32,maxRange:int64,maxMetadata:int32,maxSamples:int32,maxSample:int32,maxChunk:int32)->Fmp4TrackTimeline.TimelineConfig{return new Fmp4TrackTimeline.TimelineConfig{MaxInitBytes:maxInit,MaxRangeBytes:maxRange,MaxMetadataBytes:maxMetadata,MaxSamples:maxSamples,MaxSampleBytes:maxSample,MaxChunkBytes:maxChunk};}
 pub fn CreateFmp4TrackTimeline(rawInit:bytes,cursor:HlsCursor.Cursor,conf:Fmp4TrackTimeline.TimelineConfig)->Fmp4TrackTimeline.TrackTimeline{return Fmp4TrackTimeline.CreateTimeline(rawInit,cursor,conf);}
+
+// Aligned finite MPEG-2 TS metadata only, no codec or payload assembly.
+pub fn CreateMpegTsReader(maxPackets:int32,maxChunk:int32)->MpegTs.Reader{return MpegTs.CreateReader(maxPackets,maxChunk);}

@@ -1,0 +1,158 @@
+// Strict aligned finite MPEG-2 TS metadata subset. ITU-T H.222.0 systems
+// packet/PAT/PMT/PES syntax; no elementary payload assembly or codec.
+import Binary;
+pub class PushEvent{readonly Ok:bool;readonly Error:string;readonly Kind:int32;readonly Consumed:int32;}
+fn Event(ok:bool,e:string,k:int32,n:int32)->PushEvent{return new PushEvent{Ok:ok,Error:e,Kind:k,Consumed:n};}
+pub class PacketInfo{
+    readonly Ok:bool;readonly Index:int32;readonly Pid:int32;readonly Counter:int32;readonly Start:bool;
+    readonly PayloadBytes:int32;readonly RandomAccess:bool;readonly Pcr27Mhz:int64;
+    readonly PesStreamId:int32;readonly Pts90Khz:int64;readonly Dts90Khz:int64;
+    readonly EsPayloadBytes:int32;readonly PesPacketLength:int32;readonly PesRemaining:int32;
+}
+pub class StreamInfo{readonly Ok:bool;readonly Pid:int32;readonly StreamType:int32;}
+fn XorNibble(a:int32,b:int32)->int32{var x=a;var y=b;var m:int32=1;var r:int32=0;for i in 0..4{if(x%2!=y%2){r+=m;}x/=2;y/=2;m*=2;}return r;}
+fn XorWord(table:bytes,a:int64,b:int64)->int64{var x=a;var y=b;var m:int64=1;var r:int64=0;for i in 0..8{r+=(table[(x%16) as int32*16+(y%16) as int32] as int64)*m;x/=16;y/=16;m*=16;}return r;}
+fn IsStuffing(raw:bytes,a:int32,b:int32)->bool{if(a<0||b<a||b>raw.Len()){return false;}for i in a..b{if(raw[i]!=255){return false;}}return true;}
+fn U16(raw:bytes,a:int32)->int32{return (raw[a] as int32)*256+raw[a+1] as int32;}
+fn U13(raw:bytes,a:int32)->int32{return (raw[a] as int32%32)*256+raw[a+1] as int32;}
+fn Ts90(raw:bytes,a:int32,prefix:int32)->int64{
+    const x=raw[a] as int64;const y=raw[a+2] as int64;const z=raw[a+4] as int64;
+    if(x/16!=prefix as int64||x%2!=1||y%2!=1||z%2!=1){return -1;}
+    return (x/2%8)*1073741824+(raw[a+1] as int64)*4194304+(y/2)*32768+(raw[a+3] as int64)*128+z/2;
+}
+fn Desc(raw:bytes,a:int32,b:int32)->bool{var p=a;while(p<b){if(b-p<2){return false;}const n=raw[p+1] as int32;if(n>b-p-2){return false;}p+=2+n;}return p==b;}
+fn ValidEsPid(p:int32)->bool{return p>=32&&p<8191;}
+pub class Reader{
+    private MaxPackets:int32;private MaxChunk:int32;private Raw:bytes;private Used:int32;private Count:int32;
+    private Cc:bytes;private Nibble:bytes;private Crc:bytes;
+    private Why:string;private Done:bool;private Pending:bool;
+    private Pat:bytes;private Pmt:bytes;private Program:int32;private PmtPid:int32;private PcrPid:int32;
+    private EsCount:int32;private EsPid:List<int32>;private EsType:List<int32>;private EsRemain:List<int32>;private PesStarts:int32;
+    private Pid:int32;private Counter:int32;private Start:bool;private Payload:int32;private Random:bool;
+    private Pcr:int64;private PesId:int32;private Pts:int64;private Dts:int64;private EsBytes:int32;private PesLength:int32;private Remaining:int32;
+    pub fn Ready()->bool{return self.Why=="";}
+    pub fn Error()->string{return self.Why;}
+    pub fn Finished()->bool{return self.Done&&self.Why=="";}
+    pub fn Offset()->int64{return self.Count as int64*188+self.Used as int64;}
+    pub fn ProgramNumber()->int32{return self.Program;}
+    pub fn ProgramMapPid()->int32{return self.PmtPid;}
+    pub fn ClockPid()->int32{return self.PcrPid;}
+    pub fn StreamCount()->int32{return self.EsCount;}
+    pub fn StreamAt(i:int32)->StreamInfo{if(i<0||i>=self.EsCount){return new StreamInfo{Ok:false,Pid:0,StreamType:0};}return new StreamInfo{Ok:true,Pid:self.EsPid.Get(i),StreamType:self.EsType.Get(i)};}
+    fn Fail(e:string,n:int32)->PushEvent{self.Why=e;self.Pending=false;return Event(false,e,0,n);}
+    fn CrcOk(a:int32,b:int32)->bool{
+        var crc:int64=4294967295;
+        for i in a..b{const top=XorWord(self.Nibble,crc/16777216,self.Raw[i] as int64) as int32;crc=XorWord(self.Nibble,(crc%16777216)*256,Binary.read_le(self.Crc,top*4,4));}
+        return crc==0;
+    }
+    fn SameSection(old:bytes,a:int32,b:int32)->bool{if(old.Len()!=b-a){return false;}for i in 0..old.Len(){if(old[i]!=self.Raw[a+i]){return false;}}return true;}
+    fn Section(a:int32,table:int32)->int32{
+        if(a<4||a>184||self.Raw[a]!=0){return -1;}const s=a+1;
+        if(self.Raw[s]!=table||self.Raw[s+1] as int32/16!=11){return -1;}
+        const n=(self.Raw[s+1] as int32%16)*256+self.Raw[s+2] as int32;
+        if(n<9||n>1021||n>188-s-3){return -1;}
+        const b=s+3+n;if(!IsStuffing(self.Raw,b,188)||!self.CrcOk(s,b)){return -1;}
+        if(self.Raw[s+5] as int32/64!=3||self.Raw[s+5] as int32%2!=1||self.Raw[s+6]!=0||self.Raw[s+7]!=0){return -1;}
+        return b;
+    }
+    fn ParsePat(a:int32)->string{
+        const b=self.Section(a,0);const s=a+1;if(b<0||b-s!=16){return "PatSection";}
+        const program=U16(self.Raw,s+8);const p=U13(self.Raw,s+10);
+        if(program<1||self.Raw[s+10] as int32/32!=7||!ValidEsPid(p)){return "PatProgram";}
+        if(self.Pat.Len()!=0){if(!self.SameSection(self.Pat,s,b)){return "PatChange";}return "";}
+        self.Program=program;self.PmtPid=p;self.Pat=self.Raw.Slice(s,b);return "";
+    }
+    fn ParsePmt(a:int32)->string{
+        const b=self.Section(a,2);const s=a+1;if(b<0||b-s<21||U16(self.Raw,s+3)!=self.Program){return "PmtSection";}
+        if(self.Pmt.Len()!=0){if(!self.SameSection(self.Pmt,s,b)){return "PmtChange";}return "";}
+        if(self.Raw[s+8] as int32/32!=7||self.Raw[s+10] as int32/16!=15){return "PmtReserved";}
+        const pcr=U13(self.Raw,s+8);const end=b-4;const info=(self.Raw[s+10] as int32%16)*256+self.Raw[s+11] as int32;
+        if(info>end-s-12||!Desc(self.Raw,s+12,s+12+info)){return "PmtDescriptors";}
+        var p=s+12+info;var n:int32=0;var clock=false;
+        while(p<end){
+            if(end-p<5||n>=8||self.Raw[p+1] as int32/32!=7||self.Raw[p+3] as int32/16!=15){return "PmtStream";}
+            const t=self.Raw[p] as int32;const pid=U13(self.Raw,p+1);const len=(self.Raw[p+3] as int32%16)*256+self.Raw[p+4] as int32;
+            if(t==0||!ValidEsPid(pid)||pid==self.PmtPid||len>end-p-5||!Desc(self.Raw,p+5,p+5+len)){return "PmtStream";}
+            for i in 0..n{if(self.EsPid.Get(i)==pid){return "PmtDuplicate";}}
+            self.EsPid.Set(n,pid);self.EsType.Set(n,t);if(pcr==pid){clock=true;}n+=1;p+=5+len;
+        }
+        if(n==0||!clock||p!=end){return "PmtClock";}
+        self.EsCount=n;self.PcrPid=pcr;self.Pmt=self.Raw.Slice(s,b);return "";
+    }
+    fn ParsePes(a:int32,i:int32)->string{
+        const previous=self.EsRemain.Get(i);
+        if(!self.Start){
+            if(previous== -2||previous==0||(previous>0&&self.Payload>previous)){return "PesContinuation";}
+            self.EsBytes=self.Payload;self.Remaining=previous;if(previous>0){self.Remaining=previous-self.Payload;self.EsRemain.Set(i,self.Remaining);}return "";
+        }
+        if(previous>0||188-a<9||self.Raw[a]!=0||self.Raw[a+1]!=0||self.Raw[a+2]!=1){return "PesStart";}
+        const sid=self.Raw[a+3] as int32;const video=sid>=224&&sid<=239;
+        if(!video&&!(sid>=192&&sid<=223)&&sid!=189){return "PesStreamId";}
+        const length=U16(self.Raw,a+4);const flags=self.Raw[a+6] as int32;const f=self.Raw[a+7] as int32;const h=self.Raw[a+8] as int32;
+        if(flags/16!=8||f%64!=0||f/64==1||h>188-a-9||(length==0&&!video)){return "PesHeader";}
+        const n=f/64;var required:int32=0;if(n==2){required=5;}if(n==3){required=10;}
+        if(h<required||!IsStuffing(self.Raw,a+9+required,a+9+h)){return "PesHeader";}
+        if(n==2||n==3){self.Pts=Ts90(self.Raw,a+9,n);if(self.Pts<0){return "PesTimestamp";}}
+        if(n==3){self.Dts=Ts90(self.Raw,a+14,1);if(self.Dts<0){return "PesTimestamp";}}
+        const bytes=188-a-9-h;var rem:int32= -1;
+        if(length>0){if(length<3+h||bytes>length-3-h){return "PesExtent";}rem=length-3-h-bytes;}
+        self.EsRemain.Set(i,rem);self.PesStarts+=1;self.PesId=sid;self.PesLength=length;self.EsBytes=bytes;self.Remaining=rem;return "";
+    }
+    fn Decode()->string{
+        self.Pid=0;self.Counter=0;self.Start=false;self.Payload=0;self.Random=false;self.Pcr= -1;self.PesId=0;self.Pts= -1;self.Dts= -1;self.EsBytes=0;self.PesLength= -1;self.Remaining= -2;
+        if(self.Raw[0]!=71||self.Raw[1] as int32>=128||self.Raw[3] as int32/64!=0){return "PacketHeader";}
+        const pid=U13(self.Raw,1);const cc=self.Raw[3] as int32%16;const af=self.Raw[3] as int32/16%4;
+        if(af==0){return "PacketHeader";}
+        self.Pid=pid;self.Counter=cc;self.Start=self.Raw[1] as int32/64%2==1;
+        const payload=af==1||af==3;var a:int32=4;
+        if(af>=2){
+            const n=self.Raw[4] as int32;if((af==2&&n!=183)||(af==3&&n>182)){return "AdaptationExtent";}a=5+n;
+            if(n>0){const f=self.Raw[5] as int32;if(f>=128||f%16!=0){return "AdaptationFlags";}self.Random=f/64%2==1;var p:int32=6;
+                if(f/16%2==1){if(n<7||self.Raw[10] as int32/2%64!=63){return "PcrField";}const ext=(self.Raw[10] as int32%2)*256+self.Raw[11] as int32;
+                    if(ext>299||self.PcrPid!=pid){return "PcrField";}
+                    const base=(self.Raw[6] as int64)*33554432+(self.Raw[7] as int64)*131072+(self.Raw[8] as int64)*512+(self.Raw[9] as int64)*2+(self.Raw[10] as int64)/128;
+                    self.Pcr=base*300+ext as int64;p=12;
+                }
+                if(!IsStuffing(self.Raw,p,a)){return "AdaptationStuffing";}
+            }
+        }
+        if(!payload&&self.Start){return "AdaptationStart";}
+        if(pid!=8191){const old=self.Cc[pid] as int32;if(old!=0){var expected=old-1;if(payload){expected=(expected+1)%16;}if(cc!=expected){return "Continuity";}}self.Cc[pid]=cc+1;}
+        if(!payload){return "";}self.Payload=188-a;
+        if(pid==0){if(!self.Start){return "PatStart";}return self.ParsePat(a);}
+        if(pid==self.PmtPid){if(!self.Start){return "PmtStart";}return self.ParsePmt(a);}
+        for i in 0..self.EsCount{if(pid==self.EsPid.Get(i)){return self.ParsePes(a,i);}}
+        return "";
+    }
+    // Kind0 progress; kind1 one complete scalar packet awaiting Take. Never
+    // retains payload beyond one aligned 188-byte packet scratch.
+    pub fn Push(chunk:bytes,offset:int32)->PushEvent{
+        if(self.Why!=""){return Event(false,self.Why,0,0);}if(self.Done){return Event(false,"Finished",0,0);}
+        if(offset<0||offset>chunk.Len()||chunk.Len()>self.MaxChunk){return self.Fail("ChunkLimit",0);}if(self.Pending){return Event(true,"",1,0);}
+        var n=chunk.Len()-offset;if(n==0){return Event(true,"",0,0);}if(self.Count>=self.MaxPackets){return self.Fail("PacketLimit",0);}
+        if(n>188-self.Used){n=188-self.Used;}
+        for i in 0..n{self.Raw[self.Used+i]=chunk[offset+i];}self.Used+=n;
+        if(self.Used<188){return Event(true,"",0,n);}const error=self.Decode();if(error!=""){return self.Fail(error,n);}
+        self.Used=0;self.Count+=1;self.Pending=true;return Event(true,"",1,n);
+    }
+    pub fn Take()->PacketInfo{
+        if(!self.Pending||self.Why!=""){return new PacketInfo{Ok:false,Index:-1,Pid:0,Counter:0,Start:false,PayloadBytes:0,RandomAccess:false,Pcr27Mhz:-1,PesStreamId:0,Pts90Khz:-1,Dts90Khz:-1,EsPayloadBytes:0,PesPacketLength:-1,PesRemaining:-2};}
+        self.Pending=false;return new PacketInfo{Ok:true,Index:self.Count-1,Pid:self.Pid,Counter:self.Counter,Start:self.Start,PayloadBytes:self.Payload,RandomAccess:self.Random,Pcr27Mhz:self.Pcr,PesStreamId:self.PesId,Pts90Khz:self.Pts,Dts90Khz:self.Dts,EsPayloadBytes:self.EsBytes,PesPacketLength:self.PesLength,PesRemaining:self.Remaining};
+    }
+    pub fn Finish()->bool{
+        if(self.Done){return true;}if(self.Why!=""){return false;}
+        if(self.Used!=0||self.Pending||self.Pat.Len()==0||self.Pmt.Len()==0||self.PesStarts==0){self.Fail("TruncatedOrUndrained",0);return false;}
+        for i in 0..self.EsCount{if(self.EsRemain.Get(i)>0){self.Fail("TruncatedPes",0);return false;}}
+        self.Done=true;return true;
+    }
+    pub fn Cancel()->bool{if(self.Done||self.Why!=""){return false;}self.Fail("Cancelled",0);return true;}
+}
+pub fn CreateReader(maxPackets:int32,maxChunk:int32)->Reader{
+    const valid=maxPackets>=1&&maxPackets<=1000000&&maxChunk>=1&&maxChunk<=1048576;var why="ReaderLimits";var pidCap:int32=0;var tableCap:int32=0;var crcCap:int32=0;var rawCap:int32=0;var esCap:int32=0;
+    if(valid){why="";pidCap=8192;tableCap=256;crcCap=1024;rawCap=188;esCap=8;}
+    const nibble=Bytes.New(tableCap);const crc=Bytes.New(crcCap);
+    if(valid){for a in 0..16{for b in 0..16{nibble[a*16+b]=XorNibble(a,b);}}
+        for i in 0..256{var x=(i as int64)*16777216;for j in 0..8{const top=x/2147483648;x=(x%2147483648)*2;if(top==1){x=XorWord(nibble,x,79764919);}}Binary.write_le(crc,i*4,4,x);}}
+    const ids:List<int32> = List.New();const types:List<int32> = List.New();const rem:List<int32> = List.New();for i in 0..esCap{ids.Push(0);types.Push(0);rem.Push(-2);}
+    return new Reader{MaxPackets:maxPackets,MaxChunk:maxChunk,Raw:Bytes.New(rawCap),Used:0,Count:0,Cc:Bytes.New(pidCap),Nibble:nibble,Crc:crc,Why:why,Done:false,Pending:false,Pat:Bytes.New(0),Pmt:Bytes.New(0),Program:0,PmtPid:-1,PcrPid:-1,EsCount:0,EsPid:ids,EsType:types,EsRemain:rem,PesStarts:0,Pid:0,Counter:0,Start:false,Payload:0,Random:false,Pcr:-1,PesId:0,Pts:-1,Dts:-1,EsBytes:0,PesLength:-1,Remaining:-2};
+}

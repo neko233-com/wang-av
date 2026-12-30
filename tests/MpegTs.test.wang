@@ -1,0 +1,54 @@
+import "../src/Av.wang" as Av;
+import "MpegTsFixture.wang" as Fixture;
+fn DrainError(raw:bytes)->string{
+    const r=Av.CreateMpegTsReader(12,4096);var p:int32=0;while(p<raw.Len()){
+        const e=r.Push(raw,p);p+=e.Consumed;if(!e.Ok){return e.Error;}if(e.Kind==1){Assert(r.Take().Ok);}else{Assert(e.Consumed>0);}
+    }
+    if(!r.Finish()){return r.Error();}return "";
+}
+@Test fn ExactAlignedMetadataAndDetachedReceipt(){
+    const raw=Fixture.Valid();AssertEq(raw.Len(),2256);AssertEq(Crypto.Sha256Hex(Crypto.HexEncode(raw)),"3358f1c06e41c91a04a4fadabbed734dda8d2c9b2d2659f0f93546d67e17dca8");
+    const r=Av.CreateMpegTsReader(12,17);var step:int32=0;var pos:int32=0;
+    const pids:[int32]=[0,256,257,257,257,258,257,257,0,256,17,8191];
+    const counters:[int32]=[15,0,4,5,5,8,6,7,0,1,3,12];
+    const payloads:[int32]=[184,184,169,30,0,18,17,5,184,184,184,184];
+    var firstPts:int64= -1;
+    while(pos<raw.Len()){
+        var end=pos+13;if(end>raw.Len()){end=raw.Len();}const chunk=raw.Slice(pos,end);var off:int32=0;
+        while(off<chunk.Len()){
+            const e=r.Push(chunk,off);Assert(e.Ok&&e.Consumed>0&&e.Consumed<=chunk.Len()-off);off+=e.Consumed;
+            if(e.Kind==1){
+                const b=r.Push(chunk,off);Assert(b.Ok&&b.Kind==1&&b.Consumed==0);
+                const t=r.Take();Assert(t.Ok&&t.Index==step&&t.Pid==pids.Get(step)&&t.Counter==counters.Get(step)&&t.PayloadBytes==payloads.Get(step));Assert(!r.Take().Ok);
+                if(step==0){Assert(r.ProgramNumber()==7&&r.ProgramMapPid()==256&&r.StreamCount()==0);}
+                if(step==1){Assert(r.ClockPid()==257&&r.StreamCount()==2);const v=r.StreamAt(0);const a=r.StreamAt(1);Assert(v.Ok&&v.Pid==257&&v.StreamType==2&&a.Ok&&a.Pid==258&&a.StreamType==15&&!r.StreamAt(2).Ok);}
+                if(step==2){Assert(t.Start&&t.RandomAccess&&t.Pcr27Mhz==2576980377299&&t.PesStreamId==224&&t.Pts90Khz==8589934591&&t.Dts90Khz==8589934590&&t.PesPacketLength==193&&t.EsPayloadBytes==150&&t.PesRemaining==30);firstPts=t.Pts90Khz;}
+                if(step==3){Assert(!t.Start&&t.EsPayloadBytes==30&&t.PesRemaining==0&&t.PesStreamId==0&&t.Pts90Khz== -1);}
+                if(step==4){Assert(!t.Start&&t.Pcr27Mhz== -1&&t.EsPayloadBytes==0&&t.PesRemaining== -2);}
+                if(step==5){Assert(t.Start&&t.PesStreamId==192&&t.Pts90Khz==90000&&t.Dts90Khz== -1&&t.PesPacketLength==12&&t.EsPayloadBytes==4&&t.PesRemaining==0);}
+                if(step==6){Assert(t.Start&&t.PesStreamId==224&&t.Pts90Khz==0&&t.PesPacketLength==0&&t.EsPayloadBytes==3&&t.PesRemaining== -1);}
+                if(step==7){Assert(!t.Start&&t.EsPayloadBytes==5&&t.PesRemaining== -1);}
+                if(step>=8){Assert(t.EsPayloadBytes==0&&t.PesRemaining== -2);}
+                step+=1;
+            }
+        }
+        pos=end;
+    }
+    Assert(step==12&&firstPts==8589934591&&r.Offset()==2256&&r.Finish()&&r.Finished()&&r.Finish());Assert(!r.Cancel()&&!r.Push(Bytes.New(1),0).Ok);
+}
+@Test fn FailClosedContinuityCrcAndFiniteExtents(){
+    AssertEq(DrainError(Fixture.Valid()),"");AssertEq(DrainError(Fixture.Crc()),"PatSection");AssertEq(DrainError(Fixture.Continuity()),"Continuity");
+    AssertEq(DrainError(Fixture.Scramble()),"PacketHeader");AssertEq(DrainError(Fixture.Tei()),"PacketHeader");AssertEq(DrainError(Fixture.Marker()),"PesTimestamp");
+    AssertEq(DrainError(Fixture.Discontinuity()),"AdaptationFlags");AssertEq(DrainError(Fixture.PcrReserved()),"PcrField");AssertEq(DrainError(Fixture.Overrun()),"PesContinuation");
+    AssertEq(DrainError(Fixture.PatVersion()),"PatChange");AssertEq(DrainError(Fixture.PmtVersion()),"PmtChange");
+    const raw=Fixture.Valid();AssertEq(DrainError(raw.Slice(0,564)),"TruncatedPes");AssertEq(DrainError(raw.Slice(0,2255)),"TruncatedOrUndrained");
+}
+@Test fn BoundedPendingCancelAndBadHeader(){
+    Assert(!Av.CreateMpegTsReader(0,188).Ready());Assert(!Av.CreateMpegTsReader(1000001,188).Ready());Assert(!Av.CreateMpegTsReader(12,1048577).Ready());
+    const raw=Fixture.Valid();const r=Av.CreateMpegTsReader(1,188);const a=r.Push(raw.Slice(0,188),0);Assert(a.Ok&&a.Kind==1&&a.Consumed==188);Assert(r.Take().Ok);
+    AssertEq(r.Push(raw.Slice(188,376),0).Error,"PacketLimit");Assert(!r.Finish()&&!r.Take().Ok);
+    const c=Av.CreateMpegTsReader(12,188);Assert(c.Push(raw.Slice(0,100),0).Ok&&c.Offset()==100);Assert(c.Cancel()&&!c.Cancel()&&!c.Finish());AssertEq(c.Push(raw.Slice(100,188),0).Error,"Cancelled");
+    const p=Av.CreateMpegTsReader(12,188);Assert(p.Push(raw.Slice(0,188),0).Kind==1);Assert(!p.Finish()&&!p.Take().Ok);
+    const b=Av.CreateMpegTsReader(12,188);AssertEq(b.Push(raw,0).Error,"ChunkLimit");
+    const x=raw.Slice(0,188);x[0]=0;const h=Av.CreateMpegTsReader(12,188);AssertEq(h.Push(x,0).Error,"PacketHeader");Assert(!h.Take().Ok);
+}

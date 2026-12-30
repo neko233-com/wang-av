@@ -164,3 +164,7 @@ VP9/AV1/帧间编码，不验证全部熵编码。调用方必须提供真实压
 统一新增范围：有界 HLS 媒体清单游标、单轨自包含空样本表 fMP4 init 元数据/明确不透明样本条目标识、无舍入整型时长换算、同一 init 的顺序片段轨道时钟。PrepareFinish 后由调用方执行唯一 Cursor.Ack，再检查实际 LastAck 回执 CommitPrepared；失败前缀必须丢弃，不宣称跨 owner 原子事务。可选 Streaming0.3 本地 HLS map/range/样本验证另行保留，非根包传输能力。实际官方 Wang1.0.11 CWANG=0 Mac ARM64 严格467/24零诊断，22文件64项，三种执行模式共192次全部通过，原精确根依赖锁不变。[聚合回执](docs/Av090AggregateReceipt.json)。独立实际安装不可变新标签的代表性验证通过后才发布；原稳定 AV0.8 与 AVMux0.1/streaming/secure 标签及依赖锁不改动。无通用 HLS/MP4、编解码、重排帧、DRM、设备或外部直播声明，开发独立样本验证工具非运行时依赖。
 
 稳定 [v0.9.0](https://github.com/neko233-com/wang-av/releases/tag/v0.9.0)，精确提交 `a2b4a19453da71dc7c1783e871e22db100ddb17a`，打标签后实际独立安装，严格469/25零诊断，代表性用例三种模式各1项与真实 marker 全部通过；精确官方锁与69个根包文件实际校验。[独立安装示例](examples/installed-v090/README.md)。原 AV0.8 和各独立组件标签及依赖锁保持不变。
+
+## 开发源码：有限 MPEG-2 TS 对齐包元数据
+
+`Av.CreateMpegTsReader` 严格处理188字节对齐包、当前单 program PAT/PMT 与 CRC、continuity、已声明 ES 的 PES 长度及原始 PCR/PTS/DTS，单个待取标量回执、有界包缓存、Finish/Cancel。独立合成12包2256B，独立及根包受影响3项三种执行模式实际全绿。不宣称 ES 负载组装、编解码、重同步、加密/版本切换、时钟回绕、通用 TS/HLS 或外部运行时。[范围](docs/MpegTs.md)，稳定 AV0.9 不变。
