@@ -58,3 +58,5 @@ Parse RIFF/ISO BMFF only after complete checked buffer ranges; no partial box su
 - `tests/Hls.test.wang` exact synthetic strict3×3 source proof and malformed limits. Read `docs/Hls.md`; network transport, incremental segments and real decoder activation require separate verified boundaries.
 
 - `EncodeVp8KeyframeIntraYuv420` is the actual bounded DC+AC I420 keyframe source stage; retain the separate DC-only API. No VP8 decoder or inter-frame codec claim. Refer to docs/Vp8Ac.md and use independent FFmpeg only as a developer test oracle, never runtime.
+
+- `CreateIsoBoxReader` streams exact bounded top-level ISO BMFF headers and caller-byte spans, no complete payload buffering or sample demux. Explicit Finish/Cancel; do not infer codec or sample timing from a box type alone.

@@ -1,0 +1,101 @@
+// Incremental top-level ISO BMFF/QuickTime atom framing. Payload is never
+// copied or retained: events refer to a span in the caller's current chunk.
+// This is framing, not sample-table parsing or codec decoding.
+pub class BoxEvent{
+    readonly Ok:bool;readonly Error:string;readonly Kind:int32;
+    readonly Consumed:int32;readonly StreamOffset:int64;
+    readonly BoxIndex:int32;readonly BoxStart:int64;readonly HeaderSize:int32;
+    readonly BoxSize:int64;readonly TypeHex:string;readonly UserTypeHex:string;
+    readonly DataOffset:int32;readonly DataCount:int32;readonly PayloadOffset:int64;
+    readonly BoxEnd:bool;
+}
+fn Invalid(code:string,at:int64,consumed:int32)->BoxEvent{
+    return new BoxEvent{Ok:false,Error:code,Kind:0,Consumed:consumed,StreamOffset:at,BoxIndex:-1,BoxStart:0,HeaderSize:0,BoxSize:0,TypeHex:"",UserTypeHex:"",DataOffset:0,DataCount:0,PayloadOffset:0,BoxEnd:false};
+}
+fn Event(kind:int32,consumed:int32,at:int64,index:int32,start:int64,header:int32,size:int64,typ:string,uuid:string,offset:int32,count:int32,payloadAt:int64,end:bool)->BoxEvent{
+    return new BoxEvent{Ok:true,Error:"",Kind:kind,Consumed:consumed,StreamOffset:at,BoxIndex:index,BoxStart:start,HeaderSize:header,BoxSize:size,TypeHex:typ,UserTypeHex:uuid,DataOffset:offset,DataCount:count,PayloadOffset:payloadAt,BoxEnd:end};
+}
+pub class IsoBoxReader{
+    private maxStream:int64;private maxBox:int64;private maxBoxes:int32;private maxChunk:int32;
+    private at:int64;private start:int64;private index:int32;private phase:int32;
+    private header:bytes;private used:int32;private wanted:int32;
+    private size:int64;private remaining:int64;private payload:int64;
+    private typ:string;private uuid:string;private error:string;
+    pub fn Ok()->bool{return self.error=="";}
+    pub fn Error()->string{return self.error;}
+    pub fn Offset()->int64{return self.at;}
+    pub fn Finished()->bool{return self.phase==3&&self.error=="";}
+    fn Reject(code:string)->BoxEvent{self.error=code;self.phase=3;return Invalid(code,self.at,0);}
+    fn RejectAfter(code:string,consumed:int32)->BoxEvent{self.error=code;self.phase=3;return Invalid(code,self.at,consumed);}
+    fn ReadSize(begin:int32,count:int32)->int64{
+        var n:int64=0;
+        for i in begin..(begin+count){const b=self.header[i] as int64;if(n>(9223372036854775807-b)/256){return -1;}n=n*256+b;}
+        return n;
+    }
+    fn IsUuid()->bool{return self.header[4]==117&&self.header[5]==117&&self.header[6]==105&&self.header[7]==100;}
+    fn StartHeader(){self.start=self.at;self.used=0;self.wanted=8;self.size=0;self.remaining=0;self.payload=0;self.typ="";self.uuid="";}
+    // Kind: 0 need input; 1 complete header; 2 caller-owned payload span;
+    // 3 successful EOF. BoxSize=-1 on open-ended top-level size-zero atom
+    // until Finish reports its actual terminal size. Consumed counts only
+    // bytes advanced from the supplied offset, never an implied full chunk.
+    // Error is terminal: a consumed header prefix is reported, but no payload
+    // or valid header event is published for the rejected box.
+    pub fn Push(chunk:bytes,offset:int32)->BoxEvent{
+        if(self.error!=""){return Invalid(self.error,self.at,0);}
+        if(self.phase==3){return Invalid("StreamFinished",self.at,0);}
+        if(offset<0||offset>chunk.Len()||chunk.Len()>self.maxChunk){return self.Reject("ChunkLimit");}
+        if(offset==chunk.Len()){return Event(0,0,self.at,self.index,self.start,self.wanted,self.size,self.typ,self.uuid,0,0,self.payload,false);}
+        var cursor=offset;
+        if(self.phase==0){
+            while(cursor<chunk.Len()&&self.used<self.wanted){
+                if(self.at>=self.maxStream){return self.RejectAfter("StreamLimit",cursor-offset);}
+                self.header[self.used]=chunk[cursor];self.used+=1;self.at+=1;cursor+=1;
+                if(self.used==8){
+                    const shortSize=self.ReadSize(0,4);
+                    if(shortSize==1){self.wanted=16;}else{self.wanted=8;}
+                    if(self.IsUuid()){self.wanted+=16;}
+                }
+            }
+            if(self.used<self.wanted){return Event(0,cursor-offset,self.at,self.index,self.start,self.wanted,0,"","",0,0,0,false);}
+            if(self.index>=self.maxBoxes){return self.RejectAfter("BoxCountLimit",cursor-offset);}
+            var size=self.ReadSize(0,4);
+            var openEnded=false;
+            if(size==1){size=self.ReadSize(8,8);if(size<0){return self.RejectAfter("SizeOverflow",cursor-offset);}}
+            else if(size==0){openEnded=true;size= -1;}
+            if((self.wanted as int64)>self.maxBox){return self.RejectAfter("BoxLimit",cursor-offset);}
+            if(!openEnded&&(size<(self.wanted as int64)||size>self.maxBox||size>self.maxStream-self.start)){return self.RejectAfter("InvalidBoxSize",cursor-offset);}
+            self.typ=Crypto.HexEncode(self.header.Slice(4,8));self.uuid="";
+            if(self.IsUuid()){self.uuid=Crypto.HexEncode(self.header.Slice(self.wanted-16,self.wanted));}
+            self.size=size;self.payload=0;self.index+=1;
+            const actualIndex=self.index-1;const actualHeader=self.wanted;const actualStart=self.start;const actualType=self.typ;const actualUuid=self.uuid;
+            if(openEnded){self.phase=2;}
+            else{self.remaining=size-(self.wanted as int64);if(self.remaining==0){self.StartHeader();self.phase=0;}else{self.phase=1;}}
+            return Event(1,cursor-offset,self.at,actualIndex,actualStart,actualHeader,size,actualType,actualUuid,0,0,0,!openEnded&&size==(actualHeader as int64));
+        }
+        const offered=(chunk.Len()-cursor) as int64;
+        var takeBytes=offered;if(self.phase==1&&takeBytes>self.remaining){takeBytes=self.remaining;}
+        if(takeBytes<1||takeBytes>self.maxStream-self.at||takeBytes>self.maxBox-(self.wanted as int64)-self.payload){return self.Reject("PayloadLimit");}
+        const payloadOffset=self.payload;self.payload+=takeBytes;self.at+=takeBytes;
+        const actualIndex=self.index-1;const actualStart=self.start;const actualHeader=self.wanted;const actualSize=self.size;const actualType=self.typ;const actualUuid=self.uuid;
+        var end=false;
+        if(self.phase==1){self.remaining-=takeBytes;if(self.remaining==0){end=true;self.StartHeader();self.phase=0;}}
+        return Event(2,takeBytes as int32,self.at,actualIndex,actualStart,actualHeader,actualSize,actualType,actualUuid,cursor,takeBytes as int32,payloadOffset,end);
+    }
+    pub fn Finish()->BoxEvent{
+        if(self.error!=""){return Invalid(self.error,self.at,0);}
+        if(self.phase==3){return Invalid("StreamFinished",self.at,0);}
+        if(self.phase==1||self.phase==0&&self.used!=0){return self.Reject("TruncatedBox");}
+        if(self.index==0){return self.Reject("EmptyStream");}
+        if(self.phase==2){
+            const total=(self.wanted as int64)+self.payload;self.phase=3;
+            return Event(3,0,self.at,self.index-1,self.start,self.wanted,total,self.typ,self.uuid,0,0,self.payload,true);
+        }
+        self.phase=3;return Event(3,0,self.at,self.index,-1,0,0,"","",0,0,0,true);
+    }
+    pub fn Cancel()->bool{if(self.phase==3){return false;}self.error="Cancelled";self.phase=3;return true;}
+}
+pub fn CreateIsoBoxReader(maxStreamBytes:int64,maxBoxBytes:int64,maxBoxes:int32,maxChunkBytes:int32)->IsoBoxReader{
+    var error="";
+    if(maxStreamBytes<8||maxBoxBytes<8||maxBoxBytes>maxStreamBytes||maxBoxes<1||maxBoxes>1000000||maxChunkBytes<1||maxChunkBytes>1048576){error="ReaderLimits";}
+    return new IsoBoxReader{maxStream:maxStreamBytes,maxBox:maxBoxBytes,maxBoxes:maxBoxes,maxChunk:maxChunkBytes,at:0,start:0,index:0,phase:0,header:Bytes.New(32),used:0,wanted:8,size:0,remaining:0,payload:0,typ:"",uuid:"",error:error};
+}

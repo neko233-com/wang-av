@@ -95,3 +95,7 @@ No runtime external codec or system toolchain. See [actual verification](docs/We
 ## VP8 bounded DC+AC source checkpoint
 
 `Av.EncodeVp8KeyframeIntraYuv420` creates genuine visible VP8 keyframes with all sixteen residual coefficients in the bounded current intra profile. Actual independent decoder exact reconstruction for three synthetic quantizers; no inter-frame encoder or native decoder claim. See [scope and evidence](docs/Vp8Ac.md).
+
+## Incremental ISO BMFF framing source stage
+
+`Av.CreateIsoBoxReader` exposes bounded byte-window top-level atom events and exact signed64 offsets; no media payload retention or sample demux claim. See [scope](docs/IsoBmffStream.md).
