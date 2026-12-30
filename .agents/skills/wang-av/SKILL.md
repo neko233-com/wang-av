@@ -80,3 +80,5 @@ Parse RIFF/ISO BMFF only after complete checked buffer ranges; no partial box su
 `Av.CreateFmp4SampleDemux`: isolated ordinary moof then finite mdat, exact single-run sample metadata, fixed sample scratch, one detached sample; honor consumed input, pending Take, exact Finish and Cancel. Do not infer general MP4, codec or complete fragment from prefix. See docs/Fmp4SampleDemux.md and actual affected 10×3 evidence.
 
 Root 0.6.0 stable includes restricted VP8 keyframe decode and isolated single-run fMP4 incremental sample extraction; actual aggregate 37×3 and independent installed 1×3 passed on exact tagged source. Optional streaming components remain independent.
+
+`Av.CreateWebmDemux`: exact finite Wang single-track VP8 mux profile only; one detached Take, bounded Cues/sample scratch, signed relative timestamp/explicit duration and exact Finish. Reject lacing/unknown sizes/inter/other codecs; shared envelope check is not entropy validation. Actual affected 4×3 and developer-only independent packet/time proof; see docs/WebmDemux.md.

@@ -1,0 +1,36 @@
+import "../src/Av.wang" as Webm;
+fn Raw()->bytes{return Crypto.HexDecodeBytes("1a45dfa39f4286810142f7810142f2810442f381084282847765626d42878104428581021853806745e5114d9b74bf4dbb9253ab841549a96653ac8800000000000000444dbb9253ab841654ae6b53ac8800000000000000704dbb9253ab841c53bb6b53ac8800000000000000951549a966a72ad7b184000f424044898840590000000000004d808777616e672d617657418777616e672d61761654ae6ba0ae9ed7810173c581018381019c81008685565f565038e088b0820010ba8200101c53bb6bd1bb99b3880000000000000000b78df78101f18800000000000000ebbb99b3880000000000000021b78df78101f1880000000000000296bb99b3880000000000000043b78df78101f18800000000000004411f43b67541a5e7880000000000000000a04198a1418b81000000d009009d012a10001000004708858588858488020202756201fc33dc01fc6ede20fe4bbc03c003fa4be803fd9bb007f43ae40d424e7abfc4dfc80c801c807800f941e61332bfef9f95bc641fa93ed86dd0035ee7f24c9000fefb27ac7ca445f23ac6d2a1e8b8dc3ee1589884bab5303521f59be81caacfe7b9967f397c2ea6cd012440f34608f60d79ff6ff2aa6b4192ffb9257ffe4d39f7ffe39e84b5365b3fd791cddea45dc25e13f5718cb1bffb8f23ffea966ef99dbfe80fe22f5efddefe9dffaffef2f22f279f1ddffaa0d761a165feef6f4e4bbe25ffa81b46736162c17cab4c261dddfec00dfff43afef43b335ffe38e3bb71675fae35b1aaed4dcb3eff9159ff37db7ad1733c093feab7f2221412b513e5ef5bb8fddf8ed06847d8214cef79f93dffce81f53c8931ee534e64c790c6359fe186045f868d45b0cf079220d9e35ff933e077e7f3402fdbb5d1e710a921de35d9813bde767261de2d4e9e8ffdf41731285b0fe39ffff4aa762effb2246fbc805af5bfff8951779075093f4fecad86b188009b8800000000000000211f43b67541a5e7880000000000000021a04198a1418b81000000300b009d012a10001000004708858588858488020202754d206f00ff80fe03be03c003fa93e8abec03fa03fe03f80fc00fe9cdc81ae07f8a6633fc20fc2bc833fc01ad03fe03942fc61ea27fc6ffb9fe617f5be420fd25f6c33867c1214259725f5000fef67efce807a932694fff0105b372f5dffa0b5ba7f882b0e38c34e83ededc43e3c69bc17b70e7f9a9d87e4d4d1d7ba9a8bba3a6b8653ff1ae373ffee249c328b375975f407f8fff9c8a7e5b2743edc221666db06d68a618b4e7fff1a29e5ee66437cf463e31fffed04f2caf7ff3210fc1eb048ba34bffffacc60f106e9ead057efc992aa7fb325448633975a49adbdc0e91a5ff10fb921eee0b9eaff442dc3e015fcc59f14489ca3f2d20030b249e4a533ff88aa3bfd383fdb1927360ffdfffdd7c65ea5fc4456ada44754fefe6103e1c6b4dc6ebd806e4694f17fa886cfba674bac53607e6a3ff972514c3b3fed9097bfd7f2cef91fffe0d5ba28f23a4cb0d222fa073e79979f6b300693b2d7095cbd5d9f0a1ff8883ffea613fe68037c1d791227e009b8800000000000000221f43b675419ee7880000000000000043a04191a1418481000000f00a009d012a10001000004708858588858488020202756201fc2bdc01fc49de01fe93bc03c003fa93d603fa2bfe33f95fc00ff04fe6f6c03ce0a6cdfc25cf5f8cabf8c1f867ae9ba86bfb96d00fe907f51fcbfe31cfd01f6c02fdf12a3b7d4500fefecbe19b969f1e9cfdd4b43629f4cb3d98100c3ec62d5391f1c17cd9c28283df732a668870a88cacf74f302ff9dfd69be01e5b5ab5ffd39fb7debc1e703a919ed9a90e742a40a073b845d970f74679d919fe70affede5637fef6edcd2239c3f4c3d7deb2feb72b79afaebb8dff668f045cbc8519ca43667954e15bf0b332109f0c470d131ff8ffc07b25add6b8c2d8bf25eb074dbdce093f7e1ed6b61aadbff7fbee91bbf3e35cb1925caae00dbfb957282fb125b8ff9d31f66b57f405fff6ec9fd9846bbbfde1dc81dd1944bfd2c2c7ffede8c7c0e570e7aad5a2b247ea8999ad78939c430a6f07ea16d211815470dcb249f7b813a91dcfac6ffe0c4dd973196ea9538f0c513cb4530727329c6e41c5fffeb46492b590394068514d70009b880000000000000021");}
+
+fn Feed(raw:bytes,chunkSize:int32,maxFrames:int32,maxSample:int32)->int32{
+    const d=Webm.CreateWebmDemux(4096,maxFrames,maxSample,chunkSize);Assert(d.Ready());var at:int32=0;var count:int32=0;
+    while(at<raw.Len()){
+        var end=at+chunkSize;if(end>raw.Len()){end=raw.Len();}const chunk=raw.Slice(at,end);var off:int32=0;
+        while(off<chunk.Len()){
+            const event=d.Push(chunk,off);if(!event.Ok){Assert(!d.PendingSample());return -1;}off+=event.Consumed;
+            if(d.PendingSample()){
+                const blocked=d.Push(chunk,off);Assert(blocked.Ok&&blocked.Kind==1&&blocked.Consumed==0);
+                const sample=d.Take();Assert(sample.Ok&&sample.Index==count&&sample.Width==16&&sample.Height==16&&sample.TimestampScaleNs==1000000);
+                if(count==0){Assert(sample.Offset==303&&sample.Pts==0&&sample.Duration==33&&sample.Data.Len()==391);AssertEq(Crypto.Sha256Hex(Crypto.HexEncode(sample.Data)),"395764f3c49390c41c21b4f09debeb3dfe126e273b32762a5c52f6a60d6cf952");}
+                else if(count==1){Assert(sample.Offset==730&&sample.Pts==33&&sample.Duration==34&&sample.Data.Len()==391);AssertEq(Crypto.Sha256Hex(Crypto.HexEncode(sample.Data)),"6c4e3551c6a4343760f788e3c6123390f78b79a099b8fe27c19a52f212cc4b65");}
+                else{Assert(count==2&&sample.Offset==1157&&sample.Pts==67&&sample.Duration==33&&sample.Data.Len()==384);AssertEq(Crypto.Sha256Hex(Crypto.HexEncode(sample.Data)),"9b74b34b8a5789b1a8cd895f89f35c30519e3de53f65f9b6c4aa870dd07d3118");}
+                Assert(!d.Take().Ok);count+=1;
+            }else{Assert(event.Consumed>0);}
+        }at=end;
+    }
+    if(!d.Finish()){return -1;}Assert(d.Finished());return count;
+}
+@Test fn RealFiniteThreePacketsAndSignedRelative(){
+    const raw=Raw();AssertEq(Feed(raw,1,3,391),3);AssertEq(Feed(raw,7,3,391),3);AssertEq(Feed(raw,1551,3,391),3);
+    const signed=Raw();signed[292]=1;signed[300]=255;signed[301]=255;AssertEq(Feed(signed,5,3,391),3);
+}
+@Test fn RejectUnsupportedAndIncomplete(){
+    const raw=Raw();AssertEq(Feed(raw,9,2,391),-1);AssertEq(Feed(raw,9,3,390),-1);AssertEq(Feed(raw.Slice(0,1550),9,3,391),-1);
+    const u=Raw();u[40]=127;u[41]=255;AssertEq(Feed(u,9,3,391),-1);
+    const smallCluster=Raw();smallCluster[281]=133;AssertEq(Feed(smallCluster,9,3,391),-1);
+    const smallGroup=Raw();smallGroup[294]=133;AssertEq(Feed(smallGroup,9,3,391),-1);
+    const l=Raw();l[302]=2;AssertEq(Feed(l,9,3,391),-1);
+    const inter=Raw();inter[303]=209;AssertEq(Feed(inter,9,3,391),-1);
+    const t=Raw();t[301]=1;AssertEq(Feed(t,9,3,391),-1);
+    const c=Webm.CreateWebmDemux(4096,3,391,1551);const e=c.Push(raw,0);Assert(e.Ok&&c.PendingSample());Assert(c.Cancel()&&!c.Take().Ok&&!c.Finish());
+    const trailing=Bytes.New(1552);for i in 0..1551{trailing[i]=raw[i];}trailing[1551]=1;AssertEq(Feed(trailing,9,3,391),-1);
+}

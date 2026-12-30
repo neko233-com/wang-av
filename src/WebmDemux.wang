@@ -1,0 +1,115 @@
+// Bounded finite WebM payload reader, first cohort exact Wang mux layout.
+// No lacing, unknown-sized masters, interframes, other codecs or entropy decoding.
+import "Webm.wang" as Mux;
+pub class WebmEvent{readonly Ok:bool;readonly Error:string;readonly Kind:int32;readonly Consumed:int32;}
+fn Event(ok:bool,error:string,kind:int32,n:int32)->WebmEvent{return new WebmEvent{Ok:ok,Error:error,Kind:kind,Consumed:n};}
+pub class WebmSample{readonly Ok:bool;readonly Error:string;readonly Index:int32;readonly Offset:int64;readonly Pts:int64;readonly Duration:int64;readonly TimestampScaleNs:int64;readonly Width:int32;readonly Height:int32;readonly Data:bytes;}
+fn Bad(e:string)->WebmSample{return new WebmSample{Ok:false,Error:e,Index:-1,Offset:0,Pts:0,Duration:0,TimestampScaleNs:1000000,Width:0,Height:0,Data:Bytes.New(0)};}
+fn UInt(b:bytes,at:int32,n:int32)->int64{
+    if(at<0||n<1||n>8||at>b.Len()||n>b.Len()-at){return -1;}
+    var value:int64=0;for i in 0..n{const v=b[at+i] as int64;if(value>(9223372036854775807-v)/256){return -1;}value=value*256+v;}return value;
+}
+fn Match(b:bytes,at:int32,hex:string)->bool{const n=hex.Len()/2;if(at<0||at>b.Len()||n>b.Len()-at){return false;}return Crypto.HexEncode(b.Slice(at,at+n))==hex;}
+fn VintWidth(b:int32)->int32{var bit:int32=128;var w:int32=1;while(w<=8){if(b/bit%2==1){return w;}bit/=2;w+=1;}return 0;}
+fn Vint(b:bytes,at:int32,w:int32)->int64{
+    if(w<1||w>8||at<0||at>b.Len()||w>b.Len()-at||VintWidth(b[at] as int32)!=w){return -1;}
+    var marker:int64=1;for i in 0..(8-w){marker*=2;}
+    var n:int64=(b[at] as int64)-marker;var bound:int64=marker;
+    for i in 1..w{n=n*256+(b[at+i] as int64);bound*=256;}
+    if(n==bound-1){return -1;} // unknown-size sentinel
+    if(w>1&&n<bound/128-1){return -1;} // exact shortest finite size
+    return n;
+}
+pub class WebmDemux{
+    private MaxStream:int64;private MaxFrames:int32;private MaxSample:int32;private MaxChunk:int32;
+    private Phase:int32;private Why:string;private Pos:int64;private SegmentStart:int64;private SegmentEnd:int64;
+    private Header:bytes;private Used:int32;private Need:int32;private IdWidth:int32;
+    private Cues:bytes;private CueBytes:int32;private Count:int32;private Index:int32;
+    private WidthValue:int32;private HeightValue:int32;private TotalTicks:int64;private Tick:int64;private SampleTicks:int64;
+    private ClusterEnd:int64;private GroupEnd:int64;private SampleOffset:int64;private SampleSize:int32;private SampleUsed:int32;private Scratch:bytes;private Pending:bool;
+    pub fn Ready()->bool{return self.Why=="";}
+    pub fn Error()->string{return self.Why;}
+    pub fn Offset()->int64{return self.Pos;}
+    pub fn PendingSample()->bool{return self.Pending;}
+    pub fn Finished()->bool{return self.Phase==13&&self.Why=="";}
+    fn Fail(e:string,n:int32)->WebmEvent{self.Why=e;self.Phase=14;self.Pending=false;self.SampleUsed=0;return Event(false,e,0,n);}
+    fn SetHeader(phase:int32,n:int32,idWidth:int32){self.Phase=phase;self.Used=0;self.Need=n;self.IdWidth=idWidth;}
+    fn CueTick(i:int32)->int64{return UInt(self.Cues,i*27+4,8);}
+    fn CuePos(i:int32)->int64{return UInt(self.Cues,i*27+19,8);}
+    fn CheckFixed()->bool{
+        if(!Match(self.Header,0,"114d9b74bf4dbb9253ab841549a96653ac8800000000000000444dbb9253ab841654ae6b53ac8800000000000000704dbb9253ab841c53bb6b53ac8800000000000000951549a966a72ad7b184000f4240448988")){return false;}
+        if(!Match(self.Header,92,"4d808777616e672d617657418777616e672d61761654ae6ba0ae9ed7810173c581018381019c81008685565f565038e088b082")||!Match(self.Header,145,"ba82")){return false;}
+        const raw=UInt(self.Header,84,8);if(raw<0){return false;}const duration=Math.Float64FromBits(raw as uint64);if(!(duration>=1.0&&duration<=9007199254740991.0)){return false;}
+        const ticks=duration as int64;if((ticks as float64)!=duration){return false;}
+        const w=UInt(self.Header,143,2);const h=UInt(self.Header,147,2);if(w<1||w>16383||h<1||h>16383){return false;}
+        self.TotalTicks=ticks;self.WidthValue=w as int32;self.HeightValue=h as int32;return true;
+    }
+    fn CheckCues()->bool{
+        var lastTick:int64=-1;var lastPos:int64=-1;
+        for i in 0..self.Count{
+            const at=i*27;if(!Match(self.Cues,at,"bb99b388")||!Match(self.Cues,at+12,"b78df78101f188")){return false;}
+            const t=self.CueTick(i);const p=self.CuePos(i);
+            if(t<0||t>=self.TotalTicks||p<0||p>=self.SegmentEnd-self.SegmentStart||t<=lastTick||p<=lastPos){return false;}
+            if(i==0&&(t!=0||p!=self.Pos-self.SegmentStart)){return false;}lastTick=t;lastPos=p;
+        }
+        return true;
+    }
+    // Kind 0 progress, 1 pending detached sample, 2 exact Segment consumed.
+    // Before any read, caller window, stream and element bounds are checked.
+    pub fn Push(chunk:bytes,offset:int32)->WebmEvent{
+        if(self.Phase==14){return Event(false,self.Why,0,0);}if(self.Phase==13){return Event(false,"Finished",0,0);}
+        if(offset<0||offset>chunk.Len()||chunk.Len()>self.MaxChunk){return self.Fail("ChunkLimit",0);}
+        if(self.Pending){return Event(true,"",1,0);}
+        if(self.Phase==12){if(offset<chunk.Len()){return self.Fail("TrailingBytes",0);}return Event(true,"",2,0);}
+        var at=offset;
+        while(at<chunk.Len()){
+            if(self.Pos>=self.MaxStream||(self.SegmentEnd>0&&self.Pos>=self.SegmentEnd)){return self.Fail("StreamExtent",at-offset);}
+            if(self.Phase>=6&&self.Phase<=11&&self.Pos>=self.ClusterEnd){return self.Fail("ClusterExtent",at-offset);}
+            if(self.Phase>=8&&self.Phase<=11&&self.Pos>=self.GroupEnd){return self.Fail("GroupExtent",at-offset);}
+            if(self.Phase==4||self.Phase==10){
+                var n=chunk.Len()-at;var remain=self.CueBytes-self.Used;if(self.Phase==10){remain=self.SampleSize-self.SampleUsed;}
+                if(n>remain){n=remain;}if(self.Phase==10&&((n as int64)>self.ClusterEnd-self.Pos||(n as int64)>self.GroupEnd-self.Pos)){return self.Fail("SampleExtent",at-offset);}if(n<1||(n as int64)>self.MaxStream-self.Pos||(n as int64)>self.SegmentEnd-self.Pos){return self.Fail("PayloadExtent",at-offset);}
+                if(self.Phase==4){for i in 0..n{self.Cues[self.Used+i]=chunk[at+i];}self.Used+=n;}
+                else{for i in 0..n{self.Scratch[self.SampleUsed+i]=chunk[at+i];}self.SampleUsed+=n;}
+                at+=n;self.Pos+=n as int64;
+                if(self.Phase==4&&self.Used==self.CueBytes){if(!self.CheckCues()){return self.Fail("CueProfile",at-offset);}self.SetHeader(5,5,4);}
+                else if(self.Phase==10&&self.SampleUsed==self.SampleSize){if(!Mux.ValidVisibleVp8Envelope(self.Scratch,self.SampleSize,self.WidthValue,self.HeightValue)){return self.Fail("Vp8Profile",at-offset);}self.SetHeader(11,10,0);}
+                continue;
+            }
+            if(self.Used>=self.Need||self.Used>=self.Header.Len()){return self.Fail("HeaderExtent",at-offset);}
+            self.Header[self.Used]=chunk[at];self.Used+=1;at+=1;self.Pos+=1;
+            if(self.IdWidth>0&&self.Used==self.IdWidth+1){const w=VintWidth(self.Header[self.IdWidth] as int32);if(w<1){return self.Fail("VintWidth",at-offset);}self.Need=self.IdWidth+w;}
+            if(self.Used<self.Need){continue;}
+            var size:int64=0;if(self.IdWidth>0){size=Vint(self.Header,self.IdWidth,self.Need-self.IdWidth);if(size<1||size>self.MaxStream-self.Pos||(self.SegmentEnd>0&&size>self.SegmentEnd-self.Pos)){return self.Fail("ElementExtent",at-offset);}}
+            if(self.Phase==0){if(!Match(self.Header,0,"1a45dfa39f4286810142f7810142f2810442f381084282847765626d4287810442858102")){return self.Fail("EbmlProfile",at-offset);}self.SetHeader(1,5,4);}
+            else if(self.Phase==1){if(!Match(self.Header,0,"18538067")||size<184){return self.Fail("SegmentProfile",at-offset);}self.SegmentStart=self.Pos;self.SegmentEnd=self.Pos+size;self.SetHeader(2,149,0);}
+            else if(self.Phase==2){if(!self.CheckFixed()){return self.Fail("TrackInfoProfile",at-offset);}self.SetHeader(3,5,4);}
+            else if(self.Phase==3){if(!Match(self.Header,0,"1c53bb6b")||size%27!=0||size/27>self.MaxFrames as int64){return self.Fail("CueExtent",at-offset);}self.CueBytes=size as int32;self.Count=(size/27) as int32;self.Cues=Bytes.New(self.CueBytes);self.SetHeader(4,0,0);}
+            else if(self.Phase==5){if(!Match(self.Header,0,"1f43b675")||self.Index>=self.Count||self.Pos-(self.Need as int64)-self.SegmentStart!=self.CuePos(self.Index)){return self.Fail("ClusterProfile",at-offset);}self.ClusterEnd=self.Pos+size;self.SetHeader(6,10,0);}
+            else if(self.Phase==6){const base=UInt(self.Header,2,8);if(!Match(self.Header,0,"e788")||base<0||base>9007199254740991){return self.Fail("ClusterTimestamp",at-offset);}self.Tick=base;self.SetHeader(7,2,1);}
+            else if(self.Phase==7){if(self.Header[0]!=160||self.Pos+size!=self.ClusterEnd){return self.Fail("GroupExtent",at-offset);}self.GroupEnd=self.Pos+size;self.SetHeader(8,2,1);}
+            else if(self.Phase==8){if(self.Header[0]!=161||size<15||size-4>self.MaxSample as int64||self.Pos+size>self.GroupEnd||self.GroupEnd-self.Pos-size!=10){return self.Fail("BlockExtent",at-offset);}self.SampleSize=(size-4) as int32;self.SetHeader(9,4,0);}
+            else if(self.Phase==9){if(self.Header[0]!=129||self.Header[3]!=0){return self.Fail("BlockProfile",at-offset);}var relative=UInt(self.Header,1,2);if(relative>=32768){relative-=65536;}const pts=self.Tick+relative;if(pts<0||pts!=self.CueTick(self.Index)){return self.Fail("BlockTimestamp",at-offset);}self.Tick=pts;self.SampleOffset=self.Pos;self.SampleUsed=0;self.Phase=10;}
+            else if(self.Phase==11){
+                if(!Match(self.Header,0,"9b88")||self.Pos!=self.GroupEnd||self.Pos!=self.ClusterEnd){return self.Fail("DurationExtent",at-offset);}
+                var next=self.TotalTicks;if(self.Index+1<self.Count){next=self.CueTick(self.Index+1);if(self.Pos-self.SegmentStart!=self.CuePos(self.Index+1)){return self.Fail("CueOffset",at-offset);}}
+                else if(self.Pos!=self.SegmentEnd){return self.Fail("SegmentTail",at-offset);}
+                const d=UInt(self.Header,2,8);if(d<1||d!=next-self.Tick){return self.Fail("DurationProfile",at-offset);}self.SampleTicks=d;self.Pending=true;return Event(true,"",1,at-offset);
+            }else{return self.Fail("State",at-offset);}
+        }
+        return Event(true,"",0,at-offset);
+    }
+    pub fn Take()->WebmSample{
+        if(!self.Pending||self.Phase!=11){return Bad("NoSample");}
+        const data=self.Scratch.Slice(0,self.SampleSize);const packet=new WebmSample{Ok:true,Error:"",Index:self.Index,Offset:self.SampleOffset,Pts:self.Tick,Duration:self.SampleTicks,TimestampScaleNs:1000000,Width:self.WidthValue,Height:self.HeightValue,Data:data};
+        self.Pending=false;self.SampleUsed=0;self.Index+=1;
+        if(self.Index==self.Count){self.Phase=12;}else{self.SetHeader(5,5,4);}return packet;
+    }
+    pub fn Finish()->bool{if(self.Phase==13){return true;}if(self.Phase==14){return false;}if(self.Phase!=12||self.Pending||self.Pos!=self.SegmentEnd){self.Fail("TruncatedWebm",0);return false;}self.Phase=13;return true;}
+    pub fn Cancel()->bool{if(self.Phase==13||self.Phase==14){return false;}self.Fail("Cancelled",0);return true;}
+}
+pub fn CreateWebmDemux(maxStream:int64,maxFrames:int32,maxSampleBytes:int32,maxChunk:int32)->WebmDemux{
+    const valid=maxStream>=220&&maxFrames>=1&&maxFrames<=32768&&maxSampleBytes>=11&&maxSampleBytes<=67108864&&maxChunk>=1&&maxChunk<=1048576;
+    var cap:int32=0;var phase:int32=14;var why="DemuxLimits";if(valid){cap=maxSampleBytes;phase=0;why="";}
+    return new WebmDemux{MaxStream:maxStream,MaxFrames:maxFrames,MaxSample:maxSampleBytes,MaxChunk:maxChunk,Phase:phase,Why:why,Pos:0,SegmentStart:0,SegmentEnd:0,Header:Bytes.New(149),Used:0,Need:36,IdWidth:0,Cues:Bytes.New(0),CueBytes:0,Count:0,Index:0,WidthValue:0,HeightValue:0,TotalTicks:0,Tick:0,SampleTicks:0,ClusterEnd:0,GroupEnd:0,SampleOffset:0,SampleSize:0,SampleUsed:0,Scratch:Bytes.New(cap),Pending:false};
+}

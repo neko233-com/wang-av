@@ -129,3 +129,7 @@ Actual Wang-native entropy and I420 reconstruction for the existing independent 
 ## Root package 0.6.0 stable
 
 Adds the already independently verified restricted VP8 keyframe decoder and isolated single-run fMP4 sample extraction to 0.5.0. See the precise profile limits above. Actual strict 306/14, 37 tests each Source/WBC/native and independent installed 1×3 passed. [Stable source v0.6.0](https://github.com/neko233-com/wang-av/releases/tag/v0.6.0) exact ce78e394b3b0dacbb9a7a97558ed8ab373c25062; branch runtime was not repeated after tagging. Optional portable and native streaming components retain separate versions and locks. No full VP8/MP4, generic decode, external runtime or broadcast claim.
+
+## Bounded finite WebM sample extraction (development source)
+
+`Av.CreateWebmDemux` extracts one detached sample at a time from the exact finite single-track VP8 layout of the current Wang mux. Cues/offsets, signed relative timestamp and explicit BlockDuration, checked finite element extents, fixed bounded scratch, cancellation and complete Finish. Actual 4×3 affected tests plus independent exact three-packet/timing proof; no laced/inter/unknown-size/general WebM or codec decoder claim. [API and evidence](docs/WebmDemux.md). Immutable AV v0.6.0 predates this development source.

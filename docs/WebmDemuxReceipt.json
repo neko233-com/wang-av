@@ -1,0 +1,86 @@
+{
+  "format": "wang-av.webm-demux/1",
+  "compilerSha256": "da1e03b7ec26f5a51114ba8cb23aaad987791f16a361fcdc2c4cd2a0422f9f9b",
+  "scope": "finite exact Wang WebM mux layout only; single-track bounded VP8 samples, no lacing/inter/unknown sizes or codec decode",
+  "files": {
+    "src/Av.wang": "2968119030f0ba82565fb5270619e0f46d9ab1805e4f66093b84048a874f54a4",
+    "src/Webm.wang": "4e1de8540ef631e288a5942595a95a9312ab66d1060a6948df252da542546d6d",
+    "src/WebmDemux.wang": "4fd3eb6ca8e376c7a8543baf8897796c350a8de1c472a0f805f03ec42b058016",
+    "tests/WebmDemux.test.wang": "1b90290ae4c2f5ee038fe9851fddf544805cbbca2bdad447b5f3d0ef77e4004f",
+    "tests/Webm.test.wang": "3a23c2b95e7ad0201095d2ee3280dd47bd1dc56b302e171ad03d6c4544328d6b",
+    "wang.lock": "0da12978087afbd45e8fc0f8529f185ad44c7ba92269c37048cfe557e7ad6bda"
+  },
+  "raw": {
+    "locked.out": "36550fda8e5a52eace9fc53eb3b5a4c381722685a164d496c74a5342bd39bf65",
+    "locked.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "strict.json": "51173c9cde076b6e015403e4b82e25259c55da454fc8db936b98c06118bf8235",
+    "strict.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "WebmDemux-source.out": "7838e69f1fa894dc05cff393fa317837e223ccacc94e9f6683a7c72b30c02878",
+    "WebmDemux-source.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "WebmDemux-wbc.out": "0efe0023f79dd028459be66d1892aba98c43c17473e44d3cc2c3cdaff7ed25a7",
+    "WebmDemux-wbc.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "WebmDemux-native.out": "7371b8b12da6a6a3705edacae63695e465ac04277fdd88c57c040545fa8b9daf",
+    "WebmDemux-native.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "Webm-source.out": "5e166f568bff98d89b5092139bac91f91191dcbc12d21b909748f4846ad2dee5",
+    "Webm-source.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "Webm-wbc.out": "2d96e2adfc136b7cceb60892f78359a2c8c5b27f94cd6e962a4ef2fc91257fc6",
+    "Webm-wbc.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "Webm-native.out": "1de1195ece8f43f626d13398ca3a8d734bab14d84a00c3413791e57ac6f071b4",
+    "Webm-native.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "strict": {
+    "diagnostics": [],
+    "format": "wang-check/1",
+    "functions": 329,
+    "modules": 15,
+    "ok": true,
+    "ownership": "strict"
+  },
+  "cases": {
+    "source": 4,
+    "wbc": 4,
+    "native": 4,
+    "unsupported": 0,
+    "skipped": 0
+  },
+  "initialRawFailureSha256": "1af9e01f97bd5312cdea668f18d5ff7c9d49362c0c4ffc328bc82773b577572d",
+  "oracleSha256": "75f1ea762c68f5ad93d1a70f02ade41e3f8cce7475f4c4caf1d123bffb589ae7",
+  "oracleActualSha256": "dc8e02c95426d65e412c9a4ad77c8006bdb5a9a2d7ff0359f406264bb96cdf91",
+  "oracleActual": {
+    "scope": "finite single-track Wang WebM sample extraction; independent FFmpeg packet copy and decoded timing; developer-only, no runtime dependency",
+    "sourceNativeIdentical": true,
+    "sourceStrict": {
+      "diagnostics": [],
+      "format": "wang-check/1",
+      "functions": 36,
+      "modules": 3,
+      "ok": true,
+      "ownership": "strict"
+    },
+    "fileSha256": "7dfec375bb02cbf50fcf6bbb939c8a19bbe3d229fa50ccf83677a2d59d686df3",
+    "outputSha256": "4e43957530fb034d00928f91f4bfea40a54ef62c9d975549f68430c5a4268c67",
+    "packets": [
+      {
+        "offset": 303,
+        "pts": 0,
+        "duration": 33,
+        "bytes": 391,
+        "sha256": "395764f3c49390c41c21b4f09debeb3dfe126e273b32762a5c52f6a60d6cf952"
+      },
+      {
+        "offset": 730,
+        "pts": 33,
+        "duration": 34,
+        "bytes": 391,
+        "sha256": "6c4e3551c6a4343760f788e3c6123390f78b79a099b8fe27c19a52f212cc4b65"
+      },
+      {
+        "offset": 1157,
+        "pts": 67,
+        "duration": 33,
+        "bytes": 384,
+        "sha256": "9b74b34b8a5789b1a8cd895f89f35c30519e3de53f65f9b6c4aa870dd07d3118"
+      }
+    ]
+  }
+}

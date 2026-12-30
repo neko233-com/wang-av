@@ -61,12 +61,12 @@ fn Seek(var out:bytes,at:int32,targetId:int64,position:int64)->int32 {
 // Only the VP8 encoded envelope, not an entropy decode. This lane accepts
 // visible keyframes with unchanged actual header dimensions and no scale bits.
 // Caller must supply genuine encoded packets; never label RGBA as VP8.
-fn IsVisibleVp8Key(frame:bytes,width:int32,height:int32)->bool {
-    if(frame.Len()<=10){return false;}
+pub fn ValidVisibleVp8Envelope(frame:bytes,validBytes:int32,width:int32,height:int32)->bool {
+    if(validBytes<=10||validBytes>frame.Len()){return false;}
     const tag:int64=(frame[0] as int64)+(frame[1] as int64)*256+(frame[2] as int64)*65536;
     if(tag%2!=0||(tag/2)%8>3||(tag/16)%2!=1){return false;}
     const partition:int64=tag/32;
-    if(partition<1||partition>=frame.Len() as int64-10){return false;}
+    if(partition<1||partition>=validBytes as int64-10){return false;}
     if(frame[3]!=157||frame[4]!=1||frame[5]!=42){return false;}
     const w:int64=(frame[6] as int64)+(frame[7] as int64)*256;
     const h:int64=(frame[8] as int64)+(frame[9] as int64)*256;
@@ -105,7 +105,7 @@ pub fn MuxWebmVp8Intra(packets:[bytes],width:int32,height:int32,fpsNumerator:int
     var clusterBytes:int64=0;var floor:int64=0;var rem:int64=0;var duration:int64=0;
     for i in 0..packets.Len(){
         const packet=packets.Get(i);
-        if(!IsVisibleVp8Key(packet,width,height)){return Reject("UnsupportedOrInvalidVp8Packet");}
+        if(!ValidVisibleVp8Envelope(packet,packet.Len(),width,height)){return Reject("UnsupportedOrInvalidVp8Packet");}
         const size:int64=ClusterSize(packet.Len() as int64);
         if(size>maxClusterBytes as int64){return Reject("ClusterLimit");}
         if(size>maxOutputBytes as int64-prefix-clusterBytes){return Reject("OutputLimit");}
