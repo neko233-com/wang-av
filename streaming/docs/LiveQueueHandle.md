@@ -16,6 +16,5 @@ Actual official Wang1.0.11 Mac ARM64 stock0 strict ownership zero
 Source/WBC/native, zero skipped/unsupported. New named external-style owner
 field and detached packet lifetime after Ack/queue reuse, pressure/stale
 sequence/reconnect high-water controls; old twenty cases unchanged. Exact
-lock unchanged. An independently installed consumer and immutable
-streaming-v0.3.0 release still required. Native secure-v0.3.0 pinned prior
+lock unchanged. Independent installed strict475/15 and one test each Source/WBC/native passed; immutable `streaming-v0.3.0` exact da79c4bdcea3ed22999e594fc2a26e563e0700cd is public. Branch runtime not repeated posttag. Native secure-v0.3.0 pinned prior
 portable0.2 unchanged; no native transport, external broadcast or physical claim.

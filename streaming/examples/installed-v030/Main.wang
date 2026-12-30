@@ -1,0 +1,17 @@
+import Streaming;
+class ClientOwner{private Queue:Streaming.LiveQueueHandle;
+ pub fn Begin(epoch:int64)->bool{return self.Queue.BeginEpoch(epoch);}
+ pub fn Offer(epoch:int64,seq:int64,at:int64,disc:bool,data:bytes)->int32{return self.Queue.Offer(epoch,seq,1,at,at,at,33333,true,disc,data);}
+ pub fn Lease(epoch:int64)->Streaming.LiveLease{return self.Queue.Lease(epoch);}
+ pub fn Ack(epoch:int64,seq:int64)->bool{return self.Queue.Ack(epoch,seq);}
+ pub fn Close(epoch:int64)->bool{return self.Queue.Close(epoch);}
+ pub fn Count()->int32{return self.Queue.Count();}
+}
+@Test fn InstalledNamedOwnerSingleQueue(){
+ const q=Streaming.CreateLiveQueueHandle(1,16,16,1000000,0);const o=new ClientOwner{Queue:q};Assert(o.Begin(7));
+ const data=Crypto.HexDecodeBytes("abcdef");Assert(o.Offer(7,1,0,true,data)==1);data[0]=0;Assert(o.Offer(7,2,33333,false,Crypto.HexDecodeBytes("12"))==0);
+ const lease=o.Lease(7);Assert(lease.Ok&&lease.Epoch==7&&lease.Sequence==1&&lease.Pts==0&&lease.Timescale==1000000&&lease.Discontinuity);AssertEq(Crypto.HexEncode(lease.Data),"abcdef");Assert(!o.Lease(7).Ok&&o.Ack(7,1));
+ Assert(o.Offer(7,2,66666,true,Crypto.HexDecodeBytes("3435"))==1);const next=o.Lease(7);Assert(next.Ok&&next.Sequence==2&&next.Pts==66666);AssertEq(Crypto.HexEncode(next.Data),"3435");AssertEq(Crypto.HexEncode(lease.Data),"abcdef");
+ Assert(o.Close(7)&&o.Count()==0&&!o.Ack(7,2)&&o.Begin(8));Assert(o.Offer(8,1,66666,true,data)<0&&o.Offer(8,1,100000,true,data)==1);Assert(o.Close(8));
+}
+fn main(){InstalledNamedOwnerSingleQueue();Io.Println("streaming-v030-installed-ok");}

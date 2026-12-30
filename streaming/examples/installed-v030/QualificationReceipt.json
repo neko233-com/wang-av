@@ -1,0 +1,38 @@
+{
+  "format": "wang-av.installed-source/1",
+  "sourceCommit": "da79c4bdcea3ed22999e594fc2a26e563e0700cd",
+  "sourceTree": "5a6c66a37e2d2e84f3cf9b921a5fd27fcf1dae11",
+  "tag": "streaming-v0.3.0",
+  "sourceRuntimeBeforeTag": true,
+  "postTagRuntimeRepeated": false,
+  "compilerSha256": "da1e03b7ec26f5a51114ba8cb23aaad987791f16a361fcdc2c4cd2a0422f9f9b",
+  "files": {
+    "Main.wang": "7fdf8f93507057fc0d4069362a9de03d9304ea9340ec27fa3bbfd28eff1b195d",
+    "wang.toml": "4d004f15bf45ab422aada226e0cba90ddbbf185dc30a2b4f31e79a7db2763556",
+    "wang.lock": "b0b004ec7120a474d0d808089b0c703078a47f8c25661c2c564602658d04e905",
+    "wang-toolchain.toml": "393ee1301547e9c5fb952f9daa9531eef91db7ae57c2796e5238b7bf45282af3"
+  },
+  "rawReceipts": {
+    "strict.json": "f3d36183b968a31d1957ce09049c6eff65dd7b28c20d68fc7dbb413a1ed493f1",
+    "source.out": "dd449a74f78a20135ef021807d8d8038f23860f8fb1586f8dab85b51306ff0b8",
+    "wbc.out": "f4ad407c0f010a22a6cd82fa2246fa930d75bece82cb97c79e1467ea3dc76345",
+    "native.out": "8fca4c5507ccba219e01a8480de1cabd2443246bd87cd78c3cd6a8f8ff27b9e2",
+    "run.out": "ff908f3f105c93bd00ec5ddb317644b15f9c7b85365323eced835b32b0e7317e"
+  },
+  "strict": {
+    "diagnostics": [],
+    "format": "wang-check/1",
+    "functions": 475,
+    "modules": 15,
+    "ok": true,
+    "ownership": "strict"
+  },
+  "actual": {
+    "source": 1,
+    "wbc": 1,
+    "native": 1,
+    "unsupported": 0,
+    "marker": "streaming-v030-installed-ok"
+  },
+  "scope": "exact independent installed public typed queue owner/lease, no transport/runtime external/physical claim"
+}

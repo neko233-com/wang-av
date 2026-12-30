@@ -43,6 +43,6 @@ See [exact installed proof](examples/installed-v020/README.md); no post-tag
 runtime repeat. streaming-v0.1.0 remains immutable.
 No native RTMPS or external broadcast qualification is implied.
 
-## Portable streaming0.3.0 candidate
+## Portable streaming0.3.0 stable
 
-[Named LiveQueueHandle/LiveLease](docs/LiveQueueHandle.md) provides an external typed owner around the sole existing bounded queue, same detached lease fields and explicit pressure/epoch/Ack semantics. Actual full portable strict467/14 and 21×3, zero unsupported/skipped. Independent installed consumer required before immutable tag. Existing native secure-v0.3.0 remains exact pinned portable0.2, no runtime repin or external transport claim.
+[Named LiveQueueHandle/LiveLease](docs/LiveQueueHandle.md) provides an external typed owner around the sole existing bounded queue, same detached lease fields and explicit pressure/epoch/Ack semantics. Actual full portable strict467/14 and 21×3, zero unsupported/skipped. Independent installed strict475/15 and1×3 passed; [stable streaming-v0.3.0](https://github.com/neko233-com/wang-av/releases/tag/streaming-v0.3.0) exact da79c4bdcea3ed22999e594fc2a26e563e0700cd, runtime executed on same branch source before tag; no posttag repeat. Existing native secure-v0.3.0 remains exact pinned portable0.2, no runtime repin or external transport claim.

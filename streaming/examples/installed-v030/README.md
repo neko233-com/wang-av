@@ -1,0 +1,3 @@
+# Independent installed named portable queue consumer
+
+Exact official Wang1.0.11 branch-installed Streaming da79c4bd, same as immutable streaming-v0.3.0, no repeated posttag runtime. Fresh seed WangHttp branch355ef187 exact reachable, then install Streaming branch main exactda79c4bd subdir streaming. Official generated lock provided; offline `wang get .` byte-identical, strict `wang check . --ownership --json`, explicit `wang test Main.wang --strict -j1` and separately `--wbc`/`--native`, `wang run .` marker `streaming-v030-installed-ok`. Actual independent typed owner and detached packet lifetime, pressure/epoch/stale refusal; no actual transport, broadcast, runtime allocation guarantee or physical hardware claim.
