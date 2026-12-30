@@ -68,3 +68,5 @@ Parse RIFF/ISO BMFF only after complete checked buffer ranges; no partial box su
 ## Bounded MJPEG AVI
 
 `Av.MuxAviMjpeg` accepts actual complete baseline JPEG packets and emits classic video-only MJPG/00dc AVI with exact rational rate and idx1. Do not claim JPEG entropy validation, audio, general AVI demux, or external runtime converters. Use exact maxOutputBytes and preserve all malformed/budget controls.
+
+`MuxAviMjpegPcm16` requires exact floor of rational duration as PCM16LE sample frame count, no padding/resample/Q31 conversion. Reject any unsupported audio policy rather than implicitly dropping samples.

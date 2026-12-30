@@ -6,6 +6,7 @@ Container parsing/muxing is not codec decoding/encoding. “Actual” means boun
 |---|---|---|---|---|
 | Container | AVI 1.0 raw BGR24 | Actual bounded RGB24 video mux, explicit matte | No general AVI demux | Earlier tiny independent pixel/timing oracle; official installed 1×1 consumer |
 | Container | Classic AVI MJPEG | Actual bounded baseline JPEG packet mux, video only | No AVI demux or entropy decode claim | Independent 3×9×9 actual decoded RGB and rational timing; no audio in this profile |
+| Container | Classic AVI MJPEG + PCM16LE | Actual bounded interleaved video/audio mux | No AVI demux or codec conversion | Actual independent mono PCM and RGB byte-exact, rational boundary floors; caller-supplied synchronized input |
 | Container | QuickTime MOV raw ARGB32 | Actual bounded video-only mux | ISO BMFF box/metadata inspection, not sample demux | Independent 3×7×5 source pixel/timing oracle; exact rational FPS |
 | Container | WebM / visible VP8 intra | Actual pre-encoded packet mux with finite Cues/SeekHead/Clusters | No WebM demux | Actual independent decoded packet stream and seek, quantized ms timestamps |
 | Video codec | VP8 version-0 keyframe, I420 DC-only | Actual new source checkpoint | No Wang-native VP8 decoder | Two 32×32 actual Wang encoded packets, all three execution modes, independent exact decoded pixels; low-detail only, not tag v0.4.0 |

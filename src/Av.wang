@@ -10,6 +10,7 @@ import "./Hls.wang" as Hls;
 import "./IsoBmffStream.wang" as IsoBmffStream;
 import "./Fmp4Fragment.wang" as Fmp4Fragment;
 import "./MjpegAvi.wang" as MjpegAvi;
+import "./MjpegPcmAvi.wang" as MjpegPcmAvi;
 
 pub class WavInfo {
     Ok: bool;
@@ -827,4 +828,9 @@ pub fn MuxAviMjpeg(frames:[bytes],width:int32,height:int32,fpsNumerator:int32,fp
 }
 pub fn ValidBaselineJpeg(frame:bytes,width:int32,height:int32)->bool {
     return MjpegAvi.ValidBaselineJpeg(frame,width,height);
+}
+
+// Finite classic AVI MJPG video with caller-supplied exact PCM16LE audio.
+pub fn MuxAviMjpegPcm16(frames:[bytes],width:int32,height:int32,fpsNumerator:int32,fpsDenominator:int32,pcm:bytes,sampleRate:int32,channels:int32,maxOutputBytes:int32)->MjpegPcmAvi.MjpegPcmEncoded {
+    return MjpegPcmAvi.MuxAviMjpegPcm16(frames,width,height,fpsNumerator,fpsDenominator,pcm,sampleRate,channels,maxOutputBytes);
 }
