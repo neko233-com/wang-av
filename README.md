@@ -175,3 +175,7 @@ Separate [avmux package](avmux/README.md) uses exact stable AV0.8 and Audio0.9, 
 ### Development single-track fragmented MP4 init metadata
 
 [ParseFmp4Init and ExactFmp4DurationUs](docs/Fmp4Init.md) add bounded complete self-contained single-track empty-table init metadata, exact declared timescale and entry identity, checked nonnegative rational duration. Actual affected13×3, independent same real HLS video map→two sample ticks→1s and tiny silent AAC init metadata only. Opaque sample-entry codec bytes; no general moov/decode/DRM, stable AV0.8 unchanged.
+
+### Development sequential same-init HLS fMP4 track clock
+
+[CreateFmp4TrackTimeline](docs/Fmp4TrackTimeline.md) uses sole init and incremental fragment demux, exact selected HLS map/range/sequence/attempt and contiguous same-track DTS==PTS, declared rational duration. PrepareFinish then caller sole cursor Ack and concrete LastAck receipt CommitPrepared; provisional failed prefix discarded, no inferred advancement or atomic cross-owner claim. Actual affected24×3 and independent two real synthetic consecutive opaque fMP4 fragments, second retry, exact2s. No network/codec/reorder/DRM or playback claim. Root AV0.8 remains immutable.

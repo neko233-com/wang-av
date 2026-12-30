@@ -17,6 +17,7 @@ import "./HlsCursor.wang" as HlsCursor;
 import "./IsoBmffStream.wang" as IsoBmffStream;
 import "./Fmp4Fragment.wang" as Fmp4Fragment;
 import "./Fmp4Init.wang" as Fmp4Init;
+import "./Fmp4TrackTimeline.wang" as Fmp4TrackTimeline;
 import "./Fmp4SampleDemux.wang" as Fmp4SampleDemux;
 import "./MjpegAvi.wang" as MjpegAvi;
 import "./MjpegPcmAvi.wang" as MjpegPcmAvi;
@@ -880,3 +881,7 @@ pub fn CreateHlsCursor(identity:string,epoch:int64,next:int64,startUs:int64,nowU
 // Single-track finite init metadata only; sample-entry codec bytes opaque.
 pub fn ParseFmp4Init(raw:bytes,maxBytes:int32)->Fmp4Init.InitTrack{return Fmp4Init.ParseFmp4Init(raw,maxBytes);}
 pub fn ExactFmp4DurationUs(ticks:int64,timescale:int64)->int64{return Fmp4Init.ExactDurationUs(ticks,timescale);}
+
+// Sequential exact same-init HLS track clock, separate receipt-based commit.
+pub fn CreateFmp4TrackTimelineConfig(maxInit:int32,maxRange:int64,maxMetadata:int32,maxSamples:int32,maxSample:int32,maxChunk:int32)->Fmp4TrackTimeline.TimelineConfig{return new Fmp4TrackTimeline.TimelineConfig{MaxInitBytes:maxInit,MaxRangeBytes:maxRange,MaxMetadataBytes:maxMetadata,MaxSamples:maxSamples,MaxSampleBytes:maxSample,MaxChunkBytes:maxChunk};}
+pub fn CreateFmp4TrackTimeline(rawInit:bytes,cursor:HlsCursor.Cursor,conf:Fmp4TrackTimeline.TimelineConfig)->Fmp4TrackTimeline.TrackTimeline{return Fmp4TrackTimeline.CreateTimeline(rawInit,cursor,conf);}

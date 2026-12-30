@@ -11,6 +11,9 @@ pub class SegmentLease{
     readonly MapUri:string;readonly MapOffset:int64;readonly MapLength:int64;
     readonly InitRequired:bool;readonly DeadlineUs:int64;
 }
+pub class AckReceipt{
+    readonly Ok:bool;readonly Identity:string;readonly Epoch:int64;readonly Sequence:int64;readonly Attempt:int32;readonly NextSequence:int64;readonly PositionUs:int64;
+}
 fn EmptyLease()->SegmentLease{return new SegmentLease{Ok:false,Epoch:0,Sequence:0,Attempt:0,Uri:"",StartUs:0,DurationUs:0,DiscontinuitySequence:0,Discontinuity:false,RangeOffset:-1,RangeLength:0,MapUri:"",MapOffset:-1,MapLength:0,InitRequired:false,DeadlineUs:0};}
 fn IdentityOk(id:string)->bool{
     if(id.Len()<1||id.Len()>128){return false;}
@@ -25,12 +28,14 @@ pub class Cursor{
     private RangeOffset:int64;private RangeLength:int64;private MapUri:string;private MapOffset:int64;private MapLength:int64;
     private Previous:bool;private PrevDisc:int64;private PrevMap:string;private PrevMapOffset:int64;private PrevMapLength:int64;
     private InitRequired:bool;private Skipped:int64;
+    private AckedEpoch:int64;private AckedSequence:int64;private AckedAttempt:int32;private AckedNext:int64;private AckedPosition:int64;
     // 0 invalid, 1 refresh, 2 pending, 3 complete, 4 window lost,
     // 5 changed/invalid progression, 6 expired, 7 cancelled.
     pub fn Status()->int32{return self.State;}
     pub fn NextSequence()->int64{return self.Next;}
     pub fn PositionUs()->int64{return self.Position;}
     pub fn CurrentEpoch()->int64{return self.Epoch;}
+    pub fn SelectedIdentity()->string{return self.Identity;}
     pub fn SkippedSequences()->int64{return self.Skipped;}
     fn ClearPending(){self.Attempt=0;self.Final=false;self.Uri="";self.MapUri="";self.Duration=0;self.Deadline=0;}
     fn Stop(state:int32)->int32{self.ClearPending();self.State=state;return state;}
@@ -87,6 +92,10 @@ pub class Cursor{
         return new SegmentLease{Ok:true,Epoch:self.Epoch,Sequence:self.Next,Attempt:self.Attempt,Uri:self.Uri,StartUs:self.Position,DurationUs:self.Duration,DiscontinuitySequence:self.Disc,Discontinuity:self.Discontinuity,RangeOffset:self.RangeOffset,RangeLength:self.RangeLength,MapUri:self.MapUri,MapOffset:self.MapOffset,MapLength:self.MapLength,InitRequired:self.InitRequired,DeadlineUs:self.Deadline};
     }
     fn Token(epoch:int64,seq:int64,attempt:int32)->bool{return self.State==2&&epoch==self.Epoch&&seq==self.Next&&attempt==self.Attempt;}
+    pub fn MatchesLease(epoch:int64,seq:int64,attempt:int32)->bool{return self.Token(epoch,seq,attempt);}
+    pub fn LastAck()->AckReceipt{
+        return new AckReceipt{Ok:self.AckedAttempt>0,Identity:self.Identity,Epoch:self.AckedEpoch,Sequence:self.AckedSequence,Attempt:self.AckedAttempt,NextSequence:self.AckedNext,PositionUs:self.AckedPosition};
+    }
     pub fn Retry(epoch:int64,seq:int64,attempt:int32,now:int64)->bool{
         if(!self.Token(epoch,seq,attempt)){return false;}
         if(!self.Observe(now)){return false;}
@@ -96,7 +105,8 @@ pub class Cursor{
     pub fn Ack(epoch:int64,seq:int64,attempt:int32,now:int64)->bool{
         if(!self.Token(epoch,seq,attempt)){return false;}
         if(!self.Observe(now)){return false;}
-        self.Position+=self.Duration;self.Next+=1;
+        self.AckedEpoch=self.Epoch;self.AckedSequence=self.Next;self.AckedAttempt=self.Attempt;
+        self.Position+=self.Duration;self.Next+=1;self.AckedNext=self.Next;self.AckedPosition=self.Position;
         self.Previous=true;self.PrevDisc=self.Disc;self.PrevMap=self.MapUri;self.PrevMapOffset=self.MapOffset;self.PrevMapLength=self.MapLength;
         var state:int32=1;if(self.Final){state=3;}
         // Preserve last acked descriptor for exact late ENDLIST comparison.
@@ -111,7 +121,7 @@ pub class Cursor{
     pub fn Restart(epoch:int64,next:int64,startUs:int64,now:int64)->bool{
         if((self.State!=4&&self.State!=5&&self.State!=6)||epoch<=self.Epoch||next<self.Next||startUs<self.Position||now<self.LastNow){return false;}
         self.Skipped=next-self.Next;self.Epoch=epoch;self.Next=next;self.Position=startUs;self.LastNow=now;
-        self.Previous=false;self.PrevMap="";self.ClearPending();self.State=1;return true;
+        self.Previous=false;self.PrevMap="";self.AckedAttempt=0;self.AckedEpoch=0;self.AckedSequence=0;self.AckedNext=0;self.AckedPosition=0;self.ClearPending();self.State=1;return true;
     }
     pub fn Cancel(){if(self.State!=0&&self.State!=3){self.Stop(7);}}
 }
@@ -119,7 +129,7 @@ pub fn CreateCursor(identity:string,epoch:int64,next:int64,startUs:int64,now:int
     var state:int32=0;
     if(IdentityOk(identity)&&epoch>0&&next>=0&&startUs>=0&&now>=0&&conf.MaxBytes>=1&&conf.MaxBytes<=1048576&&conf.MaxSegments>=1&&conf.MaxSegments<=4096&&conf.MaxAttempts>=1&&conf.MaxAttempts<=32&&conf.TimeoutUs>0){state=1;}
     var retainedIdentity="";if(state==1){retainedIdentity=identity;}
-    return new Cursor{State:state,Identity:retainedIdentity,Epoch:epoch,Next:next,Position:startUs,LastNow:now,MaxBytes:conf.MaxBytes,MaxSegments:conf.MaxSegments,MaxAttempts:conf.MaxAttempts,Timeout:conf.TimeoutUs,Attempt:0,Deadline:0,Final:false,Uri:"",Duration:0,Disc:0,Discontinuity:false,RangeOffset:-1,RangeLength:0,MapUri:"",MapOffset:-1,MapLength:0,Previous:false,PrevDisc:0,PrevMap:"",PrevMapOffset:-1,PrevMapLength:0,InitRequired:false,Skipped:0};
+    return new Cursor{State:state,Identity:retainedIdentity,Epoch:epoch,Next:next,Position:startUs,LastNow:now,MaxBytes:conf.MaxBytes,MaxSegments:conf.MaxSegments,MaxAttempts:conf.MaxAttempts,Timeout:conf.TimeoutUs,Attempt:0,Deadline:0,Final:false,Uri:"",Duration:0,Disc:0,Discontinuity:false,RangeOffset:-1,RangeLength:0,MapUri:"",MapOffset:-1,MapLength:0,Previous:false,PrevDisc:0,PrevMap:"",PrevMapOffset:-1,PrevMapLength:0,InitRequired:false,Skipped:0,AckedEpoch:0,AckedSequence:0,AckedAttempt:0,AckedNext:0,AckedPosition:0};
 }
 
 pub fn CreateConfig(maxBytes:int32,maxSegments:int32,maxAttempts:int32,timeoutUs:int64)->CursorConfig{

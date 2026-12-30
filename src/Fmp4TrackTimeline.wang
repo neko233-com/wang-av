@@ -1,0 +1,121 @@
+// Sequential same-init HLS byte-range segment clock. No network or codec.
+// A detached prefix is provisional until exact demux Finish + cursor Ack.
+import "./Fmp4Init.wang" as Init;
+import "./Fmp4SampleDemux.wang" as Demux;
+import "./HlsCursor.wang" as Hls;
+const Limit:int64=9223372036854775807;
+pub class TimelineConfig{
+    readonly MaxInitBytes:int32;readonly MaxRangeBytes:int64;readonly MaxMetadataBytes:int32;
+    readonly MaxSamples:int32;readonly MaxSampleBytes:int32;readonly MaxChunkBytes:int32;
+}
+pub class TimelineEvent{readonly Ok:bool;readonly Error:string;readonly Kind:int32;readonly Consumed:int32;}
+fn Event(ok:bool,e:string,k:int32,n:int32)->TimelineEvent{return new TimelineEvent{Ok:ok,Error:e,Kind:k,Consumed:n};}
+pub class TimelinePacket{
+    readonly Ok:bool;readonly Error:string;readonly Epoch:int64;readonly Sequence:int64;readonly Attempt:int32;
+    readonly MfhdSequence:int64;readonly TrackId:int64;readonly Timescale:int64;readonly Index:int32;
+    readonly Offset:int64;readonly Dts:int64;readonly Pts:int64;readonly Duration:int64;readonly Flags:int64;readonly Sync:bool;readonly Data:bytes;
+}
+fn BadPacket(e:string)->TimelinePacket{return new TimelinePacket{Ok:false,Error:e,Epoch:0,Sequence:0,Attempt:0,MfhdSequence:0,TrackId:0,Timescale:0,Index:-1,Offset:0,Dts:0,Pts:0,Duration:0,Flags:0,Sync:false,Data:Bytes.New(0)};}
+pub class TrackTimeline{
+    private Reader:Demux.Demux;private State:int32;private Why:string;
+    private Identity:string;private Epoch:int64;private Next:int64;private Position:int64;private Track:int64;private Scale:int64;private InitBytes:int64;
+    private MaxRange:int64;private MaxMeta:int32;private MaxSamples:int32;private MaxSample:int32;private MaxChunk:int32;
+    private Previous:bool;private CommittedDts:int64;private CommittedMfhd:int64;private Disc:int64;
+    private MapUri:string;private MapOffset:int64;private MapLength:int64;
+    private Attempt:int32;private Uri:string;private RangeOffset:int64;private RangeLength:int64;private DeclaredUs:int64;private Deadline:int64;private Discontinuity:bool;private InitRequired:bool;
+    private Count:int32;private CandidateEndDts:int64;private CandidateMfhd:int64;private SampleEnd:int64;private Ticks:int64;
+    // 0 invalid; 1 ready; 2 active; 3 attempt failed (explicit retry); 4 closed; 5 prepared (caller Ack pending).
+    pub fn Status()->int32{return self.State;}
+    pub fn Error()->string{return self.Why;}
+    pub fn NextSequence()->int64{return self.Next;}
+    pub fn PositionUs()->int64{return self.Position;}
+    pub fn CommittedDtsEnd()->int64{return self.CommittedDts;}
+    pub fn CommittedMfhdSequence()->int64{return self.CommittedMfhd;}
+    pub fn ProvisionalSamples()->int32{return self.Count;}
+    pub fn PendingSample()->bool{return self.State==2&&self.Reader.PendingSample();}
+    fn Fail(e:string){self.Reader.Cancel();self.Why=e;self.State=3;}
+    fn Match(l:Hls.SegmentLease)->bool{
+        return l.Ok&&l.Epoch==self.Epoch&&l.Sequence==self.Next&&l.Attempt==self.Attempt&&l.StartUs==self.Position&&l.DurationUs==self.DeclaredUs&&l.DeadlineUs==self.Deadline&&
+            l.Uri==self.Uri&&l.RangeOffset==self.RangeOffset&&l.RangeLength==self.RangeLength&&l.MapUri==self.MapUri&&l.MapOffset==self.MapOffset&&l.MapLength==self.MapLength&&
+            l.DiscontinuitySequence==self.Disc&&l.Discontinuity==self.Discontinuity&&l.InitRequired==self.InitRequired;
+    }
+    // Same selected owner/token cannot mutate its admitted descriptor in HlsCursor.
+    // No fresh detached metadata allocation per input chunk or sample.
+    fn Current(cursor:Hls.Cursor)->bool{return cursor.SelectedIdentity()==self.Identity&&cursor.MatchesLease(self.Epoch,self.Next,self.Attempt);}
+    pub fn Begin(cursor:Hls.Cursor)->bool{
+        if((self.State!=1&&self.State!=3)||cursor.SelectedIdentity()!=self.Identity){return false;}
+        const l=cursor.Lease();
+        if(!l.Ok||l.Epoch!=self.Epoch||l.Sequence!=self.Next||l.StartUs!=self.Position||l.Attempt<1||l.Attempt>32||l.DurationUs<1||l.DurationUs>Limit-self.Position||
+            self.Next==Limit||l.RangeOffset<0||l.RangeLength<17||l.RangeLength>self.MaxRange||l.RangeOffset>Limit-l.RangeLength||l.MapUri==""||l.MapOffset<0||l.MapLength!=self.InitBytes||l.MapOffset>Limit-l.MapLength){return false;}
+        if(self.State==1&&l.Attempt!=1||self.State==3&&(self.Attempt>=32||l.Attempt!=self.Attempt+1)){return false;}
+        if(self.State==3&&(l.Uri!=self.Uri||l.RangeOffset!=self.RangeOffset||l.RangeLength!=self.RangeLength||l.DurationUs!=self.DeclaredUs||l.DeadlineUs!=self.Deadline||l.Discontinuity!=self.Discontinuity||l.InitRequired!=self.InitRequired)){return false;}
+        // Same map, same discontinuity sequence, no implicit changed-track restart.
+        if(self.MapUri!=""){
+            if(l.MapUri!=self.MapUri||l.MapOffset!=self.MapOffset||l.MapLength!=self.MapLength||l.DiscontinuitySequence!=self.Disc){return false;}
+        }
+        if(self.Previous){if(l.Discontinuity||l.InitRequired){return false;}}
+        else if(!l.InitRequired){return false;}
+        const reader=Demux.CreateFmp4SampleDemux(l.RangeLength,self.MaxMeta,self.MaxSamples,self.MaxSample,self.MaxChunk);
+        if(!reader.Ready()){return false;}
+        self.Reader=reader;self.State=2;self.Why="";self.MapUri=l.MapUri;self.MapOffset=l.MapOffset;self.MapLength=l.MapLength;self.Disc=l.DiscontinuitySequence;
+        self.Attempt=l.Attempt;self.Uri=l.Uri;self.RangeOffset=l.RangeOffset;self.RangeLength=l.RangeLength;self.DeclaredUs=l.DurationUs;self.Deadline=l.DeadlineUs;
+        self.Discontinuity=l.Discontinuity;self.InitRequired=l.InitRequired;self.Count=0;self.CandidateEndDts=self.CommittedDts;self.CandidateMfhd= -1;self.SampleEnd= -1;self.Ticks=0;
+        return true;
+    }
+    pub fn Push(cursor:Hls.Cursor,chunk:bytes,offset:int32)->TimelineEvent{
+        if(self.State!=2){return Event(false,"NoAttempt",0,0);}
+        if(!self.Current(cursor)){self.Fail("StaleLease");return Event(false,self.Why,0,0);}
+        const e=self.Reader.Push(chunk,offset);
+        if(!e.Ok){self.Fail(e.Error);return Event(false,self.Why,0,e.Consumed);}
+        return Event(true,"",e.Kind,e.Consumed);
+    }
+    pub fn Take(cursor:Hls.Cursor)->TimelinePacket{
+        if(self.State!=2){return BadPacket("NoAttempt");}
+        if(!self.Current(cursor)){self.Fail("StaleLease");return BadPacket(self.Why);}
+        if(!self.Reader.PendingSample()){return BadPacket("NoSample");}
+        const p=self.Reader.Take();const n=p.Data.Len() as int64;
+        if(!p.Ok||p.TrackId!=self.Track||p.Index!=self.Count||p.Dts<0||p.Pts!=p.Dts||p.Duration<1||p.Dts>Limit-p.Duration||
+            p.Duration>Limit-self.Ticks||p.Offset<0||n<1||p.Offset>self.RangeLength||n>self.RangeLength-p.Offset){self.Fail("SampleClockOrExtent");return BadPacket(self.Why);}
+        if(self.Count==0){
+            if(self.Previous&&(self.CommittedMfhd==4294967295||p.Sequence!=self.CommittedMfhd+1||p.Dts!=self.CommittedDts)){self.Fail("FragmentContinuity");return BadPacket(self.Why);}
+            self.CandidateMfhd=p.Sequence;
+        }else if(p.Sequence!=self.CandidateMfhd||p.Dts!=self.CandidateEndDts||p.Offset!=self.SampleEnd){self.Fail("SampleContinuity");return BadPacket(self.Why);}
+        self.Count+=1;self.CandidateEndDts=p.Dts+p.Duration;self.SampleEnd=p.Offset+n;self.Ticks+=p.Duration;
+        return new TimelinePacket{Ok:true,Error:"",Epoch:self.Epoch,Sequence:self.Next,Attempt:self.Attempt,MfhdSequence:p.Sequence,TrackId:p.TrackId,Timescale:self.Scale,Index:p.Index,Offset:p.Offset,Dts:p.Dts,Pts:p.Pts,Duration:p.Duration,Flags:p.Flags,Sync:p.Sync,Data:p.Data};
+    }
+    // Prepare is read-only to the caller's cursor. The caller must then
+    // explicitly Ack the exact token and CommitPrepared against its receipt.
+    pub fn PrepareFinish(cursor:Hls.Cursor)->bool{
+        if(self.State!=2){return false;}
+        if(!self.Current(cursor)||!self.Match(cursor.Lease())){self.Fail("StaleLease");return false;}
+        if(!self.Reader.Finish()||self.Reader.Offset()!=self.RangeLength||self.Count<1||self.SampleEnd!=self.RangeLength){self.Fail("FragmentFinish");return false;}
+        if(Init.ExactDurationUs(self.Ticks,self.Scale)!=self.DeclaredUs){self.Fail("DeclaredDuration");return false;}
+        self.State=5;return true;
+    }
+    // Read actual sole cursor's concrete last-ack receipt, not a caller-made
+    // token or inferred next sequence. Caller must use same selected owner.
+    // Refusal leaves prepared state intact; caller may abort if Ack failed.
+    pub fn CommitPrepared(cursor:Hls.Cursor)->bool{
+        if(self.State!=5||cursor.SelectedIdentity()!=self.Identity||cursor.CurrentEpoch()!=self.Epoch||(cursor.Status()!=1&&cursor.Status()!=3)){return false;}
+        const r=cursor.LastAck();
+        if(!r.Ok||r.Identity!=self.Identity||r.Epoch!=self.Epoch||r.Sequence!=self.Next||r.Attempt!=self.Attempt||
+            r.NextSequence!=self.Next+1||r.PositionUs!=self.Position+self.DeclaredUs||cursor.NextSequence()!=r.NextSequence||cursor.PositionUs()!=r.PositionUs){return false;}
+        // All extent/clock preflight before receipt; no later failure branch.
+        self.Next=r.NextSequence;self.Position=r.PositionUs;self.CommittedDts=self.CandidateEndDts;self.CommittedMfhd=self.CandidateMfhd;
+        self.Previous=true;self.State=1;self.Why="";self.Attempt=0;self.Count=0;return true;
+    }
+    pub fn Abort(epoch:int64,seq:int64,attempt:int32)->bool{
+        if((self.State!=2&&self.State!=5)||epoch!=self.Epoch||seq!=self.Next||attempt!=self.Attempt){return false;}self.Fail("Aborted");return true;
+    }
+    pub fn Close(){if(self.State!=0&&self.State!=4){self.Reader.Cancel();self.State=4;self.Why="Closed";}}
+}
+pub fn CreateTimeline(rawInit:bytes,cursor:Hls.Cursor,conf:TimelineConfig)->TrackTimeline{
+    const track=Init.ParseFmp4Init(rawInit,conf.MaxInitBytes);
+    const initOk=(cursor.Status()==1||cursor.Status()==2)&&cursor.SelectedIdentity()!=""&&cursor.CurrentEpoch()>0&&cursor.NextSequence()>=0&&cursor.PositionUs()>=0&&track.Ok;
+    const limits=conf.MaxRangeBytes>=17&&conf.MaxRangeBytes<=67108864&&conf.MaxMetadataBytes>=8&&conf.MaxMetadataBytes<=1048576&&(conf.MaxMetadataBytes as int64)<=conf.MaxRangeBytes&&
+        conf.MaxSamples>=1&&conf.MaxSamples<=32768&&conf.MaxSampleBytes>=1&&(conf.MaxSampleBytes as int64)<=conf.MaxRangeBytes&&conf.MaxChunkBytes>=1&&conf.MaxChunkBytes<=1048576;
+    var state:int32=0;var why="TimelineLimitsOrInit";var identity="";if(initOk&&limits){state=1;why="";identity=cursor.SelectedIdentity();}
+    const reader=Demux.CreateFmp4SampleDemux(0,8,1,1,1);
+    return new TrackTimeline{Reader:reader,State:state,Why:why,Identity:identity,Epoch:cursor.CurrentEpoch(),Next:cursor.NextSequence(),Position:cursor.PositionUs(),Track:track.TrackId,Scale:track.Timescale,InitBytes:rawInit.Len() as int64,MaxRange:conf.MaxRangeBytes,MaxMeta:conf.MaxMetadataBytes,MaxSamples:conf.MaxSamples,MaxSample:conf.MaxSampleBytes,MaxChunk:conf.MaxChunkBytes,
+        Previous:false,CommittedDts:-1,CommittedMfhd:-1,Disc:0,MapUri:"",MapOffset:-1,MapLength:0,Attempt:0,Uri:"",RangeOffset:-1,RangeLength:0,DeclaredUs:0,Deadline:0,Discontinuity:false,InitRequired:false,Count:0,CandidateEndDts:-1,CandidateMfhd:-1,SampleEnd:-1,Ticks:0};
+}

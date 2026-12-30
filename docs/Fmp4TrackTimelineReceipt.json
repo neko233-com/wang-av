@@ -1,0 +1,179 @@
+{
+  "compilerSha256": "da1e03b7ec26f5a51114ba8cb23aaad987791f16a361fcdc2c4cd2a0422f9f9b",
+  "cwang": 0,
+  "format": "wang-av-fmp4-track-timeline/1",
+  "initialStrictRefusal": "E_VAR_SIGNATURE: var parameters are not supported in methods; zero tests",
+  "initialStrictRefusalSha256": "d1e89565d3a49b207fdd954ad798eaf27c662eaa774af707cc16cedbaadcdbf2",
+  "package": {
+    "records": [
+      {
+        "exit": 0,
+        "name": "locked",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_sha256": "ee3d6e08f482ac51dd9f1ad62b19546d99c2084a11ecadfae988a767733ef7f9"
+      },
+      {
+        "exit": 0,
+        "name": "strict",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_sha256": "589c675d8a6c19339b5e93a34a2c833947e346ea5fe76d51ee0dc429de90f432"
+      },
+      {
+        "exit": 0,
+        "name": "source",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_sha256": "f8ccc6602b0cb45ae721ad9598ea74ebfaf8e4acb83df77bffb68263bdc099b4"
+      },
+      {
+        "exit": 0,
+        "name": "wbc",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_sha256": "5bdb678fb536013328a2be2dbfc8e4788b7dd28c0da659cf1602ac3fbb3624fb"
+      },
+      {
+        "exit": 0,
+        "name": "native",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_sha256": "fac78656eadb653e0ef5cfc2756294e877d295c72eda3576c43b96650c96bc6c"
+      }
+    ],
+    "source": {
+      "scripts/make-fmp4-timeline-fixtures.py": "8788a59e53ef8b83f626a1ce7999e94e2fb464b165d213c9340f53ae4c6622b7",
+      "scripts/verify-fmp4-timeline.py": "75b4ab7b82699b511824434aa8f378d641e3724b92cca808f32a8544b73c07e8",
+      "src/Av.wang": "e26d0d371b1faf1ed88bf7496b95b578496c01331d4cae754f8639c56ed17d47",
+      "src/Fmp4Fragment.wang": "66dc00e613b7f0eaa1d03986b3d12aaa205ead2d5a92d35ccd905369591b38a3",
+      "src/Fmp4Init.wang": "fbf32c7ebf9f9b9bc7d9d51e20cc2fd980377d0a87741ab745beebcba5922dc4",
+      "src/Fmp4SampleDemux.wang": "482ee4d37df1c8d07303743267d903428db9bbe71f743c0db8723393b8ebf635",
+      "src/Fmp4TrackTimeline.wang": "5f044dfb7851bac625d365902279f19b3c8540764c1ce75ccb893aa2680b021c",
+      "src/Hls.wang": "e03ea950545646ccd104fece6cf8824b3cbcff228fb48a302056a58eed666a4a",
+      "src/HlsCursor.wang": "4cf66dfb6d95a698999a4cef1a8f803623d7726164d82891e1ad0f882962f7fd",
+      "src/IsoBmffStream.wang": "bafc93a50a54b453b8b9f5c3bdf3e90f47a5fffdd8f063e42799444270deacc8",
+      "tests/Fmp4Fragment.test.wang": "345a758920dea1c3c94e38322e4d1f696187433f0937a1087529a7dd98854522",
+      "tests/Fmp4Init.test.wang": "cb1304fc61909c43d528b3bffb1d9c14c2d1d526de3d2a57e297a099640fb7d5",
+      "tests/Fmp4SampleDemux.test.wang": "c1752b14e34337b42b75eb0065842038cc6436b6c6fc95e82e13ed77981c39cc",
+      "tests/Fmp4TrackTimeline.test.wang": "71fadcc4654f103691c5bcf389ecb8cb55a18dd237a5a15c0bc79ffd4cd70e12",
+      "tests/Hls.test.wang": "c98281086b108a17a96ca05c9c354939a364c97fc3e87d0826f4d4a4c9948cf6",
+      "tests/HlsCursor.test.wang": "7acd92d8fc84480f13c75abe5f377b577a65a6b7ff59fdaeb813934fbb529352",
+      "tests/IsoBmffStream.test.wang": "c5208f74c6016d8ff14029d709134d5dddf420d5a2752456b5d8c7701f6cc4f0",
+      "wang-toolchain.toml": "393ee1301547e9c5fb952f9daa9531eef91db7ae57c2796e5238b7bf45282af3",
+      "wang.lock": "0da12978087afbd45e8fc0f8529f185ad44c7ba92269c37048cfe557e7ad6bda",
+      "wang.toml": "33be6ef71cde445b05740ff1f5ee1398815609fb5ce8080c59b31da81e59dc36"
+    },
+    "strict": {
+      "diagnostics": [],
+      "format": "wang-check/1",
+      "functions": 467,
+      "modules": 24,
+      "ok": true,
+      "ownership": "strict"
+    }
+  },
+  "scope": "development pure sequential same-init HLS fMP4 track clock, provisional detached data and caller sole Ack + concrete receipt commit; no codec/network/reorder/cross-owner atomicity",
+  "standalone": {
+    "actual": {
+      "assetSha256": "bc2e703848da370f1a2be3ba5384e5b8994d8e7788b62fcb22f935d201acb52a",
+      "elementarySha256": "d644d982bb77d2888ae425786bc268e954f8e8393084a191e42a71c0e356946e",
+      "initSha256": "d7bc6aa67c9e7cc9acd6766883f74e243cd7e3533633b84abb3340ef698bb16e",
+      "output": [
+        "42,1,1,0,120,0,8192,321,5622f0bd087d809b3288864384edb1823fd21af751bff7fa754b66bacfa3b927;42,1,1,1,441,8192,8192,217,cbd25c9470ef08ca87f65bb51619e7edd8b14903498bd613bd889f86af6eab9c;",
+        "43,2,2,0,120,16384,8192,342,4bdf00b58206c2f5932c7757513f2aa57792ddcb3193515355f44690e35b5cad;43,2,2,1,462,24576,8192,95,ca94def941f56520943a0a597957611c11f45b6ef3cc0924e5ec23e55aacd36a;",
+        "complete,44,2000000,32768,2"
+      ],
+      "scope": "developer-only exact synthetic MPEG4 Part2 opaque consecutive fragments, actual track sample clock and sole HLS cursor ack after Finish, provisional second fragment discarded then fresh retry; no codec/reorder/network/device claim",
+      "segments": [
+        {
+          "bytes": 658,
+          "mfhd": 1,
+          "offset": 839,
+          "packetRows": [
+            "42,1,1,0,120,0,8192,321,5622f0bd087d809b3288864384edb1823fd21af751bff7fa754b66bacfa3b927;",
+            "42,1,1,1,441,8192,8192,217,cbd25c9470ef08ca87f65bb51619e7edd8b14903498bd613bd889f86af6eab9c;"
+          ],
+          "sha256": "f0ed803f10e0baff0ee79fd20615511e8e1358825aa9babda89112635f371730"
+        },
+        {
+          "bytes": 557,
+          "mfhd": 2,
+          "offset": 1497,
+          "packetRows": [
+            "43,2,2,0,120,16384,8192,342,4bdf00b58206c2f5932c7757513f2aa57792ddcb3193515355f44690e35b5cad;",
+            "43,2,2,1,462,24576,8192,95,ca94def941f56520943a0a597957611c11f45b6ef3cc0924e5ec23e55aacd36a;"
+          ],
+          "sha256": "649e1511cefdf3ea71ee728ac0413c41f1a2cde82c9bc6b7d21d84ad3709a02e"
+        }
+      ],
+      "source": {
+        "Fmp4Fragment.wang": "66dc00e613b7f0eaa1d03986b3d12aaa205ead2d5a92d35ccd905369591b38a3",
+        "Fmp4Init.wang": "fbf32c7ebf9f9b9bc7d9d51e20cc2fd980377d0a87741ab745beebcba5922dc4",
+        "Fmp4SampleDemux.wang": "482ee4d37df1c8d07303743267d903428db9bbe71f743c0db8723393b8ebf635",
+        "Fmp4TrackTimeline.wang": "5f044dfb7851bac625d365902279f19b3c8540764c1ce75ccb893aa2680b021c",
+        "Hls.wang": "e03ea950545646ccd104fece6cf8824b3cbcff228fb48a302056a58eed666a4a",
+        "HlsCursor.wang": "4cf66dfb6d95a698999a4cef1a8f803623d7726164d82891e1ad0f882962f7fd",
+        "IsoBmffStream.wang": "bafc93a50a54b453b8b9f5c3bdf3e90f47a5fffdd8f063e42799444270deacc8"
+      },
+      "sourceNativeIdentical": true,
+      "strict": {
+        "diagnostics": [],
+        "format": "wang-check/1",
+        "functions": 181,
+        "modules": 9,
+        "ok": true,
+        "ownership": "strict"
+      },
+      "timescale": 16384,
+      "track": 1
+    },
+    "records": [
+      {
+        "exit": 0,
+        "name": "strict",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_sha256": "fab5bc60a8f950630d1017279afca772265d5f0720f6c24b5b3a8e0a96a9133d"
+      },
+      {
+        "exit": 0,
+        "name": "source",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_sha256": "646993d4e6ea2631c4b8eef70e3cbb2a91845bc7cbf1f78f7c2f5b6a627450af"
+      },
+      {
+        "exit": 0,
+        "name": "wbc",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_sha256": "d0186b124f528b7c5857aa73976d660c7eb628eae124339aef1eeb45a24b64cb"
+      },
+      {
+        "exit": 0,
+        "name": "native",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_sha256": "2901fd54fb49ba8b4f19f8ba47dbcfe53624ec928e3559b5c6766c5acb326d44"
+      },
+      {
+        "exit": 0,
+        "name": "independent",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_sha256": "d9de1f400893d05277eade37122e74c4e59f2ac39dd7aac39be418f2e6f5eaf7"
+      }
+    ],
+    "source": {
+      "MakeTimelineFixtures.py": "a0c5407c0ad50880e1671b8e616dc61757fd9a48c4f9ea918e008bba8fb6d346",
+      "VerifyTimeline.py": "75b4ab7b82699b511824434aa8f378d641e3724b92cca808f32a8544b73c07e8",
+      "src/Fmp4Fragment.wang": "66dc00e613b7f0eaa1d03986b3d12aaa205ead2d5a92d35ccd905369591b38a3",
+      "src/Fmp4Init.wang": "fbf32c7ebf9f9b9bc7d9d51e20cc2fd980377d0a87741ab745beebcba5922dc4",
+      "src/Fmp4SampleDemux.wang": "482ee4d37df1c8d07303743267d903428db9bbe71f743c0db8723393b8ebf635",
+      "src/Fmp4TrackTimeline.wang": "5f044dfb7851bac625d365902279f19b3c8540764c1ce75ccb893aa2680b021c",
+      "src/Hls.wang": "e03ea950545646ccd104fece6cf8824b3cbcff228fb48a302056a58eed666a4a",
+      "src/HlsCursor.wang": "4cf66dfb6d95a698999a4cef1a8f803623d7726164d82891e1ad0f882962f7fd",
+      "src/IsoBmffStream.wang": "bafc93a50a54b453b8b9f5c3bdf3e90f47a5fffdd8f063e42799444270deacc8",
+      "tests/Fmp4TrackTimeline.test.wang": "7ac3b718e96894653b5a1e51c969a34e713be3488cc1370cacc384e9baf4b98a"
+    },
+    "strict": {
+      "diagnostics": [],
+      "format": "wang-check/1",
+      "functions": 194,
+      "modules": 9,
+      "ok": true,
+      "ownership": "strict"
+    }
+  }
+}

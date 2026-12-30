@@ -154,3 +154,7 @@ VP9/AV1/帧间编码，不验证全部熵编码。调用方必须提供真实压
 ### 开发源码：单轨 fMP4 初始化元数据
 
 [ParseFmp4Init 与 ExactFmp4DurationUs](docs/Fmp4Init.md) 仅处理有界、单轨、自包含、空样本表的 init 元数据，提取明确声明的 timescale、track/样本条目标识及无舍入整数微秒时长。受影响13项三种模式实际通过，独立真实 HLS 合成视频 map→两样本 tick→1s，另验证静音 AAC init 元数据（非编解码）。不宣称通用 moov、解码、DRM；稳定 AV0.8 不变。
+
+### 开发源码：同一 init 的 HLS fMP4 顺序轨道时钟
+
+[CreateFmp4TrackTimeline](docs/Fmp4TrackTimeline.md) 复用唯一 init 与增量片段解析，精确清单 map、字节范围、序号/attempt，同轨 DTS==PTS，精确整型微秒时长。PrepareFinish 只验证；调用方显式唯一 Ack，检查实际 LastAck 回执后 CommitPrepared。失败前缀必须丢弃、不得推断进度，不宣称跨 owner 原子事务。受影响24项三种模式实际通过，独立真实连续两片合成不透明 fMP4 且第二片重试，精确2秒。不代表网络、编解码、重排、DRM 或通用播放，稳定 AV0.8 不变。
