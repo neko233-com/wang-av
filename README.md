@@ -205,3 +205,7 @@ Stable [v0.10.0](https://github.com/neko233-com/wang-av/releases/tag/v0.10.0) ex
 ## Selected HLS independent TS segment owner (development after AV0.10)
 
 `Av.CreateHlsTsSegment` binds explicit selected URI/range/epoch/sequence/attempt and actual bounded aligned body extent; new strict TS reader per independent segment, no EXT-X-MAP, one provisional tagged metadata or detached PES span, explicit `PrepareFinish`, sole caller cursor Ack and concrete LastAck `CommitPrepared`. Raw packet timing only, playlist EXTINF clock not media-duration validation; failed prefix discard/exact retry, no cross-segment CC/PTS/codec, transport, ES assembly or cross-owner atomicity. Actual standalone4×3 and package affected14×3 (42), prior stable0.10 unchanged. [Scope](docs/HlsTsSegment.md).
+
+### Strict raw AAC-LC framing (development)
+
+`Av.ParseAacLcConfig` and `Av.NewAacLcAdtsReader` add exact two-byte AAC-LC ASC, indexed 44.1/48 kHz mono/stereo, GA flags0, MPEG-4 no-CRC single-block ADTS and bounded one pending detached opaque access unit. Exact 1024 sample clock; no resync, PCM codec, transport or broadcast. Shared legacy rate/header authority preserves broader hex escaped/explicit ASC and multiblock semantics. Actual standalone4×3 and affected legacy6+strict5 each3; stable AV0.10 unchanged. [Scope and receipts](docs/AacLcFraming.md).

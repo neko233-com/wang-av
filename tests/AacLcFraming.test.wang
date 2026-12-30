@@ -1,0 +1,84 @@
+import "../src/Av.wang" as A;
+import Binary;
+fn Config(hex:string,index:int32,rate:int32,ch:int32){const raw=Crypto.HexDecodeBytes(hex);const c=A.ParseAacLcConfig(raw);Assert(c.Ok&&c.ObjectType==2&&c.SampleIndex==index&&c.SampleRate==rate&&c.Channels==ch&&c.SamplesPerAccessUnit==1024);raw[0]=0;AssertEq(Crypto.HexEncode(c.Data),hex);}
+fn Stream(config:string,wire:string,p1:string,p2:string,rate:int32,ch:int32,split:int32){
+ const raw=Crypto.HexDecodeBytes(wire);const r=A.NewAacLcAdtsReader(Crypto.HexDecodeBytes(config),32,split,raw.Len() as int64,2);Assert(r.Ready());var pos:int32=0;var units:int32=0;
+ while(pos<raw.Len()){
+  var end=pos+split;if(end>raw.Len()){end=raw.Len();}const chunk=raw.Slice(pos,end);var off:int32=0;
+  while(off<chunk.Len()){
+   const e=r.Push(chunk,off);Assert(e.Ok&&e.Consumed>0&&e.Consumed<=chunk.Len()-off);off+=e.Consumed;
+   if(e.Kind==1){Assert(r.HasPending());const paused=r.Push(chunk,off);Assert(paused.Ok&&paused.Kind==1&&paused.Consumed==0);const a=r.Take();Assert(a.Ok&&a.Index==units&&a.StartSample==units as int64*1024&&a.Samples==1024&&a.SampleRate==rate&&a.Channels==ch);if(units==0){AssertEq(a.ByteOffset,0);AssertEq(a.FrameLength,11);AssertEq(Crypto.HexEncode(a.Data),p1);}else{AssertEq(units,1);AssertEq(a.ByteOffset,11);AssertEq(a.FrameLength,10);AssertEq(Crypto.HexEncode(a.Data),p2);}Assert(!r.Take().Ok);units+=1;}
+  }
+  pos=end;
+ }
+ AssertEq(units,2);AssertEq(r.Offset(),raw.Len());AssertEq(r.Frames(),2);AssertEq(r.Samples(),2048);Assert(r.Finish()&&r.Finished()&&!r.Ready());Assert(r.Finish());Assert(!r.Push(Bytes.New(0),0).Ok&&!r.Take().Ok&&!r.Cancel());
+}
+fn Reject(hex:string,error:string){const r=A.NewAacLcAdtsReader(Crypto.HexDecodeBytes("1188"),10,32,100,2);Assert(r.Ready());const e=r.Push(Crypto.HexDecodeBytes(hex),0);Assert(!e.Ok&&e.Consumed==7);AssertEq(e.Error,error);AssertEq(r.Error(),error);Assert(!r.HasPending()&&!r.Take().Ok);AssertEq(r.Frames(),0);Assert(!r.Finish()&&!r.Ready());}
+@Test fn ExactAscAndRawProfileRefusals(){
+ Config("1188",3,48000,1);
+ Config("1190",3,48000,2);
+ Config("1208",4,44100,1);
+ Config("1210",4,44100,2);
+ Assert(!A.ParseAacLcConfig(Bytes.New(0)).Ok);Assert(!A.ParseAacLcConfig(Crypto.HexDecodeBytes("11")).Ok);Assert(!A.ParseAacLcConfig(Crypto.HexDecodeBytes("118800")).Ok);Assert(!A.ParseAacLcConfig(Crypto.HexDecodeBytes("0988")).Ok);Assert(!A.ParseAacLcConfig(Crypto.HexDecodeBytes("1388")).Ok);Assert(!A.ParseAacLcConfig(Crypto.HexDecodeBytes("1180")).Ok);Assert(!A.ParseAacLcConfig(Crypto.HexDecodeBytes("1198")).Ok);Assert(!A.ParseAacLcConfig(Crypto.HexDecodeBytes("1189")).Ok);Assert(!A.ParseAacLcConfig(Crypto.HexDecodeBytes("118a")).Ok);Assert(!A.ParseAacLcConfig(Crypto.HexDecodeBytes("118c")).Ok);
+ Reject("fff94c40011ffc","HeaderProfile");
+ Reject("fff34c40011ffc","HeaderProfile");
+ Reject("fff04c40011ffc","HeaderProfile");
+ Reject("fff10c40011ffc","HeaderProfile");
+ Reject("fff15040011ffc","HeaderProfile");
+ Reject("fff17c40011ffc","HeaderProfile");
+ Reject("fff14c00011ffc","HeaderProfile");
+ Reject("fff14c80011ffc","HeaderProfile");
+ Reject("fff14c40011ffd","HeaderProfile");
+ Reject("fff14c4000fffc","FrameExtent");
+ Reject("fff14c40017ffc","FrameExtent");
+ Reject("00f14c40011ffc","HeaderProfile");
+}
+@Test fn IndependentAllProfilesFragmentedAndCombined(){
+ Stream("1188","fff14c40017ffc000301fffff14c40015ffcaa5501","000301ff","aa5501",48000,1,1);
+ Stream("1188","fff14c40017ffc000301fffff14c40015ffcaa5501","000301ff","aa5501",48000,1,6);
+ Stream("1188","fff14c40017ffc000301fffff14c40015ffcaa5501","000301ff","aa5501",48000,1,7);
+ Stream("1188","fff14c40017ffc000301fffff14c40015ffcaa5501","000301ff","aa5501",48000,1,8);
+ Stream("1188","fff14c40017ffc000301fffff14c40015ffcaa5501","000301ff","aa5501",48000,1,11);
+ Stream("1188","fff14c40017ffc000301fffff14c40015ffcaa5501","000301ff","aa5501",48000,1,21);
+ Stream("1190","fff14c80017ffc000302fffff14c80015ffcaa5502","000302ff","aa5502",48000,2,1);
+ Stream("1190","fff14c80017ffc000302fffff14c80015ffcaa5502","000302ff","aa5502",48000,2,6);
+ Stream("1190","fff14c80017ffc000302fffff14c80015ffcaa5502","000302ff","aa5502",48000,2,7);
+ Stream("1190","fff14c80017ffc000302fffff14c80015ffcaa5502","000302ff","aa5502",48000,2,8);
+ Stream("1190","fff14c80017ffc000302fffff14c80015ffcaa5502","000302ff","aa5502",48000,2,11);
+ Stream("1190","fff14c80017ffc000302fffff14c80015ffcaa5502","000302ff","aa5502",48000,2,21);
+ Stream("1208","fff15040017ffc000401fffff15040015ffcaa5501","000401ff","aa5501",44100,1,1);
+ Stream("1208","fff15040017ffc000401fffff15040015ffcaa5501","000401ff","aa5501",44100,1,6);
+ Stream("1208","fff15040017ffc000401fffff15040015ffcaa5501","000401ff","aa5501",44100,1,7);
+ Stream("1208","fff15040017ffc000401fffff15040015ffcaa5501","000401ff","aa5501",44100,1,8);
+ Stream("1208","fff15040017ffc000401fffff15040015ffcaa5501","000401ff","aa5501",44100,1,11);
+ Stream("1208","fff15040017ffc000401fffff15040015ffcaa5501","000401ff","aa5501",44100,1,21);
+ Stream("1210","fff15080017ffc000402fffff15080015ffcaa5502","000402ff","aa5502",44100,2,1);
+ Stream("1210","fff15080017ffc000402fffff15080015ffcaa5502","000402ff","aa5502",44100,2,6);
+ Stream("1210","fff15080017ffc000402fffff15080015ffcaa5502","000402ff","aa5502",44100,2,7);
+ Stream("1210","fff15080017ffc000402fffff15080015ffcaa5502","000402ff","aa5502",44100,2,8);
+ Stream("1210","fff15080017ffc000402fffff15080015ffcaa5502","000402ff","aa5502",44100,2,11);
+ Stream("1210","fff15080017ffc000402fffff15080015ffcaa5502","000402ff","aa5502",44100,2,21);
+}
+@Test fn DetachMaxFrameAndExactBudget(){
+ const raw=Crypto.HexDecodeBytes("fff14c40017ffc000301fffff14c40015ffcaa5501");const r=A.NewAacLcAdtsReader(Crypto.HexDecodeBytes("1188"),32,32,21,2);Assert(r.Push(raw,0).Consumed==7);Assert(r.Push(raw,7).Kind==1);const a=r.Take();Assert(a.Ok&&a.Index==0);Assert(r.Push(raw,11).Consumed==7);Assert(r.Push(raw,18).Kind==1);const b=r.Take();Assert(b.Ok&&b.Index==1);raw[7]=99;AssertEq(Crypto.HexEncode(a.Data),"000301ff");AssertEq(Crypto.HexEncode(b.Data),"aa5501");Assert(r.Finish());
+ const big=Bytes.New(8191);const header=Crypto.HexDecodeBytes("fff14c43fffffc");Assert(Binary.copy(big,0,header,0,7));const cap=A.NewAacLcAdtsReader(Crypto.HexDecodeBytes("1188"),8191,8191,8191,1);Assert(cap.Push(big,0).Consumed==7);const e=cap.Push(big,7);Assert(e.Ok&&e.Kind==1&&e.Consumed==8184);const got=cap.Take();Assert(got.Ok&&got.FrameLength==8191&&got.Data.Len()==8184);AssertEq(Crypto.Sha256Hex(Crypto.HexEncode(got.Data)),"46320d3181f7095d77f31e79c87ba0f20a79b9322791a72695d5f81c5c4803df");Assert(cap.Finish());
+ const limited=A.NewAacLcAdtsReader(Crypto.HexDecodeBytes("1188"),32,32,21,1);Assert(limited.Push(raw,0).Consumed==7);Assert(limited.Push(raw,7).Kind==1);Assert(limited.Take().Ok);const x=limited.Push(raw,11);Assert(!x.Ok&&x.Error=="StreamLimit"&&x.Consumed==0);AssertEq(limited.Frames(),1);AssertEq(limited.Offset(),11);
+ const total=A.NewAacLcAdtsReader(Crypto.HexDecodeBytes("1188"),32,32,8,2);const too=total.Push(raw,0);Assert(!too.Ok&&too.Consumed==0);AssertEq(total.Offset(),0);
+}
+@Test fn TerminalTruncatePendingAndCancel(){
+ const raw=Crypto.HexDecodeBytes("fff14c40017ffc000301fffff14c40015ffcaa5501");const asc=Crypto.HexDecodeBytes("1188");Assert(!A.NewAacLcAdtsReader(Bytes.New(0),32,32,21,2).Ready());Assert(!A.NewAacLcAdtsReader(asc,8192,32,21,2).Ready());Assert(!A.NewAacLcAdtsReader(asc,32,0,21,2).Ready());Assert(!A.NewAacLcAdtsReader(asc,32,32,7,2).Ready());Assert(!A.NewAacLcAdtsReader(asc,32,32,21,0).Ready());
+ const empty=A.NewAacLcAdtsReader(asc,32,32,21,2);Assert(empty.Push(Bytes.New(0),0).Ok);Assert(!empty.Finish());AssertEq(empty.Error(),"TruncatedOrUndrained");
+ const short=A.NewAacLcAdtsReader(asc,32,32,21,2);Assert(short.Push(raw.Slice(0,6),0).Ok);Assert(!short.Finish()&&!short.Take().Ok);
+ const body=A.NewAacLcAdtsReader(asc,32,32,21,2);Assert(body.Push(raw,0).Consumed==7);Assert(body.Push(raw.Slice(7,10),0).Ok);Assert(!body.Finish()&&!body.Take().Ok);
+ const pending=A.NewAacLcAdtsReader(asc,32,32,21,2);Assert(pending.Push(raw,0).Consumed==7);Assert(pending.Push(raw,7).Kind==1);Assert(!pending.Finish()&&!pending.Take().Ok);
+ const cancelled=A.NewAacLcAdtsReader(asc,32,32,21,2);Assert(cancelled.Push(raw,0).Consumed==7);Assert(cancelled.Push(raw,7).Kind==1);Assert(cancelled.Cancel()&&!cancelled.Take().Ok);Assert(!cancelled.Push(raw,11).Ok);
+ const chunk=A.NewAacLcAdtsReader(asc,32,2,21,2);Assert(!chunk.Push(raw,0).Ok&&chunk.Error()=="ChunkLimit");
+ const frame=A.NewAacLcAdtsReader(asc,32,32,8,2);const e=frame.Push(raw.Slice(0,7),0);Assert(!e.Ok&&e.Error=="FrameExtent"&&e.Consumed==7);
+}
+
+@Test fn LegacyEscapedExplicitAndMultiBlockStayBroader(){
+ const escaped=A.ParseAudioSpecificConfig("f84640");Assert(escaped.Ok&&escaped.ObjectType==34&&escaped.SampleRate==48000&&escaped.Channels==2);
+ const explicit=A.ParseAudioSpecificConfig("17805dc008");Assert(explicit.Ok&&explicit.ObjectType==2&&explicit.SampleRate==48000&&explicit.Channels==1);
+ const old=A.ParseAdts("fff14c80037f01000102030405060708090a0b0c0d0e0f10111213",0);Assert(old.Ok&&old.RawBlocks==1&&old.Samples==2048&&old.FrameLength==27);
+ Assert(!A.ParseAacLcConfig(Crypto.HexDecodeBytes("f84640")).Ok&&!A.ParseAacLcConfig(Crypto.HexDecodeBytes("17805dc008")).Ok);
+}

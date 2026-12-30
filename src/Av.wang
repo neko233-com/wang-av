@@ -1,3 +1,4 @@
+import "AacFraming.wang" as AacCodec;
 // wang-av — audio/video container primitives over hex byte windows, built on wang-bytes.
 // WAV: 16-bit PCM RIFF writer + header parser. MP4: ISO BMFF box listing + mvhd duration.
 
@@ -206,22 +207,7 @@ pub class AudioConfig {
     BitRateHint: int32;
 }
 
-pub fn AacSampleRate(index: int32) -> int32 {
-    if (index == 0) { return 96000; }
-    if (index == 1) { return 88200; }
-    if (index == 2) { return 64000; }
-    if (index == 3) { return 48000; }
-    if (index == 4) { return 44100; }
-    if (index == 5) { return 32000; }
-    if (index == 6) { return 24000; }
-    if (index == 7) { return 22050; }
-    if (index == 8) { return 16000; }
-    if (index == 9) { return 12000; }
-    if (index == 10) { return 11025; }
-    if (index == 11) { return 8000; }
-    if (index == 12) { return 7350; }
-    return 0;
-}
+pub fn AacSampleRate(index: int32) -> int32 { return AacCodec.SampleRate(index); }
 
 // Parse one ADTS frame at bytePos. Sync is 12 bits (0xFFF); header is 7 or 9 bytes.
 pub fn ParseAdts(hex: string, bytePos: int32) -> AdtsInfo {
@@ -231,27 +217,24 @@ pub fn ParseAdts(hex: string, bytePos: int32) -> AdtsInfo {
     }
     const b0: int64 = ByteCodec.ByteAt(hex, bytePos as int64);
     const b1: int64 = ByteCodec.ByteAt(hex, (bytePos + 1) as int64);
-    if (b0 != 255 || b1 / 16 != 15) {
-        return new AdtsInfo { Ok: false, Error: "bad_sync", Profile: 0, SampleRate: 0, Channels: 0, FrameLength: 0, HeaderLength: 0, RawBlocks: 0, Samples: 0, Pos: bytePos, Next: bytePos };
-    }
-    const layer: int64 = (b1 / 2) % 4;
-    if (layer != 0) {
-        return new AdtsInfo { Ok: false, Error: "bad_layer", Profile: 0, SampleRate: 0, Channels: 0, FrameLength: 0, HeaderLength: 0, RawBlocks: 0, Samples: 0, Pos: bytePos, Next: bytePos };
-    }
     const b2: int64 = ByteCodec.ByteAt(hex, (bytePos + 2) as int64);
     const b3: int64 = ByteCodec.ByteAt(hex, (bytePos + 3) as int64);
     const b4: int64 = ByteCodec.ByteAt(hex, (bytePos + 4) as int64);
     const b5: int64 = ByteCodec.ByteAt(hex, (bytePos + 5) as int64);
     const b6: int64 = ByteCodec.ByteAt(hex, (bytePos + 6) as int64);
-    const protectionAbsent: int64 = b1 % 2;
-    const profile: int32 = ((b2 / 64) % 4) as int32;
-    const srIndex: int32 = ((b2 / 4) % 16) as int32;
-    const channels: int32 = ((b2 % 4) * 2 + b3 / 64) as int32;
-    const frameLength: int32 = (((b3 % 4) * 256 + b4) * 8 + b5 / 32) as int32;
-    const rawBlocks: int32 = (b6 % 4) as int32;
-    var headerLength: int32 = 7;
-    if (protectionAbsent == 0) { headerLength = 9; }
-    const sampleRate: int32 = AacSampleRate(srIndex);
+    const fields = AacCodec.DecodeAdtsFields(b0,b1,b2,b3,b4,b5,b6);
+    if (!fields.Sync) {
+        return new AdtsInfo { Ok: false, Error: "bad_sync", Profile: 0, SampleRate: 0, Channels: 0, FrameLength: 0, HeaderLength: 0, RawBlocks: 0, Samples: 0, Pos: bytePos, Next: bytePos };
+    }
+    if (fields.Layer != 0) {
+        return new AdtsInfo { Ok: false, Error: "bad_layer", Profile: 0, SampleRate: 0, Channels: 0, FrameLength: 0, HeaderLength: 0, RawBlocks: 0, Samples: 0, Pos: bytePos, Next: bytePos };
+    }
+    const profile: int32 = fields.Profile - 1;
+    const channels: int32 = fields.Channels;
+    const frameLength: int32 = fields.FrameLength;
+    const rawBlocks: int32 = fields.RawBlocks;
+    const headerLength: int32 = fields.HeaderLength;
+    const sampleRate: int32 = fields.SampleRate;
     if (sampleRate == 0 || frameLength < headerLength || bytePos + frameLength > total) {
         return new AdtsInfo { Ok: false, Error: "invalid_frame", Profile: profile + 1, SampleRate: sampleRate, Channels: channels, FrameLength: frameLength, HeaderLength: headerLength, RawBlocks: rawBlocks, Samples: 0, Pos: bytePos, Next: bytePos };
     }
@@ -315,6 +298,17 @@ fn MsbUe(hex: string, bitPos: BitCursor) -> int32 {
 pub fn ParseAudioSpecificConfig(hex: string) -> AudioConfig {
     const h: string = hex.ToLower();
     if (h.Len() < 4) { return new AudioConfig { Ok: false, Error: "truncated", ObjectType: 0, SampleRate: 0, Channels: 0, BitRateHint: 0 }; }
+    // Fixed non-escaped ASC fields share the raw prefix authority.
+    // The existing broader escaped/explicit-rate metadata path stays exact.
+    const b0 = ByteCodec.ByteAt(h,0);
+    const b1 = ByteCodec.ByteAt(h,1);
+    if(b0>=0&&b0<=255&&b1>=0&&b1<=255){
+        const prefix=AacCodec.DecodeAscPrefix(b0,b1);
+        if(prefix.ObjectType!=31&&prefix.SampleIndex!=15){
+            const rate=AacSampleRate(prefix.SampleIndex);
+            return new AudioConfig { Ok: prefix.ObjectType > 0 && rate > 0, Error: "", ObjectType: prefix.ObjectType, SampleRate: rate, Channels: prefix.Channels, BitRateHint: prefix.Channels };
+        }
+    }
     const bp = new BitCursor { Position: 0 };
     var aot: int32 = MsbBits(h, bp, 5);
     if (aot == 31) { aot = 32 + MsbBits(h, bp, 6); }
@@ -893,3 +887,7 @@ pub fn CreateMpegTsReader(maxPackets:int32,maxChunk:int32)->MpegTs.Reader{return
 
 // Independent finite TS body bound to one selected HLS lease; caller owns Ack.
 pub fn CreateHlsTsSegment(cursor:HlsCursor.Cursor,maxSegmentBytes:int64,maxChunkBytes:int32)->HlsTsSegment.SegmentOwner{return HlsTsSegment.CreateSegment(cursor,maxSegmentBytes,maxChunkBytes);}
+
+// Strict raw AAC-LC metadata and detached opaque ADTS access units.
+pub fn ParseAacLcConfig(raw:bytes)->AacCodec.AacLcConfig{return AacCodec.ParseAacLcConfig(raw);}
+pub fn NewAacLcAdtsReader(asc:bytes,maxFrameBytes:int32,maxChunkBytes:int32,maxTotalBytes:int64,maxFrames:int32)->AacCodec.AacLcAdtsReader{return AacCodec.NewAacLcAdtsReader(asc,maxFrameBytes,maxChunkBytes,maxTotalBytes,maxFrames);}

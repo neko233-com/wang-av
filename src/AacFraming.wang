@@ -1,0 +1,83 @@
+// Shared scalar AAC framing authority. Strict raw profile is intentionally
+// only MPEG-4 AAC-LC 44.1/48kHz mono/stereo, 1024 samples per one raw block.
+// No raw AAC syntax/PCM codec, CRC verification, resync or transport.
+pub fn SampleRate(index:int32)->int32{
+ if(index==0){return 96000;}if(index==1){return 88200;}if(index==2){return 64000;}if(index==3){return 48000;}
+ if(index==4){return 44100;}if(index==5){return 32000;}if(index==6){return 24000;}if(index==7){return 22050;}
+ if(index==8){return 16000;}if(index==9){return 12000;}if(index==10){return 11025;}if(index==11){return 8000;}if(index==12){return 7350;}return 0;
+}
+pub class AdtsFields{
+ Sync:bool;Layer:int32;MpegId:int32;ProtectionAbsent:bool;Profile:int32;SampleIndex:int32;SampleRate:int32;Channels:int32;FrameLength:int32;HeaderLength:int32;RawBlocks:int32;
+}
+// Shared extraction retains the existing hex metadata API's arithmetic.
+pub fn DecodeAdtsFields(b0:int64,b1:int64,b2:int64,b3:int64,b4:int64,b5:int64,b6:int64)->AdtsFields{
+ const profile=((b2/64)%4) as int32;const index=((b2/4)%16) as int32;
+ const ch=((b2%4)*2+b3/64) as int32;const length=(((b3%4)*256+b4)*8+b5/32) as int32;
+ var header:int32=7;if(b1%2==0){header=9;}
+ return new AdtsFields{Sync:b0==255&&b1/16==15,Layer:((b1/2)%4) as int32,MpegId:((b1/8)%2) as int32,ProtectionAbsent:b1%2==1,Profile:profile+1,SampleIndex:index,SampleRate:SampleRate(index),Channels:ch,FrameLength:length,HeaderLength:header,RawBlocks:(b6%4) as int32};
+}
+pub class AscPrefix{ObjectType:int32;SampleIndex:int32;Channels:int32;GaFlags:int32;}
+pub fn DecodeAscPrefix(b0:int64,b1:int64)->AscPrefix{
+ return new AscPrefix{ObjectType:(b0/8) as int32,SampleIndex:((b0%8)*2+b1/128) as int32,Channels:((b1/8)%16) as int32,GaFlags:(b1%8) as int32};
+}
+pub class AacLcConfig{Ok:bool;Error:string;ObjectType:int32;SampleIndex:int32;SampleRate:int32;Channels:int32;SamplesPerAccessUnit:int32;Data:bytes;}
+fn BadConfig(e:string)->AacLcConfig{return new AacLcConfig{Ok:false,Error:e,ObjectType:0,SampleIndex:-1,SampleRate:0,Channels:0,SamplesPerAccessUnit:0,Data:Bytes.New(0)};}
+pub fn ParseAacLcConfig(raw:bytes)->AacLcConfig{
+ if(raw.Len()!=2){return BadConfig("ConfigExtent");}
+ const p=DecodeAscPrefix(raw[0] as int64,raw[1] as int64);if(p.ObjectType!=2||(p.SampleIndex!=3&&p.SampleIndex!=4)||(p.Channels!=1&&p.Channels!=2)||p.GaFlags!=0){return BadConfig("ConfigProfile");}
+ return new AacLcConfig{Ok:true,Error:"",ObjectType:2,SampleIndex:p.SampleIndex,SampleRate:SampleRate(p.SampleIndex),Channels:p.Channels,SamplesPerAccessUnit:1024,Data:raw.Slice(0,2)};
+}
+pub class AacLcEvent{Ok:bool;Error:string;Kind:int32;Consumed:int32;}
+fn Event(ok:bool,e:string,k:int32,n:int32)->AacLcEvent{return new AacLcEvent{Ok:ok,Error:e,Kind:k,Consumed:n};}
+pub class AacLcAccessUnit{Ok:bool;Error:string;Index:int64;ByteOffset:int64;FrameLength:int32;StartSample:int64;Samples:int32;SampleRate:int32;Channels:int32;Data:bytes;}
+fn BadUnit(e:string)->AacLcAccessUnit{return new AacLcAccessUnit{Ok:false,Error:e,Index:-1,ByteOffset:-1,FrameLength:0,StartSample:0,Samples:0,SampleRate:0,Channels:0,Data:Bytes.New(0)};}
+pub class AacLcAdtsReader{
+ private MaxFrame:int32;private MaxChunk:int32;private MaxTotal:int64;private MaxFrames:int32;private RateIndex:int32;private Rate:int32;private ChannelCount:int32;
+ private Raw:bytes;private Used:int32;private FrameBytes:int32;private At:int64;private Count:int64;private Pending:bool;private Done:bool;private Why:string;
+ pub fn Ready()->bool{return self.Why==""&&!self.Done;}
+ pub fn Error()->string{return self.Why;}
+ pub fn Finished()->bool{return self.Done&&self.Why=="";}
+ pub fn Offset()->int64{return self.At;}
+ pub fn Frames()->int64{return self.Count;}
+ pub fn Samples()->int64{return self.Count*1024;}
+ pub fn HasPending()->bool{return self.Pending&&self.Ready();}
+ fn Fail(e:string,n:int32)->AacLcEvent{self.Why=e;self.Pending=false;self.Used=0;self.FrameBytes=0;for i in 0..self.Raw.Len(){self.Raw[i]=0;}return Event(false,e,0,n);}
+ // At most one header or remaining frame body is consumed per call.
+ // The caller must retain unconsumed chunk bytes/offset. Pending returns
+ // progress kind1 and zero consumption until the one exact Take.
+ pub fn Push(chunk:bytes,offset:int32)->AacLcEvent{
+  if(self.Why!=""){return Event(false,self.Why,0,0);}if(self.Done){return Event(false,"Finished",0,0);}
+  if(offset<0||offset>chunk.Len()||chunk.Len()>self.MaxChunk){return self.Fail("ChunkLimit",0);}
+  if(self.Pending){return Event(true,"",1,0);}
+  const offered=chunk.Len()-offset;if(offered==0){return Event(true,"",0,0);}
+  if(self.Count>=self.MaxFrames as int64||offered as int64>self.MaxTotal-self.At){return self.Fail("StreamLimit",0);}
+  var target=self.FrameBytes;if(self.Used<7){target=7;}
+  var n=offered;if(n>target-self.Used){n=target-self.Used;}
+  for i in 0..n{self.Raw[self.Used+i]=chunk[offset+i];}
+  self.Used+=n;self.At+=n as int64;
+  if(self.Used==7&&self.FrameBytes==0){
+   const h=DecodeAdtsFields(self.Raw[0] as int64,self.Raw[1] as int64,self.Raw[2] as int64,self.Raw[3] as int64,self.Raw[4] as int64,self.Raw[5] as int64,self.Raw[6] as int64);
+   if(!h.Sync||h.Layer!=0||h.MpegId!=0||!h.ProtectionAbsent||h.HeaderLength!=7||h.Profile!=2||h.RawBlocks!=0||h.SampleIndex!=self.RateIndex||h.Channels!=self.ChannelCount){return self.Fail("HeaderProfile",n);}
+   if(h.FrameLength<8||h.FrameLength>self.MaxFrame||(h.FrameLength-7) as int64>self.MaxTotal-self.At){return self.Fail("FrameExtent",n);}
+   self.FrameBytes=h.FrameLength;
+  }
+  if(self.FrameBytes>0&&self.Used==self.FrameBytes){self.Pending=true;return Event(true,"",1,n);}
+  return Event(true,"",0,n);
+ }
+ pub fn Take()->AacLcAccessUnit{
+  if(!self.HasPending()){return BadUnit("NoUnit");}
+  const out=self.Raw.Slice(7,self.FrameBytes);
+  const result=new AacLcAccessUnit{Ok:true,Error:"",Index:self.Count,ByteOffset:self.At-self.FrameBytes as int64,FrameLength:self.FrameBytes,StartSample:self.Count*1024,Samples:1024,SampleRate:self.Rate,Channels:self.ChannelCount,Data:out};
+  self.Pending=false;self.Used=0;self.FrameBytes=0;self.Count+=1;return result;
+ }
+ pub fn Finish()->bool{
+  if(self.Done){return true;}if(!self.Ready()){return false;}
+  if(self.Pending||self.Used!=0||self.Count==0){self.Fail("TruncatedOrUndrained",0);return false;}self.Done=true;return true;
+ }
+ pub fn Cancel()->bool{if(!self.Ready()){return false;}self.Fail("Cancelled",0);return true;}
+}
+pub fn NewAacLcAdtsReader(asc:bytes,maxFrameBytes:int32,maxChunkBytes:int32,maxTotalBytes:int64,maxFrames:int32)->AacLcAdtsReader{
+ const c=ParseAacLcConfig(asc);const valid=c.Ok&&maxFrameBytes>=8&&maxFrameBytes<=8191&&maxChunkBytes>=1&&maxChunkBytes<=1048576&&maxTotalBytes>=8&&maxTotalBytes<=8191000000&&maxFrames>=1&&maxFrames<=1000000;
+ var why="ReaderLimits";var size:int32=0;if(valid){why="";size=maxFrameBytes;}else if(!c.Ok){why=c.Error;}
+ return new AacLcAdtsReader{MaxFrame:maxFrameBytes,MaxChunk:maxChunkBytes,MaxTotal:maxTotalBytes,MaxFrames:maxFrames,RateIndex:c.SampleIndex,Rate:c.SampleRate,ChannelCount:c.Channels,Raw:Bytes.New(size),Used:0,FrameBytes:0,At:0,Count:0,Pending:false,Done:false,Why:why};
+}

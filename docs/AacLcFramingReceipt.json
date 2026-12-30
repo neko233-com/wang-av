@@ -1,0 +1,238 @@
+{
+  "compiler_sha256": "da1e03b7ec26f5a51114ba8cb23aaad987791f16a361fcdc2c4cd2a0422f9f9b",
+  "package": {
+    "records": [
+      {
+        "exit": 0,
+        "name": "locked",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_sha256": "d4ec2bddfdce7b6705d7a2f5c2c4e0e5ffd602b55b9d73067b4b7a16237ee8ba"
+      },
+      {
+        "exit": 0,
+        "name": "strict",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_sha256": "ac027d854d7fed185dc05128370c4a0bf0a478eefa5cf3307e7d2276d2e262f6"
+      },
+      {
+        "exit": 0,
+        "name": "legacy-source",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_sha256": "4dd2b5317d008308a941356b9854a46917e05a786644938df4baeb2a03200d03"
+      },
+      {
+        "exit": 0,
+        "name": "legacy-wbc",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_sha256": "7839b3bcafbcb5501e66ebfd921d64d99abcb85df17213f8faadf41d2bbbec81"
+      },
+      {
+        "exit": 0,
+        "name": "legacy-native",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_sha256": "1b0aab714ba77556c41983426adf1f3aa973b49820782718b743981221c1858b"
+      },
+      {
+        "exit": 0,
+        "name": "strict-lc-source",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_sha256": "da6772685996337c502f3351c9c234628db70395b4bfacae8105f6315d19f63f"
+      },
+      {
+        "exit": 0,
+        "name": "strict-lc-wbc",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_sha256": "69bdad466bb8c0b06827c10c0565bc86469299f570845b87b888b42baf75e66e"
+      },
+      {
+        "exit": 0,
+        "name": "strict-lc-native",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_sha256": "49c855403416dac864ee9995aef00b406b31f13ab7fe48b50f80a734c92f1ebf"
+      }
+    ],
+    "scope": "Six unchanged legacy AV tests and five strict AAC framing tests via sole package facade; opaque metadata only",
+    "source": {
+      "scripts/AacLcFramingReference.py": "07c254cf1790b0bade4ef6a4dd302e3d48419a68cd22a831a78ecccf3d24b936",
+      "scripts/AacLcVectors.json": "a6790b0e09de83f71a19a8960a8ac0ae522220e580d254ca6132a3e688fca8e1",
+      "src/AacFraming.wang": "639cb75bf0223251c4028320901c98b449ea45ab787c3c2d61add204e1892558",
+      "src/Av.wang": "9cfd7f03cc268c2d01f1b70f1b4de191ae8ab15990d8e1801c905b2bb3f79a96",
+      "src/EbmlReader.wang": "3e84226ab671da744985e5eb768318e6af1fc3f47912404f8d6fdc83f6a60652",
+      "src/EbmlWire.wang": "abdd03be0f1ba11ccf269b248414d4f35f19c1ab5a2b3fbe3d22c18607267f15",
+      "src/EbmlWrite.wang": "339d41e91995f4bf23f5a4c4d72c1a4f1b685153bebdd17667c40981c50e2880",
+      "src/Fmp4Fragment.wang": "66dc00e613b7f0eaa1d03986b3d12aaa205ead2d5a92d35ccd905369591b38a3",
+      "src/Fmp4Init.wang": "fbf32c7ebf9f9b9bc7d9d51e20cc2fd980377d0a87741ab745beebcba5922dc4",
+      "src/Fmp4SampleDemux.wang": "482ee4d37df1c8d07303743267d903428db9bbe71f743c0db8723393b8ebf635",
+      "src/Fmp4TrackTimeline.wang": "5f044dfb7851bac625d365902279f19b3c8540764c1ce75ccb893aa2680b021c",
+      "src/Hls.wang": "e03ea950545646ccd104fece6cf8824b3cbcff228fb48a302056a58eed666a4a",
+      "src/HlsCursor.wang": "4cf66dfb6d95a698999a4cef1a8f803623d7726164d82891e1ad0f882962f7fd",
+      "src/HlsTsSegment.wang": "8940f7a36311ffef065539405caa849939b276f162255b2fe1c93e10fa9eb6c4",
+      "src/I420Color.wang": "de512fb5dbccdae0a74ae89f7a70b52db44a1a9f5418a65a3a540a6dde02eb88",
+      "src/IsoBmffStream.wang": "bafc93a50a54b453b8b9f5c3bdf3e90f47a5fffdd8f063e42799444270deacc8",
+      "src/MjpegAvi.wang": "111b02d2957a470749a1dfe2cd2d1184b2e6eed98349d67c46c767c3af390367",
+      "src/MjpegPcmAvi.wang": "e8dd0d75c48d8c93d9978a58a36f9a77e24cb10decf412e3bc69516a71783e62",
+      "src/Mov.wang": "74264010427f4659eca56dfa12671031ad7a6759a82830ce911c2ff3cc8a78fc",
+      "src/MpegTs.wang": "967ef7bcb4a7ed100309cac011dbc9c89c1610f06622fc08376bf46c51704296",
+      "src/Resources.wang": "fded47823580d2e9f322f4212f723a2bab6e66ec2db048c5d14cf9ba8f4203a4",
+      "src/Vp8Dc.wang": "ca43aa99154b36700b05a8a73de6e9810ab2de4525e833af325970d61c2084e8",
+      "src/Vp8DcTables.wang": "b15433fb3bd3cc6919971b1b3ef88254dd099cc8e85df158c6fedcf54c71a435",
+      "src/Webm.wang": "6bf3151321ce7e8b561cbecf72130703091b83504a0e3101de5ca11a283a5631",
+      "src/WebmDemux.wang": "6a1cdff546039f0313c9bc2bbeb666e64833c4544674f6dc1734af458818a28e",
+      "src/WebmPlayback.wang": "a5e8882c7155d062fa16daf126b02d2fda0a9ecc1b0a29106f2634dfd00fdd30",
+      "src/WebmSimpleVideo.wang": "eec556a7534523d834b1c00773ddcd9dcbd41ac868c1f1e2d058ca96ce2702fe",
+      "src/resources/manifest.json": "699edd0f4e06fa2b225bf0a577d0183597b74947666380e322c491e1d1c6dcba",
+      "tests/AacLcFraming.test.wang": "c1fdb5fc5445596c4abff9d488027abeba95b4056cde0c95ac12fb495ea07b87",
+      "tests/Av.test.wang": "273d87ebd4cfaa81aaecbbb701a63340646827e3e4f2c5ca3afb8297c5caa3b1",
+      "tests/Avi.test.wang": "f646bad16defbd5493b502f6376e415c670bc6226f7043ee68863393243ff63f",
+      "tests/AviFixture.wang": "cef6e09bbeb841f8449a8e069a88bd2628ea7da62ae127c58d3855ca2ebd48bf",
+      "tests/AviInteropFixture.wang": "ca8eb85102e9af88dae452d67bc1d010256b92fd724f00addba0b998e9de7199",
+      "tests/EbmlReader.test.wang": "fdb32ae8ce3047ac98e06d2655fea20732eaf018c410ead50993cac04618c64e",
+      "tests/EbmlWrite.test.wang": "ae908eb77938e1a6598ee09290dda233164e36ed41cfb39892f042cd0edfd164",
+      "tests/Fmp4Fragment.test.wang": "345a758920dea1c3c94e38322e4d1f696187433f0937a1087529a7dd98854522",
+      "tests/Fmp4Init.test.wang": "cb1304fc61909c43d528b3bffb1d9c14c2d1d526de3d2a57e297a099640fb7d5",
+      "tests/Fmp4SampleDemux.test.wang": "c1752b14e34337b42b75eb0065842038cc6436b6c6fc95e82e13ed77981c39cc",
+      "tests/Fmp4TrackTimeline.test.wang": "71fadcc4654f103691c5bcf389ecb8cb55a18dd237a5a15c0bc79ffd4cd70e12",
+      "tests/Hls.test.wang": "c98281086b108a17a96ca05c9c354939a364c97fc3e87d0826f4d4a4c9948cf6",
+      "tests/HlsCursor.test.wang": "7acd92d8fc84480f13c75abe5f377b577a65a6b7ff59fdaeb813934fbb529352",
+      "tests/HlsTsSegment.test.wang": "8d36528ce0dd8beeecbe5e647bbe8dd00a4a94b48032bf2c2007a12ce6fb4245",
+      "tests/I420Color.test.wang": "a7aa97eba8e42dca5ada7331e46fb57800da65cec4007a43d4c9bc3b23dc25af",
+      "tests/IsoBmffStream.test.wang": "c5208f74c6016d8ff14029d709134d5dddf420d5a2752456b5d8c7701f6cc4f0",
+      "tests/MjpegAvi.test.wang": "4c69623c86ef72006093ecb8607b7413ab8da0fe0db40ee3d3cdd3dce64f247d",
+      "tests/MjpegAviInteropFixture.wang": "d6dc59ea71c9daffd09834edca1943fff46cd31ae2906611b4719156d21fcfc6",
+      "tests/MjpegPcmAvi.test.wang": "5f7e7126d900e07878bd1279d25bec45ac110d69712b9c68cb76f7b02e80acb6",
+      "tests/MjpegPcmAviInteropFixture.wang": "990ea404a3a9653a8a367ed7c878378b6d5fff6119f7f8087c5ab44e9899a064",
+      "tests/Mov.test.wang": "286898958c8a3a04e335df39d00c7d80f4d6ebc48caf0887dd70f25a8a495669",
+      "tests/MovInteropFixture.wang": "e6ff507a8cd04697469fed6c68a15d101a0e370d6942caf7ef2788e1c0fe9bdf",
+      "tests/MpegTs.test.wang": "0ef612f0c944e500afc93c7bc72d58c07a745b6f88266ea92d74ff9cdf34df36",
+      "tests/MpegTsFixture.wang": "e7c4b9201b18b34d6e82c1f3c462de4a7f65f73d16a6d6d5deb344345166ac46",
+      "tests/MpegTsSpan.test.wang": "cb1f4d45435f473289b8b9c1175b7dd218f83674fbc26d81629b2396f2899097",
+      "tests/MpegTsSpanFixture.wang": "d3e6564c4358ff835e2a8c3d7a333d50d78d63cae93ea83ae9af5e0720b56010",
+      "tests/Resources.test.wang": "d8e6dc3ab859459173667376ec3b25f1446cc9e241b6b0108a1d80e0c7b3b852",
+      "tests/Vp8Ac.test.wang": "bb4f4ebbcce2aa98c6d19c4f01fc8bd735b9600bc94aabfd6e8ccc92850ccd86",
+      "tests/Vp8AcInteropFixture.wang": "2bebfd8552d8e0d8590c02fed34c40a51b1b2a04a337815fde996f7069055feb",
+      "tests/Vp8AcMuxFixture.wang": "28589eb2afcbaf398df5a060efe1003f669ede1d576842ac9ae542a813a9e616",
+      "tests/Vp8Dc.test.wang": "266e0a04ca791f239f2abcee26f4f32523d1fe28710959b188e135f0728ad282",
+      "tests/Vp8DcInteropFixture.wang": "6c0bd4b1e80b7b7e1b2990f5dca0d9ca93e334a7f81ab998c4b90bf0bc9fc4df",
+      "tests/Vp8DcMuxFixture.wang": "d390f4966cee98d986cb6075c68568c780d5a9b76720a3377f7fb3a51d2f8e03",
+      "tests/Vp8Decode.test.wang": "b1ac534f5996b839b096a07e460e1f8a4ac61f740ff60702e39715676ef69d81",
+      "tests/Vp8DecodeInteropFixture.wang": "530cc500eaf851581fd696cb4e8c64e86d9d17e234c6437192e8c67a5a1d8304",
+      "tests/Webm.test.wang": "3a23c2b95e7ad0201095d2ee3280dd47bd1dc56b302e171ad03d6c4544328d6b",
+      "tests/WebmDemux.test.wang": "912e231d5d7137b8a1bc0a918773def0a6600caa915b00cd661e063dad0859b7",
+      "tests/WebmPlaybackGenerate.wang": "9d68faff287e345f148a57abc05677603f4913cd2106f3357e2982f06ee6f4c8",
+      "tests/WebmSimpleVideo.test.wang": "631f41996d009948cb2d3331569fd82e03a40bf023d746632bdcc4fc22af9fb9",
+      "tests/WebmVp8MuxFixture.wang": "aafa02ff076222525e56840ea39672d2aed9ec9e4586882bf477c0ff7a452e69",
+      "tests/resources/Fmp4SyntheticCases.json": "add1ca64996f33caeb1aa6448b8c262c2124c2f72f3222ba548ed72cb9c8a2f9",
+      "tests/resources/MjpegJpegCases.json": "cca3b41de8709f399e88ec9f69aea338ae5e2da32d1c2f77de96c9995c0c2fed",
+      "tests/resources/Vp8AcReferenceCases.json": "f83872421474074734e2d8ee9ba754ec36f1fa515b73cb1157658d3becd198ec",
+      "tests/resources/Vp8DcReferenceCases.json": "aa5066f77b4b14ac18bb0e97f19f04ff0a3f663a2ba0111c144b7044519e9d03",
+      "tests/resources/Vp8DecodeCases.json": "5e05bec807fcc5365dc64ecae853051c12310b9ce44a61dd055e7a5743a99559",
+      "tests/resources/WebmVp8Fixture.ivf": "72004aba8fb38049b3503c1ec6cc17c07995144b240ff43aabc415a6ac61eb2b",
+      "tests/resources/avi-rgb24-3x2.hex": "5e2110d1d4c0159bbed8f0738e1d098e637551775b6fe162c06853c0f241d8d5",
+      "tests/resources/clip.mp4.hex": "74ea8cf8589a1e461eaed0496926d1386993f1628b5e5e9126f9cc685a5968c3",
+      "tests/resources/tone.wav.hex": "4ac0953b706aea4923201715a4bc14f72a7c824413e5be7e90369040766a6163",
+      "wang-toolchain.toml": "393ee1301547e9c5fb952f9daa9531eef91db7ae57c2796e5238b7bf45282af3",
+      "wang.lock": "0da12978087afbd45e8fc0f8529f185ad44c7ba92269c37048cfe557e7ad6bda",
+      "wang.toml": "d4f41fb86c0c5c6a65d761815775629f3d0250f0d4b2526b0453582d6c310e43"
+    },
+    "strict": {
+      "diagnostics": [],
+      "format": "wang-check/1",
+      "functions": 553,
+      "modules": 27,
+      "ok": true,
+      "ownership": "strict"
+    },
+    "totals": {
+      "native": 11,
+      "source": 11,
+      "wbc": 11
+    }
+  },
+  "package_receipt_sha256": "491418da19b2bf1cdbef8055b9eecfb4a6453489650c6285e756012d0d763db1",
+  "parent": "1b2b63b04ea1613ac7ecd266260ce868fe3983ad",
+  "parent_tree": "80f48dc5584603942220d8cf5ed4a9c4db020d62",
+  "scope": "Strict raw AAC-LC ASC2/ADTS opaque framing only; exact shared legacy metadata authority, no PCM codec, resync, transport or broadcast.",
+  "source": {
+    "scripts/AacLcFramingReference.py": "07c254cf1790b0bade4ef6a4dd302e3d48419a68cd22a831a78ecccf3d24b936",
+    "scripts/AacLcVectors.json": "a6790b0e09de83f71a19a8960a8ac0ae522220e580d254ca6132a3e688fca8e1",
+    "src/AacFraming.wang": "639cb75bf0223251c4028320901c98b449ea45ab787c3c2d61add204e1892558",
+    "src/Av.wang": "9cfd7f03cc268c2d01f1b70f1b4de191ae8ab15990d8e1801c905b2bb3f79a96",
+    "tests/AacLcFraming.test.wang": "c1fdb5fc5445596c4abff9d488027abeba95b4056cde0c95ac12fb495ea07b87"
+  },
+  "standalone": {
+    "compiler_sha256": "da1e03b7ec26f5a51114ba8cb23aaad987791f16a361fcdc2c4cd2a0422f9f9b",
+    "manifest_sha256": "b67eef49bac1b2b5ed3b9b50c37617a5a1ef482b5ecd40dd7d2390b9272609a7",
+    "records": [
+      {
+        "exit": 0,
+        "label": "strict",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_sha256": "2af51c70dba4592cda03c302a2e62fb5e9dc3b28f2ef03fc2e4dfb9e98073a05"
+      },
+      {
+        "exit": 0,
+        "label": "AacLcFraming-source",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_sha256": "f42ad4ddfda33e110c104b049d33e646894bee8563662174a26d13c28655dc7e"
+      },
+      {
+        "exit": 0,
+        "label": "AacLcFraming-wbc",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_sha256": "80d5be1ba134b182f776cf91388aa64a3007bdb68bdd0b948ffc7c6108d37504"
+      },
+      {
+        "exit": 0,
+        "label": "AacLcFraming-native",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_sha256": "119fe199c23f42130f24b0d2f23af08a59ab5c97ab904afc887829100025a8ba"
+      }
+    ],
+    "source": {
+      "scripts/AacLcFramingReference.py": "07c254cf1790b0bade4ef6a4dd302e3d48419a68cd22a831a78ecccf3d24b936",
+      "scripts/AacLcVectors.json": "a6790b0e09de83f71a19a8960a8ac0ae522220e580d254ca6132a3e688fca8e1",
+      "src/AacFraming.wang": "639cb75bf0223251c4028320901c98b449ea45ab787c3c2d61add204e1892558",
+      "src/Av.wang": "2492eb6b988ff79583b65bcc0be8dbe4e46716aeb2239d8fa61af051e18f9571",
+      "src/EbmlReader.wang": "3e84226ab671da744985e5eb768318e6af1fc3f47912404f8d6fdc83f6a60652",
+      "src/EbmlWire.wang": "abdd03be0f1ba11ccf269b248414d4f35f19c1ab5a2b3fbe3d22c18607267f15",
+      "src/EbmlWrite.wang": "339d41e91995f4bf23f5a4c4d72c1a4f1b685153bebdd17667c40981c50e2880",
+      "src/Fmp4Fragment.wang": "66dc00e613b7f0eaa1d03986b3d12aaa205ead2d5a92d35ccd905369591b38a3",
+      "src/Fmp4Init.wang": "fbf32c7ebf9f9b9bc7d9d51e20cc2fd980377d0a87741ab745beebcba5922dc4",
+      "src/Fmp4SampleDemux.wang": "482ee4d37df1c8d07303743267d903428db9bbe71f743c0db8723393b8ebf635",
+      "src/Fmp4TrackTimeline.wang": "5f044dfb7851bac625d365902279f19b3c8540764c1ce75ccb893aa2680b021c",
+      "src/Hls.wang": "e03ea950545646ccd104fece6cf8824b3cbcff228fb48a302056a58eed666a4a",
+      "src/HlsCursor.wang": "4cf66dfb6d95a698999a4cef1a8f803623d7726164d82891e1ad0f882962f7fd",
+      "src/HlsTsSegment.wang": "8940f7a36311ffef065539405caa849939b276f162255b2fe1c93e10fa9eb6c4",
+      "src/I420Color.wang": "de512fb5dbccdae0a74ae89f7a70b52db44a1a9f5418a65a3a540a6dde02eb88",
+      "src/IsoBmffStream.wang": "bafc93a50a54b453b8b9f5c3bdf3e90f47a5fffdd8f063e42799444270deacc8",
+      "src/MjpegAvi.wang": "111b02d2957a470749a1dfe2cd2d1184b2e6eed98349d67c46c767c3af390367",
+      "src/MjpegPcmAvi.wang": "e8dd0d75c48d8c93d9978a58a36f9a77e24cb10decf412e3bc69516a71783e62",
+      "src/Mov.wang": "74264010427f4659eca56dfa12671031ad7a6759a82830ce911c2ff3cc8a78fc",
+      "src/MpegTs.wang": "967ef7bcb4a7ed100309cac011dbc9c89c1610f06622fc08376bf46c51704296",
+      "src/Resources.wang": "fded47823580d2e9f322f4212f723a2bab6e66ec2db048c5d14cf9ba8f4203a4",
+      "src/Vp8Dc.wang": "ca43aa99154b36700b05a8a73de6e9810ab2de4525e833af325970d61c2084e8",
+      "src/Vp8DcTables.wang": "b15433fb3bd3cc6919971b1b3ef88254dd099cc8e85df158c6fedcf54c71a435",
+      "src/Webm.wang": "6bf3151321ce7e8b561cbecf72130703091b83504a0e3101de5ca11a283a5631",
+      "src/WebmDemux.wang": "6a1cdff546039f0313c9bc2bbeb666e64833c4544674f6dc1734af458818a28e",
+      "src/WebmPlayback.wang": "a5e8882c7155d062fa16daf126b02d2fda0a9ecc1b0a29106f2634dfd00fdd30",
+      "src/WebmSimpleVideo.wang": "eec556a7534523d834b1c00773ddcd9dcbd41ac868c1f1e2d058ca96ce2702fe",
+      "src/resources/manifest.json": "699edd0f4e06fa2b225bf0a577d0183597b74947666380e322c491e1d1c6dcba",
+      "tests/AacLcFraming.test.wang": "f1816f5d451a475afc737a3abc65559c1f9d1a69bc8ec2bad4f12592419e6ba5"
+    },
+    "strict": {
+      "diagnostics": [],
+      "format": "wang-check/1",
+      "functions": 20,
+      "modules": 1,
+      "ok": true,
+      "ownership": "strict"
+    },
+    "totals": {
+      "native": 4,
+      "source": 4,
+      "wbc": 4
+    }
+  },
+  "standalone_receipt_sha256": "1e232256f150da89d0bb0a671abab812af1fa7f10c59634ddc3999f059f5ae21",
+  "unchanged_lock_sha256": "0da12978087afbd45e8fc0f8529f185ad44c7ba92269c37048cfe557e7ad6bda"
+}

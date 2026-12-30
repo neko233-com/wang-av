@@ -1,0 +1,161 @@
+{
+  "cases": [
+    {
+      "channels": 1,
+      "config": "1188",
+      "frameBytes": [
+        11,
+        10
+      ],
+      "index": 3,
+      "payloads": [
+        "000301ff",
+        "aa5501"
+      ],
+      "rate": 48000,
+      "sampleStarts": [
+        0,
+        1024
+      ],
+      "wire": "fff14c40017ffc000301fffff14c40015ffcaa5501"
+    },
+    {
+      "channels": 2,
+      "config": "1190",
+      "frameBytes": [
+        11,
+        10
+      ],
+      "index": 3,
+      "payloads": [
+        "000302ff",
+        "aa5502"
+      ],
+      "rate": 48000,
+      "sampleStarts": [
+        0,
+        1024
+      ],
+      "wire": "fff14c80017ffc000302fffff14c80015ffcaa5502"
+    },
+    {
+      "channels": 1,
+      "config": "1208",
+      "frameBytes": [
+        11,
+        10
+      ],
+      "index": 4,
+      "payloads": [
+        "000401ff",
+        "aa5501"
+      ],
+      "rate": 44100,
+      "sampleStarts": [
+        0,
+        1024
+      ],
+      "wire": "fff15040017ffc000401fffff15040015ffcaa5501"
+    },
+    {
+      "channels": 2,
+      "config": "1210",
+      "frameBytes": [
+        11,
+        10
+      ],
+      "index": 4,
+      "payloads": [
+        "000402ff",
+        "aa5502"
+      ],
+      "rate": 44100,
+      "sampleStarts": [
+        0,
+        1024
+      ],
+      "wire": "fff15080017ffc000402fffff15080015ffcaa5502"
+    }
+  ],
+  "invalid": [
+    {
+      "error": "HeaderProfile",
+      "header": "fff94c40011ffc",
+      "name": "mpeg2"
+    },
+    {
+      "error": "HeaderProfile",
+      "header": "fff34c40011ffc",
+      "name": "layer"
+    },
+    {
+      "error": "HeaderProfile",
+      "header": "fff04c40011ffc",
+      "name": "crc"
+    },
+    {
+      "error": "HeaderProfile",
+      "header": "fff10c40011ffc",
+      "name": "main"
+    },
+    {
+      "error": "HeaderProfile",
+      "header": "fff15040011ffc",
+      "name": "rate"
+    },
+    {
+      "error": "HeaderProfile",
+      "header": "fff17c40011ffc",
+      "name": "reserved"
+    },
+    {
+      "error": "HeaderProfile",
+      "header": "fff14c00011ffc",
+      "name": "pce"
+    },
+    {
+      "error": "HeaderProfile",
+      "header": "fff14c80011ffc",
+      "name": "channel"
+    },
+    {
+      "error": "HeaderProfile",
+      "header": "fff14c40011ffd",
+      "name": "blocks"
+    },
+    {
+      "error": "FrameExtent",
+      "header": "fff14c4000fffc",
+      "name": "empty"
+    },
+    {
+      "error": "FrameExtent",
+      "header": "fff14c40017ffc",
+      "name": "cap"
+    },
+    {
+      "error": "HeaderProfile",
+      "header": "00f14c40011ffc",
+      "name": "sync"
+    }
+  ],
+  "legacy": [
+    {
+      "channels": 2,
+      "hex": "f84640",
+      "objectType": 34,
+      "rate": 48000
+    },
+    {
+      "channels": 1,
+      "hex": "17805dc008",
+      "objectType": 2,
+      "rate": 48000
+    }
+  ],
+  "maxFrame": {
+    "frameBytes": 8191,
+    "header": "fff14c43fffffc",
+    "payloadSha256": "46320d3181f7095d77f31e79c87ba0f20a79b9322791a72695d5f81c5c4803df"
+  }
+}

@@ -184,3 +184,7 @@ VP9/AV1/帧间编码，不验证全部熵编码。调用方必须提供真实压
 ## 开发源码：HLS 独立 TS segment owner
 
 `Av.CreateHlsTsSegment` 绑定明确选择的 URI/范围/epoch/序号/attempt 与实际有界188对齐 body 长度，拒绝 EXT-X-MAP；每独立 segment/重试使用唯一 TS parser 的新 owner，逐包暂定元数据或脱离 PES span，准确 PrepareFinish 后调用方执行唯一 Ack，再验证实际 LastAck 回执 CommitPrepared。失败前缀丢弃，精确重试；仅清单 EXTINF 时间，并非媒体时长校验，无跨 segment CC/PTS、编解码、传输、ES 组装或跨 owner 原子事务声明。独立4×3和根包受影响14×3实际全绿，稳定 AV0.10 不变。[范围](docs/HlsTsSegment.md)。
+
+### 严格原始 AAC-LC 分帧（开发版）
+
+`Av.ParseAacLcConfig` 与 `Av.NewAacLcAdtsReader` 新增严格两字节 AAC-LC ASC、44.1/48 kHz 索引采样率、单/双声道、GA flags0、MPEG-4 无 CRC 单 raw block ADTS；有限单帧等待及脱离的 opaque access unit，准确 1024 样本时钟。共用旧版采样率/头部解析，原有 hex 的扩展对象类型、显式采样率及多 raw block 语义保留。独立4×3，根包旧6+新5三种模式实际全绿；稳定 AV0.10 不变。不宣称重同步、PCM 编解码、传输或直播。[范围与回执](docs/AacLcFraming.md)。
