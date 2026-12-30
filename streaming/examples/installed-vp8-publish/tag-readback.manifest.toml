@@ -1,0 +1,8 @@
+[package]
+name = "wang-av-streaming-installed-publish-consumer"
+version = "0.1.0"
+entry = "Main.wang"
+
+[dependencies]
+Av = { git = "https://github.com/neko233-com/wang-av", tag = "v0.5.0" }
+Streaming = { git_package = { origin = "https://github.com/neko233-com/wang-av", subdir = "streaming", tag = "streaming-v0.1.0" } }

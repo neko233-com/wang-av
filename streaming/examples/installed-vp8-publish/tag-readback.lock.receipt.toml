@@ -1,0 +1,37 @@
+version = 3
+
+[[packages]]
+name = "Av"
+git = "https://github.com/neko233-com/wang-av"
+selector = "tag"
+tag = "v0.5.0"
+commit = "b4ac7ef707a6b0d207f99723d2263844a941a1b1"
+
+[[packages]]
+name = "ByteCodec"
+git = "https://github.com/neko233-com/wang-bytes"
+selector = "branch"
+tag = "main"
+commit = "e5fda831df8bcdfb8f518cdf58fb2223ad042fce"
+
+[[packages]]
+name = "WangJson"
+git = "https://github.com/neko233-com/wang-json"
+selector = "branch"
+tag = "main"
+commit = "773cb30ac82968053c8108b3193bffce6f522b84"
+
+[[packages]]
+name = "Streaming"
+git = "https://github.com/neko233-com/wang-av"
+selector = "tag"
+tag = "streaming-v0.1.0"
+subdir = "streaming"
+commit = "ac0d1f2e33201c0cb5500529b836411aa720de67"
+
+[[packages]]
+name = "WangHttp"
+git = "https://github.com/neko233-com/wang-http"
+selector = "branch"
+tag = "main"
+commit = "355ef18753aa647e4a623146bc1db74b7fb8802c"

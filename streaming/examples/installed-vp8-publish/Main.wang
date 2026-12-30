@@ -1,0 +1,55 @@
+import Streaming;
+import Av;
+import Binary;
+fn Clock()->int64{const r=Sys.OsMonotonicMs();Assert(Json.AsBool(Json.Get(r,"ok")));return Json.AsI64(Json.Get(r,"value"));}
+fn SendAll(socket:int64,raw:bytes,deadline:int64)->bool{
+    var at:int32=0;while(at<raw.Len()&&Clock()<deadline){const n=Net.TryTcpSendWindow(socket,raw,at,raw.Len()-at);if(n== -1){Time.SleepMs(1);}else if(n<=0||n>raw.Len()-at){return false;}else{at+=n;}}return at==raw.Len();
+}
+fn ReadExact(socket:int64,count:int32,deadline:int64)->bytes{
+    const data=Bytes.New(count);var at:int32=0;while(at<count&&Clock()<deadline){const n=Net.TryTcpRecvInto(socket,data,at,count-at);if(n== -1){Time.SleepMs(1);}else if(n<=0||n>count-at){return Bytes.New(0);}else{at+=n;}}if(at!=count){return Bytes.New(0);}return data;
+}
+fn ReadWire(socket:int64,chunkBytes:int32,deadline:int64)->bytes{
+    const initial=ReadExact(socket,12,deadline);if(initial.Len()!=12){return Bytes.New(0);}var header=initial.Slice(0,12);
+    if(header[1]==255&&header[2]==255&&header[3]==255){const ext=ReadExact(socket,4,deadline);if(ext.Len()!=4){return Bytes.New(0);}const a=Bytes.New(16);if(!Binary.copy(a,0,header,0,12)||!Binary.copy(a,12,ext,0,4)){return Bytes.New(0);}header=a;}
+    const n=Streaming.RtmpExpectedWireExtent(header,chunkBytes,4096,8192);if(n<=header.Len()){return Bytes.New(0);}
+    const tail=ReadExact(socket,n-header.Len(),deadline);if(tail.Len()!=n-header.Len()){return Bytes.New(0);}const wire=Bytes.New(n);
+    if(!Binary.copy(wire,0,header,0,header.Len())||!Binary.copy(wire,header.Len(),tail,0,tail.Len())){return Bytes.New(0);}return wire;
+}
+fn Packet()->bytes{
+    var frame=Bytes.New(1536);for y in 0..32{for x in 0..32{frame[y*32+x]=16+(x*11+y*7+(x+y)%3*17)%220;}}
+    for y in 0..16{for x in 0..16{frame[1024+y*16+x]=16+(x*41+y*29)%224;frame[1280+y*16+x]=16+(x*19+y*47)%224;}}
+    const encoded=Av.EncodeVp8KeyframeIntraYuv420(frame,32,32,17,1024,1445);Assert(encoded.Ok&&encoded.Data.Len()==1445);
+    AssertEq(Crypto.Sha256Hex(Crypto.HexEncode(encoded.Data)),"c1daa02e48e6a2351a720966f2340903d7962eadff6d6f55a33688e02779378d");return encoded.Data.Slice(0,encoded.Data.Len());
+}
+@Test
+fn ExactIndependentRootAndStreamingComposition(){
+    const packet=Packet();const media=Streaming.RtmpVp8CodedKeyframe(packet,32,32,4096);Assert(media.Ok&&media.Data.Len()==1450);
+    const queue=Streaming.CreateLiveQueue(2,4096,2048,1000,0);Assert(queue.Ready()&&queue.BeginEpoch(1));AssertEq(queue.Offer(1,1,1,10,0,0,33,true,true,packet),1);const item=queue.Lease(1);Assert(item.Ok&&item.Sequence==1);AssertEq(Crypto.HexEncode(item.Data),Crypto.HexEncode(packet));Assert(queue.Ack(1,item.Sequence));
+    const playlist=Av.ParseHls("#EXTM3U\n#EXT-X-TARGETDURATION:1\n#EXTINF:1,\nclip.m4s\n#EXT-X-ENDLIST\n".AsBytes(),1024,4,4);Assert(playlist.Ok()&&playlist.SegmentCount()==1);
+}
+
+fn Media(socket:int64,stream:int64,timestamp:int64,body:bytes,deadline:int64)->bool{const m=Streaming.RtmpEncodeMessage(6,9,stream,timestamp,128,4096,8192,body);return m.Ok&&SendAll(socket,m.Data,deadline);}
+fn main(){
+    const args=Os.Args();AssertEq(args.Len(),2);const endpoint=args.Get(0);const mode=args.Get(1);Assert(endpoint.StartsWith("127.0.0.1:")&&(mode=="publish"||mode=="unnegotiated"));
+    const p=Streaming.CreateRtmpPublisher(endpoint,"live","camera",true);Assert(p.Ready());
+    const deadline=Clock()+4000;const socket=Net.TryTcpOpenStart(endpoint,3000);Assert(socket>0);var connected:bool=false;
+    while(Clock()<deadline){const status=Net.TryTcpOpenFinish(socket);if(status==1){connected=true;break;}if(status!=0){break;}Time.SleepMs(1);}
+    if(!connected){Net.Close(socket);Panic("ConnectFailed");}
+    const random=Bytes.New(1528);for i in 0..1528{random[i]=(i*17+3)%256;}
+    const hello=Streaming.RtmpClientHello(123,random);if(!hello.Ok||!SendAll(socket,hello.Data,deadline)){Net.Close(socket);Panic("SendHello");}
+    const reply=ReadExact(socket,3073,deadline);const finish=Streaming.RtmpClientFinish(hello.Data,reply,789);
+    if(!finish.Ok||!SendAll(socket,finish.Data,deadline)||!p.Begin(1)){Net.Close(socket);Panic("Handshake");}
+    for i in 0..32{
+        for j in 0..2{if(!p.Pending()){break;}const output=p.LeaseOutput(1);if(!output.Ok||!SendAll(socket,output.Data,deadline)||!p.AckSend(1,output.Token)){Net.Close(socket);Panic("OutputFailed");}}
+        if(p.Published()&&!p.Pending()){break;}
+        const wire=ReadWire(socket,p.InboundChunkBytes(),deadline);if(wire.Len()==0){Net.Close(socket);Panic("ReadWire");}
+        const applied=p.AcceptWire(1,wire);
+        if(applied!=1){Net.Close(socket);if(mode=="unnegotiated"){Assert(applied== -1&&p.Error()=="Vp8NotNegotiated"&&!p.Published());Io.Println("vp8-not-negotiated");return;}Panic("CommandFailed:"+p.Error());}
+    }
+    if(mode!="publish"||!p.Published()||!p.Vp8Negotiated()){Net.Close(socket);Panic("PublishState");}
+    // Synthetic composition proof only: after negotiated Publish.Start,
+    // one actual existing keyframe and explicit caller CICP, then end.
+    const seq=Streaming.RtmpVp8SequenceStart(1,false,6,6,6);const frame=Streaming.RtmpVp8CodedKeyframe(Packet(),32,32,4096);const end=Streaming.RtmpVp8SequenceEnd();
+    if(!seq.Ok||!frame.Ok||!end.Ok||!Media(socket,p.StreamId(),0,seq.Data,deadline)||!Media(socket,p.StreamId(),0,frame.Data,deadline)||!Media(socket,p.StreamId(),33,end.Data,deadline)){Net.Close(socket);Panic("MediaFailed");}
+    Net.Close(socket);p.Cancel(1);Io.Println("rtmp-local-publish-vp8-ok");
+}
