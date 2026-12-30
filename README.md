@@ -199,3 +199,5 @@ Two independently generated tiny 16×16 MPEG2 video frames (no audio) form an ac
 ## Root package 0.10.0 candidate
 
 Coherent two new scoped capabilities: strict aligned188 single-program TS metadata and detached declared packet PES payload spans. Actual official Wang1.0.11 Mac ARM64 CWANG=0 strict504/25, 24 files70 cases each Source/WBC/native (210 actual, all pass), unchanged exact root lock. [Aggregate receipt](docs/Av0100AggregateReceipt.json). Independent immutable tag-installed representative still required before source release. Prior stable AV0.9 and independent AVMux/streaming/secure tags/pins unchanged. No codec/general TS/HLS/transport or physical claim.
+
+Stable [v0.10.0](https://github.com/neko233-com/wang-av/releases/tag/v0.10.0) exact `9195647171fc667367d7c1f0432f5816644e8284`: actual independent immutable **tag-installed after tag**, strict508/27, representative1×3 and marker on genuine tiny synthetic TS opaque spans and raw clocks, exact official generated lock and 74 aggregate source files verified. [Independent example](examples/installed-v0100/README.md). Prior AV0.9 and optional source tags/pins remain immutable.

@@ -1,0 +1,82 @@
+{
+  "installStderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "installStdoutSha256": "a2e8f43e216193ea87adef835d925d9647164f8fb55798653f618d589766e14c",
+  "installedGenerations": [
+    {
+      "commit": "9195647171fc667367d7c1f0432f5816644e8284",
+      "generation": "53d93906d48f195a1fc0cd4cd58e9fe8164e9e6d6c7967133256d4221edbc08f",
+      "tree": "ded085d00601945d6e84b891381c1ca574cda08e"
+    },
+    {
+      "commit": "773cb30ac82968053c8108b3193bffce6f522b84",
+      "generation": "be6779fd758a5cae20b10ac1bf16be76f93ef8eefc5ef94dae52e2e3c49a4729",
+      "tree": "72bd2e48c1b635ea05495c81d2d1c179a5a4d806"
+    },
+    {
+      "commit": "e5fda831df8bcdfb8f518cdf58fb2223ad042fce",
+      "generation": "f277c377680d3021395dd87cd313d0e9556ebfdc5920091d9980950a08d2012e",
+      "tree": "1a909979837d2c9de88f30d655c4e4b7edc52693"
+    }
+  ],
+  "installedProductFiles": 74,
+  "installedProductReadsetSha256": "83d15fc2fdd4050773dbb5847bd3d6eba0d188d3ac775a958c1db31c1ffd319c",
+  "records": [
+    {
+      "exit": 0,
+      "name": "locked",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "a2e8f43e216193ea87adef835d925d9647164f8fb55798653f618d589766e14c"
+    },
+    {
+      "exit": 0,
+      "name": "strict",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "8e4cb19d5560279895109d14f339939e45738fdda88a4abf9969ff0257e9599c"
+    },
+    {
+      "exit": 0,
+      "name": "source",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "5ba94ba1a4a44e131045b40cbbfee8ab4e518665b240bc12d2f9d5b53cb51917"
+    },
+    {
+      "exit": 0,
+      "name": "wbc",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "459632a8642ce9704c3391ec6501eb7484e514b058338826931bb76a01a95f45"
+    },
+    {
+      "exit": 0,
+      "name": "native",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "8e5e8e47b00d5866ddbe3b993ecd8b2c48512f72be7225b7a3782a49f0c0308b"
+    },
+    {
+      "exit": 0,
+      "name": "marker",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "fecf8fd8829c42173e2f6f51437bf9fd3e1d71333217c62d3f2d9da17fe357da"
+    }
+  ],
+  "scope": "independent exact AV0.10 immutable tag installed; genuine tiny synthetic TS opaque declared PES spans/raw clocks and cancellation, no codec/transport or runtime external",
+  "source": {
+    "Main.wang": "acf4f2f89f3c60f8e3ba6778ae8b86d8b1ab31492e007f8d6d67c0bf085c32a1",
+    "RealTsFixture.wang": "9401b3794bda18522015ff8e9672a828e30ac571cc32cf0c3af5a6f9100a3381",
+    "wang-toolchain.toml": "393ee1301547e9c5fb952f9daa9531eef91db7ae57c2796e5238b7bf45282af3",
+    "wang.lock": "3066293ec29008764e275e0c4e58b00a4eb5d5c12ce7d02152a7be31a52ee149",
+    "wang.toml": "21a9814ddfe6a92fbbb3aea6ae7fa08158d1f0732cea33c0984b79f2fdf75020"
+  },
+  "strict": {
+    "diagnostics": [],
+    "format": "wang-check/1",
+    "functions": 508,
+    "modules": 27,
+    "ok": true,
+    "ownership": "strict"
+  },
+  "totals": {
+    "native": 1,
+    "source": 1,
+    "wbc": 1
+  }
+}

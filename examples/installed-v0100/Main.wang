@@ -1,0 +1,30 @@
+import Av;
+import "RealTsFixture.wang" as Fixture;
+fn Probe(){
+    const raw=Fixture.RealTs();AssertEq(raw.Len(),1880);AssertEq(Crypto.Sha256Hex(Crypto.HexEncode(raw)),"dd606a3fbf05906abbd8b212d27928f669ddb714452afae2d14fbb3e4bb281eb");
+    const r=Av.CreateMpegTsReader(10,17);var pos:int32=0;var packets:int32=0;var spans:int32=0;var total:int32=0;var firstPes:int32=0;var secondPes:int32=0;
+    while(pos<raw.Len()){
+        var end=pos+17;if(end>raw.Len()){end=raw.Len();}const chunk=raw.Slice(pos,end);var off:int32=0;
+        while(off<chunk.Len()){
+            const e=r.Push(chunk,off);Assert(e.Ok&&e.Consumed>0&&e.Consumed<=chunk.Len()-off);off+=e.Consumed;
+            if(e.Kind==1){
+                if(r.PendingPesData()){
+                    const p=r.TakePesData();Assert(p.Ok&&p.Index==packets&&p.Pid==256&&p.Remaining== -1);total+=p.Data.Len();
+                    if(spans==0){Assert(p.Index==3&&p.Start&&p.Counter==0&&p.StreamId==224&&p.Pts90Khz==180000&&p.Dts90Khz==135000&&p.Pcr27Mhz==40500000&&p.RandomAccess&&p.PacketLength==0&&p.Offset==0&&p.Data.Len()==157);AssertEq(Crypto.Sha256Hex(Crypto.HexEncode(p.Data)),"157f11d1b34e13b103296eb9bc69487200920b54edb7348561519069087dd875");firstPes+=p.Data.Len();}
+                    else if(spans==1){Assert(p.Index==4&&!p.Start&&p.Counter==1&&p.Pts90Khz== -1&&p.Dts90Khz== -1&&p.Offset==157&&p.Data.Len()==102);AssertEq(Crypto.Sha256Hex(Crypto.HexEncode(p.Data)),"9170f5b95bb2125a5fd3c06a4d89b31a3c137054c28d93e78d60a128343a0fc5");firstPes+=p.Data.Len();}
+                    else if(spans==2){Assert(p.Index==8&&p.Start&&p.Counter==2&&p.StreamId==224&&p.Pts90Khz==225000&&p.Dts90Khz==180000&&p.Pcr27Mhz==54000000&&p.RandomAccess&&p.PacketLength==0&&p.Offset==0&&p.Data.Len()==157);AssertEq(Crypto.Sha256Hex(Crypto.HexEncode(p.Data)),"2f207f95d09ee7f5198602db321bdc88e4d7dd8f56265ec5db797fe69ce362a8");secondPes+=p.Data.Len();}
+                    else{Assert(spans==3&&p.Index==9&&!p.Start&&p.Counter==3&&p.Pts90Khz== -1&&p.Dts90Khz== -1&&p.Offset==157&&p.Data.Len()==123);AssertEq(Crypto.Sha256Hex(Crypto.HexEncode(p.Data)),"f99d7fa29dcb98ff8be87522ab4e41868d5fb1ac4a3094afe899df2a157fd15b");secondPes+=p.Data.Len();}
+                    spans+=1;Assert(!r.Take().Ok&&!r.TakePesData().Ok);
+                }else{const m=r.Take();Assert(m.Ok&&m.Index==packets&&!r.TakePesData().Ok);Assert((packets==0||packets==5)&&m.Pid==17||(packets==1||packets==6)&&m.Pid==0||(packets==2||packets==7)&&m.Pid==4096);}
+                packets+=1;
+            }
+        }
+        pos=end;
+    }
+    const track=r.StreamAt(0);Assert(r.ProgramNumber()==1&&r.ProgramMapPid()==4096&&r.ClockPid()==256&&r.StreamCount()==1&&track.Ok&&track.Pid==256&&track.StreamType==2);
+    Assert(packets==10&&spans==4&&total==539&&firstPes==259&&secondPes==280&&r.Offset()==1880&&r.Finish()&&!r.PendingPesData());
+    const cancelled=Av.CreateMpegTsReader(10,17);const first=raw.Slice(0,17);Assert(cancelled.Push(first,0).Ok&&cancelled.Cancel()&&!cancelled.TakePesData().Ok&&!cancelled.Take().Ok&&!cancelled.Finish());
+}
+
+@Test fn ExactInstalledDeclaredPesSpans(){Probe();}
+fn main(){Probe();Io.Println("av-v0100-exact-tag-installed-ok");}

@@ -1,0 +1,6 @@
+[package]
+name = "av-v0100-exact-tag-consumer"
+version = "0.1.0"
+entry = "Main.wang"
+[dependencies]
+Av = { git = "https://github.com/neko233-com/wang-av", tag = "v0.10.0" }

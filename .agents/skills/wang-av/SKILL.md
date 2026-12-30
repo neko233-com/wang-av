@@ -8,8 +8,8 @@ description: "Inspect Wang audio/video container metadata, PCM samples and simpl
 
 Use the exact package API, not a guessed standard-library equivalent.
 
-- Package: `wang-av`, manifest version `0.10.0` (qualified candidate), entry `src/Av.wang`.
-- Stable source revision: `a2b4a19453da71dc7c1783e871e22db100ddb17a` (`v0.9.0`), exact independently tag-installed actual. Previous v0.8.0 and v0.7.0 immutable.
+- Package: `wang-av`, manifest version `0.10.0` (stable), entry `src/Av.wang`.
+- Stable source revision: `9195647171fc667367d7c1f0432f5816644e8284` (`v0.10.0`), exact independently tag-installed actual. Previous v0.9.0 and earlier tags immutable.
 - Catalog source evidence: `not catalogued (not a runtime proof)` (historical proof may differ from the source revision).
 - Declared dependency aliases: ByteCodec, WangJson. Preserve a checked lock and the configured shared cache.
 - Read `wang.toml`, `src/Av.wang`, and `README.md` before implementing a consumer; exact signatures and limitations live there. Relative imports are case-sensitive.
@@ -113,3 +113,5 @@ Root0.9 stable exact tag independent actual strict469/25, representative1×3 + m
 - Optional `PendingPesData` / `TakePesData` on same TS reader: detached actual declared PES payload per packet ≤184B, exact within-PES offset, raw PCR/PTS/DTS; mutually exclusive metadata Take, no assembly or inferred timestamp. Actual old3+new3 each modes, unchanged factory/lock, independent seven opaque spans incl zero start. docs/MpegTsSpan.md.
 
 Root0.10 candidate exact actual strict504/25,70×3/24 files and unchanged root lock. Two narrow TS metadata/span capabilities. Independent genuine synthetic TS direct1×3 exact four opaque spans/539B and raw clocks, developer FFmpeg only (initial auto-probe refused, exact bytes explicit format accepted). Independent immutable tag-installed representative pending, stable0.9 and optional tags/pins unchanged. docs/Av0100AggregateReceipt.json and docs/MpegTsRealInteropReceipt.json.
+
+Root0.10 stable exact immutable tag independent actual strict508/27 and representative1×3+marker, 74 exact product files and official lock; genuine tiny synthetic TS opaque spans/raw clocks (examples/installed-v0100/README.md), no codec/runtime FFmpeg/transport claim. Prior optional graph pins unchanged.
