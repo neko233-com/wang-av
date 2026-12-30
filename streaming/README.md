@@ -30,4 +30,4 @@ Exact installed distinct root+component source replay: [synthetic local VP8 publ
 
 ## Independent native secure transport (development)
 
-[wang-av-secure](secure/README.md) is a separate native-only package. Its stock TLS1.3 pipe is not imported by this portable Streaming entry, so the existing pure Source/WBC/native protocol graph remains independent. Native package own qualification: ten synthetic localhost cases; no HTTPS/RTMPS application transport or external broadcast claim yet.
+[wang-av-secure](secure/README.md) is a separate native-only package. Its stock TLS1.3 pipe is not imported by this portable Streaming entry, so the existing pure Source/WBC/native protocol graph remains independent. Stable native-only source tag secure-v0.1.0 exact f30ef983 has ten local cases plus independent installed local consumer. New pure [HTTPS request preparation](docs/HttpsPrepare.md) qualifies wire-only Source/WBC/native; actual native fixed-length HTTPS is separate [secure package development source](secure/examples/https-loopback/README.md). No external broadcast or RTMPS claim.

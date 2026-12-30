@@ -1,0 +1,83 @@
+import Streaming;
+import "./SecurePipe.wang" as SecurePipe;
+fn BadChunk(code:string)->Streaming.SegmentChunk{return new Streaming.SegmentChunk{Ok:false,Error:code,Data:Bytes.New(0),Offset:0,Last:false};}
+// Explicit authenticated HTTPS fixed-length segment. The final chunk is
+// withheld until reciprocal TLS close_notify and all local cipher output
+// drain. Earlier detached prefixes belong to an incomplete segment until
+// Done; discard them on failure. No fallback, redirect, retry or decoding.
+pub class HttpsSegmentFetch{
+    private Pipe:SecurePipe.Pipe;private Request:bytes;private RangeStart:int64;private RangeLength:int64;
+    private Cap:int64;private Timeout:int32;private Deadline:int64;private LastNow:int64;
+    private Phase:int32;private Why:string;private Sent:int32;private Head:bytes;private Used:int32;
+    private Pending:bytes;private Count:int32;private Expected:int64;private Total:int64;private ReceivedBytes:int64;private DeliveredBytes:int64;
+    pub fn Ok()->bool{return self.Why=="";}pub fn Error()->string{return self.Why;}
+    pub fn Done()->bool{return self.Phase==6&&self.Why=="";}
+    pub fn Verified()->bool{return self.Phase!=7&&(self.Pipe.Verified()||self.Pipe.Closed());}
+    pub fn ContentLength()->int64{return self.Expected;}pub fn ResourceLength()->int64{return self.Total;}
+    pub fn Received()->int64{return self.ReceivedBytes;}pub fn Delivered()->int64{return self.DeliveredBytes;}
+    pub fn PollHandle()->int64{return self.Pipe.PollHandle();}
+    pub fn Interest()->int32{if(self.Count>0&&self.Phase!=5){return 0;}return self.Pipe.Interest();}
+    fn Fail(e:string)->int32{self.Pipe.Cancel();self.Count=0;self.Phase=7;self.Why=e;if(self.Why==""){self.Why="TlsFailure";}return -1;}
+    fn Observe(now:int64)->bool{
+        if(now<0||now<self.LastNow){self.Fail("ClockRegression");return false;}self.LastNow=now;
+        if(!self.Pipe.Closed()&&now>=self.Deadline){self.Fail("Deadline");return false;}return true;
+    }
+    pub fn Start(now:int64,caDer:bytes)->bool{
+        if(self.Phase!=0||self.Why!=""){return false;}
+        if(now<0||now>9223372036854775807-(self.Timeout as int64)){self.Fail("ClockLimit");return false;}
+        self.LastNow=now;self.Deadline=now+(self.Timeout as int64);
+        if(!self.Pipe.Start(now,caDer)){self.Fail(self.Pipe.Error());return false;}self.Phase=1;return true;
+    }
+    fn Store(raw:bytes,start:int32,count:int32,now:int64)->int32{
+        if(start<0||count<0||start>raw.Len()||count>raw.Len()-start||count>self.Pending.Len()||(count as int64)>self.Expected-self.ReceivedBytes){return self.Fail("ContentLengthMismatch");}
+        if(count==0){return 0;}
+        for i in 0..count{self.Pending[i]=raw[start+i];}self.Count=count;self.ReceivedBytes+=count as int64;
+        if(self.ReceivedBytes==self.Expected){if(!self.Pipe.BeginClose(now)){return self.Fail(self.Pipe.Error());}self.Phase=5;return 0;}
+        return 1;
+    }
+    // 0 pending, 1 authenticated chunk ready, 2 complete, -1 terminal.
+    pub fn Step(now:int64)->int32{
+        if(self.Phase==6){return 2;}if(self.Phase==7||self.Phase==0){return -1;}
+        if(!self.Observe(now)){return -1;}
+        if(self.Count>0&&self.Phase!=5){return 1;}
+        if(self.Phase==5&&self.Pipe.Closed()){return 1;}
+        if(self.Pipe.Step(now)== -2){return self.Fail(self.Pipe.Error());}
+        if(self.Phase==5&&self.Pipe.Closed()){return 1;}
+        if(self.Phase==1){if(self.Pipe.Verified()){self.Phase=2;}return 0;}
+        if(self.Phase==2){const remaining=self.Request.Len()-self.Sent;var n=remaining;if(n>16384){n=16384;}
+            const accepted=self.Pipe.Write(self.Request,self.Sent,n,now);if(accepted== -1){return 0;}if(accepted<=0||accepted>n){return self.Fail("RequestWrite");}
+            self.Sent+=accepted;if(self.Sent==self.Request.Len()){self.Phase=3;}return 0;}
+        var readSize=self.Pending.Len();if(self.Phase==5){readSize=1;}
+        const n=self.Pipe.Read(readSize,now);if(n== -1){return 0;}if(n== -2){return self.Fail(self.Pipe.Error());}
+        if(n==0){if(self.Phase==5){return 0;}return self.Fail("TruncatedResponse");}
+        const raw=self.Pipe.TakeRead(now);if(raw.Len()!=n){return self.Fail("PlaintextReceipt");}
+        if(self.Phase==5){return self.Fail("UnexpectedTrailingBody");}
+        if(self.Phase==4){return self.Store(raw,0,n,now);}
+        var cursor:int32=0;while(cursor<n){
+            if(self.Used>=self.Head.Len()){return self.Fail("HeaderLimit");}
+            self.Head[self.Used]=raw[cursor];self.Used+=1;cursor+=1;
+            if(self.Used>=4&&self.Head[self.Used-4]==13&&self.Head[self.Used-3]==10&&self.Head[self.Used-2]==13&&self.Head[self.Used-1]==10){
+                const validated=Streaming.ValidateFixedResponse(self.Head.Slice(0,self.Used),self.RangeStart,self.RangeLength,self.Cap);
+                if(!validated.Ok){return self.Fail(validated.Error);}self.Expected=validated.ContentLength;self.Total=validated.ResourceLength;self.Phase=4;
+                return self.Store(raw,cursor,n-cursor,now);
+            }
+        }
+        return 0;
+    }
+    pub fn Take(now:int64)->Streaming.SegmentChunk{
+        if(self.Phase==7){return BadChunk(self.Why);}if(self.Phase==0||self.Phase==6){return BadChunk("NoChunk");}
+        if(!self.Observe(now)){return BadChunk(self.Why);}
+        if(self.Count==0||self.Phase==5&&!self.Pipe.Closed()){return BadChunk("NoChunk");}
+        const data=self.Pending.Slice(0,self.Count);const offset=self.DeliveredBytes;self.DeliveredBytes+=self.Count as int64;self.Count=0;
+        const last=self.DeliveredBytes==self.Expected;if(last){self.Phase=6;}
+        return new Streaming.SegmentChunk{Ok:true,Error:"",Data:data,Offset:offset,Last:last};
+    }
+    pub fn Cancel()->bool{if(self.Phase==6||self.Phase==7){return false;}self.Fail("Cancelled");return true;}
+}
+pub fn CreateHttpsSegmentFetch(baseUrl:string,reference:string,allowedEndpoint:string,trustedName:string,rangeStart:int64,rangeLength:int64,maxBodyBytes:int64,timeoutMs:int32,chunkBytes:int32)->HttpsSegmentFetch{
+    const prepared=Streaming.PrepareHttpsSegment(baseUrl,reference,allowedEndpoint,trustedName,rangeStart,rangeLength,maxBodyBytes);
+    const pipe=SecurePipe.CreateSecurePipe(allowedEndpoint,trustedName,SecurePipe.Http1Alpn,timeoutMs);
+    var why=prepared.Error;if(!pipe.Ready()||chunkBytes<1||chunkBytes>16384){why="FetchLimits";}
+    var phase:int32=0;var cap=chunkBytes;var headCap:int32=65536;if(why!=""){phase=7;cap=0;headCap=0;}
+    return new HttpsSegmentFetch{Pipe:pipe,Request:prepared.Wire.Slice(0,prepared.Wire.Len()),RangeStart:rangeStart,RangeLength:rangeLength,Cap:maxBodyBytes,Timeout:timeoutMs,Deadline:0,LastNow:0,Phase:phase,Why:why,Sent:0,Head:Bytes.New(headCap),Used:0,Pending:Bytes.New(cap),Count:0,Expected:-1,Total:-1,ReceivedBytes:0,DeliveredBytes:0};
+}

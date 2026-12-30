@@ -1,0 +1,33 @@
+import "../../src/Secure.wang" as Streaming;
+import Binary;
+fn Clock()->int64{const r=Sys.OsMonotonicMs();Assert(Json.AsBool(Json.Get(r,"ok")));const n=Json.AsI64(Json.Get(r,"value"));Assert(n>=0);return n;}
+fn main(){
+    const args=Os.Args();AssertEq(args.Len(),3);const endpoint=args.Get(0);const mode=args.Get(1);const ca=Crypto.HexDecodeBytes(args.Get(2));
+    Assert(endpoint.StartsWith("127.0.0.1:"));const port=endpoint.Split(":").Get(1);
+    var name="localhost";if(mode=="name"){name="wrong.invalid";}
+    const base="https://"+name+":"+port+"/media/index.m3u8";
+    var rangeStart:int64= -1;var rangeLength:int64=0;var length:int32=32769;
+    if(mode=="range"||mode=="bad-range"){rangeStart=123;rangeLength=8193;length=8193;}
+    const fetch=Streaming.CreateHttpsSegmentFetch(base,"segment.bin",endpoint,name,rangeStart,rangeLength,65536,5000,4097);
+    Assert(fetch.Ok()&&fetch.Start(Clock(),ca));var delivered:int32=0;var last:bool=false;
+    const output=Bytes.New(length);
+    for i in 0..6000{
+        const status=fetch.Step(Clock());if(status<0||status==2){break;}
+        if(status==1){
+            const chunk=fetch.Take(Clock());Assert(chunk.Ok&&chunk.Data.Len()>0&&chunk.Offset==delivered as int64);
+            Assert(delivered<=length-chunk.Data.Len());Assert(Binary.copy(output,delivered,chunk.Data,0,chunk.Data.Len()));delivered+=chunk.Data.Len();
+            if(chunk.Last){Assert(fetch.PollHandle()<0);last=true;break;}
+        }else{Time.SleepMs(1);}
+    }
+    if(mode=="full"||mode=="range"){
+        Assert(last&&fetch.Done()&&fetch.Ok()&&delivered==length&&fetch.Received()==length as int64&&fetch.Delivered()==length as int64);
+        AssertEq(fetch.ContentLength(),length as int64);if(mode=="range"){AssertEq(fetch.ResourceLength(),100000 as int64);}else{AssertEq(fetch.ResourceLength(),length as int64);}
+        for i in 0..length{AssertEq(output[i],(i*31+7)%251);}AssertEq(fetch.Step(Clock()),2);
+    }else{
+        Assert(!last&&!fetch.Done()&&!fetch.Ok()&&fetch.PollHandle()<0&&delivered<length);
+        if(mode=="name"||mode=="ca"||mode=="alpn"||mode=="bad-range"||mode=="redirect"){AssertEq(delivered,0);}
+        if(mode=="truncated"){Assert(fetch.Error()=="TruncatedTls"&&delivered>0);}
+        if(mode=="extra"){Assert(fetch.Error()=="ContentLengthMismatch"||fetch.Error()=="UnexpectedTrailingBody");}
+    }
+    Io.Println(mode+"-ok "+ToString(delivered)+" "+fetch.Error());
+}

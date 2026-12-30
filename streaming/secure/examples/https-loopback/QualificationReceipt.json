@@ -1,0 +1,115 @@
+{
+  "compilerSha256": "da1e03b7ec26f5a51114ba8cb23aaad987791f16a361fcdc2c4cd2a0422f9f9b",
+  "cwang": 0,
+  "fixture": {
+    "buildSha256": "9f969a103a7448b1a6244ac7f27ceb1b1cd4fcce07384fc9e609479fcd480362",
+    "diagnostics": 0,
+    "functions": 487,
+    "modules": 19,
+    "peer": {
+      "cases": [
+        {
+          "closeNotify": true,
+          "delivered": 32769,
+          "error": "",
+          "mode": "full",
+          "requestBytes": 104
+        },
+        {
+          "closeNotify": true,
+          "delivered": 8193,
+          "error": "",
+          "mode": "range",
+          "requestBytes": 127
+        },
+        {
+          "delivered": 0,
+          "error": "TlsFeed",
+          "mode": "name",
+          "requestBytes": 0
+        },
+        {
+          "delivered": 0,
+          "error": "TlsFeed",
+          "mode": "ca",
+          "requestBytes": 0
+        },
+        {
+          "delivered": 0,
+          "error": "TlsFeed",
+          "mode": "alpn",
+          "requestBytes": 0
+        },
+        {
+          "delivered": 28679,
+          "error": "TruncatedTls",
+          "mode": "truncated",
+          "requestBytes": 104
+        },
+        {
+          "delivered": 28679,
+          "error": "ContentLengthMismatch",
+          "mode": "extra",
+          "requestBytes": 104
+        },
+        {
+          "delivered": 0,
+          "error": "InvalidContentRange",
+          "mode": "bad-range",
+          "requestBytes": 127
+        },
+        {
+          "delivered": 0,
+          "error": "HttpHeaderRefused",
+          "mode": "redirect",
+          "requestBytes": 104
+        }
+      ],
+      "externalRuntime": false,
+      "scope": "synthetic localhost TLS1.3 HTTP1 fixed-length range and authenticated final chunk"
+    },
+    "peerSha256": "b8b4cdcfe9171e3b32eaf9abb2ffa8e516d1f3c9ab13f8002963aec785813711",
+    "strictSha256": "74793437651af937dbde526ec70bd67e79c7ea5e95395f4a5e6c9504de634b3e"
+  },
+  "format": "wang-av-native-https/1",
+  "freshAcquisitionRaw": {
+    "install-fresh.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "install-fresh.out": "ccc7eeb0e5c1794135649888844b379fe758cef11798454d61cf7c621867f328",
+    "seed.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "seed.out": "e74911de0f2b993ed856bc2d3c294d3b09676955436288a317c550d97063fbf1"
+  },
+  "initialReusedCacheRefusalSha256": "0f30d35a4bbe6f213602a2a1d5beca20646e3c9e1d9c89ce2225042a05925206",
+  "lockSha256": "115aa51b95e8c96d548b72131d38b0429749548896fa7b9b5b3922e452a69610",
+  "manifestRestored": true,
+  "portableStreamingEntryChanged": false,
+  "scope": "actual native synthetic localhost TLS1.3 HTTP1 fixed positive length/206 range; no external application or broad protocol",
+  "source": {
+    "examples/https-loopback/Main.wang": "9432e0895535bca3b86f0645ae4fe9b32e95f0db61265f1857b849d01993fb9d",
+    "examples/https-loopback/VerifyHttps.py": "90f0b040ac9ca180156af1584bc021dc23ab90fb47f7db61cd69755376ed35a1",
+    "src/HttpsSegmentFetch.wang": "3f26b46c61a3ee36c94b6fd34ac69ed0298023e8d5e8e46619f1fcf25ae87303",
+    "src/Secure.wang": "fa61bcae9bf2e86ef6271d6a358df91c3d5007cbfa7b38ead42b41bdee543db1",
+    "src/SecurePipe.wang": "4c39fc04c2350f4b6e87f94bc502bbc0b3d45b638781ce4714d95f36cd6c901d",
+    "wang.toml": "c785da67b4e7ceb4276853f4b4145eb4fdc6a81769e080fd6ea00e7bd6908517"
+  },
+  "sourceDependencies": [
+    {
+      "commit": "798c3b4bf30b5922cfff8a334245f7f5a2aae8ec",
+      "name": "Streaming",
+      "sourceSha256": "f47d243de685bce277909ae44cb72d3db83c5f7544640fa78a9c0841acf25ef2",
+      "tree": "c47981350a48ac7282080fdf926bd9b447458b61"
+    },
+    {
+      "commit": "355ef18753aa647e4a623146bc1db74b7fb8802c",
+      "name": "WangHttp",
+      "tree": "aecbab9affdde004b2266aa032bfc6ebe71f79ad"
+    }
+  ],
+  "strict": {
+    "diagnostics": 0,
+    "functions": 485,
+    "modules": 18,
+    "sha256": "58335689e5190a1b5bbe559a60d335f5d9248b0698393192da11cc3fab00a48d"
+  },
+  "target": "aarch64-apple-darwin",
+  "toolchain": "Wang 1.0.11"
+}

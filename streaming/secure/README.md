@@ -55,4 +55,16 @@ all ten independent localhost cases repeated through the package-emitted
 executable with the same peer SHA above. WBC actual exit1 unsupported1/1
 `E_WBC_INCOMPLETE` Pipe::Start; no portable graph weakened. See
 [QualificationReceipt.json](examples/secure-pipe-loopback/QualificationReceipt.json).
-Independent installed consumer and stable version tag are pending.
+Independent installed consumer actual raw TLS cases and stable source tag secure-v0.1.0 now verified, exact f30ef983. That immutable tag predates HTTPS below.
+
+## Native HTTPS fixed-length transport (development)
+
+The separate package entry now retains the prior pipe API and adds
+`CreateHttpsSegmentFetch`. It uses the exact independent portable Streaming
+request/response preparation through the generated Git lock; the portable
+package never imports this native provider. Explicit CA/name/HTTP1, bounded
+one pending chunk and exact Content-Length/206 range, final withheld until
+authenticated close and local drain. Actual native nine synthetic localhost
+cases, strict0 485/18 and fixture487/19. See
+[HTTPS qualification](examples/https-loopback/README.md). No RTMPS, full
+HLS player, external network media or portable WBC claim.
