@@ -1,0 +1,31 @@
+import "../src/Av.wang" as Flv;
+import "AvcFramingFixture.wang" as Fixture;
+fn Sha(raw:bytes)->string{return Crypto.Sha256Hex(Crypto.HexEncode(raw));}
+@Test fn CompleteClassicAvcBodiesMatchIndependentFlvTags(){
+    var config=Fixture.Config();var a=Fixture.Frame0();const b=Fixture.Frame1();const c=Fixture.Frame2();
+    const s=Flv.FlvAvcSequenceHeader(config,49);const x=Flv.FlvAvcPicture(a,0,0,972,2);
+    const y=Flv.FlvAvcPicture(b,33,33,22,1);const z=Flv.FlvAvcPicture(c,67,67,322,1);const e=Flv.FlvAvcSequenceEnd(67,5);
+    Assert(s.Ok&&s.Kind==9&&s.Timestamp==0&&s.Data.Len()==49&&x.Ok&&x.Kind==9&&x.Timestamp==0&&x.Data.Len()==972);
+    Assert(y.Ok&&y.Kind==9&&y.Timestamp==33&&y.Data.Len()==22&&z.Ok&&z.Kind==9&&z.Timestamp==67&&z.Data.Len()==322&&e.Ok&&e.Kind==9&&e.Timestamp==67&&e.Data.Len()==5);
+    AssertEq(Crypto.HexEncode(s.Data.Slice(0,5)),"1700000000");AssertEq(Crypto.HexEncode(x.Data.Slice(0,5)),"1701000000");
+    AssertEq(Crypto.HexEncode(y.Data.Slice(0,5)),"2701000000");AssertEq(Crypto.HexEncode(z.Data.Slice(0,5)),"1701000000");AssertEq(Crypto.HexEncode(e.Data),"1702000000");
+    config[0]=0;a[0]=255;
+    AssertEq(Sha(s.Data),"1c4c486bc66587b44f1fcb50386bff6570ba6a55886dfaaac9a6c72a6fa3f9d9");
+    AssertEq(Sha(x.Data),"98bd2c45769b7ff8b455d9dabc6f5269ab2e8cfa28bc656be92c6ecefbb5aa33");
+    AssertEq(Sha(y.Data),"8815d47e3bee788f1e4ea49407d32df54dcb8cbe7aa23fdfc87c078a2d13b44f");
+    AssertEq(Sha(z.Data),"da9cfca0f23cd9b8d3f25453e7b403e3c65c5c9bb04f76ca02145475ccd33371");
+    AssertEq(Sha(e.Data),"c55aa507882b692cd51a4685cba4cf0f01e99451cf6edbc30facf76a72f00a60");
+}
+@Test fn ClassicAvcSignedCompositionAndBodyLimits(){
+    const raw=Fixture.Frame1();const plus=Flv.FlvAvcPicture(raw,0,8388607,22,1);
+    const minus=Flv.FlvAvcPicture(raw,8388608,0,22,1);const neg=Flv.FlvAvcPicture(raw,4294967295,4294967294,22,1);
+    Assert(plus.Ok&&minus.Ok&&neg.Ok&&neg.Timestamp==4294967295);
+    AssertEq(Crypto.HexEncode(plus.Data.Slice(0,5)),"27017fffff");AssertEq(Crypto.HexEncode(minus.Data.Slice(0,5)),"2701800000");AssertEq(Crypto.HexEncode(neg.Data.Slice(0,5)),"2701ffffff");
+    AssertEq(Sha(plus.Data.Slice(5,22)),Sha(raw));
+    const a=Flv.FlvAvcPicture(raw,0,8388608,22,1);Assert(!a.Ok&&a.Data.Len()==0&&a.Kind==0);
+    Assert(!Flv.FlvAvcPicture(raw,8388609,0,22,1).Ok&&!Flv.FlvAvcPicture(raw,0,0,21,1).Ok&&!Flv.FlvAvcPicture(raw,0,0,16777216,1).Ok);
+    Assert(!Flv.FlvAvcPicture(raw,0,0,22,0).Ok&&!Flv.FlvAvcPicture(raw.Slice(0,16),0,0,22,1).Ok);
+    const s=Flv.FlvAvcSequenceHeader(Fixture.Config(),48);Assert(!s.Ok&&s.Data.Len()==0);
+    Assert(!Flv.FlvAvcSequenceHeader(Fixture.Config().Slice(0,43),49).Ok&&!Flv.FlvAvcSequenceHeader(Fixture.Config(),16777216).Ok);
+    Assert(!Flv.FlvAvcSequenceEnd(-1,5).Ok&&!Flv.FlvAvcSequenceEnd(4294967296,5).Ok&&!Flv.FlvAvcSequenceEnd(0,4).Ok);
+}

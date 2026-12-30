@@ -1,0 +1,97 @@
+{
+  "external_audio_rows": [
+    {
+      "body": "af00",
+      "clock": 0,
+      "sha256": "c7c0268dc5818911640931f1f50f7f916051085451a5deade6ba0bf44444b505"
+    },
+    {
+      "body": "af001188",
+      "clock": 0,
+      "sha256": "b87ef5e5c6381c5771082618d72e6d4fe15524517578922112b7dbb3226badb3"
+    },
+    {
+      "body": "af01dc004c61766336332e312e313030000230400e",
+      "clock": 0,
+      "sha256": "c8445de1c4799367e00bb1771e95e5328dc7be6f98f1de66c0d1c5271af931e8"
+    },
+    {
+      "body": "af0101182007",
+      "clock": 21,
+      "sha256": "086251c00005abc1aae4a2d8d12dbc0133eef7b90dbeb467b0261a1e7204ffc2"
+    },
+    {
+      "body": "af0101182007",
+      "clock": 43,
+      "sha256": "086251c00005abc1aae4a2d8d12dbc0133eef7b90dbeb467b0261a1e7204ffc2"
+    },
+    {
+      "body": "af0101182007",
+      "clock": 64,
+      "sha256": "086251c00005abc1aae4a2d8d12dbc0133eef7b90dbeb467b0261a1e7204ffc2"
+    },
+    {
+      "body": "af0101182007",
+      "clock": 85,
+      "sha256": "086251c00005abc1aae4a2d8d12dbc0133eef7b90dbeb467b0261a1e7204ffc2"
+    }
+  ],
+  "frames": [
+    {
+      "length": 26,
+      "offset": 0,
+      "payload_hex": "dc004c61766336332e312e313030000230400e"
+    },
+    {
+      "length": 11,
+      "offset": 26,
+      "payload_hex": "01182007"
+    },
+    {
+      "length": 11,
+      "offset": 37,
+      "payload_hex": "01182007"
+    },
+    {
+      "length": 11,
+      "offset": 48,
+      "payload_hex": "01182007"
+    },
+    {
+      "length": 11,
+      "offset": 59,
+      "payload_hex": "01182007"
+    }
+  ],
+  "initial": {
+    "exit": 1,
+    "expected": 4,
+    "observed": 5,
+    "raw_sha256": "53dc8bf4cf6122a3686c28a8a9f9135e783fcec8efd25d8b3663ccc400d40961",
+    "script_sha256": "8d75ff7d0c605f3219860ae9cd865516a4a4c1dcda4ba69640fa4ba974dfd766"
+  },
+  "raw": {
+    "silence-reference-resume/48000-1-copy-flv.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "silence-reference-resume/48000-1-copy-flv.out": "fbac4fc7e5d018bfaef5dbf3f3c6dfb2185a515fa52bd8faff5004756d62d4a8",
+    "silence-reference-resume/48000-1.adts": "53dc8bf4cf6122a3686c28a8a9f9135e783fcec8efd25d8b3663ccc400d40961",
+    "silence-reference/48000-1-encode.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "silence-reference/48000-1-encode.out": "53dc8bf4cf6122a3686c28a8a9f9135e783fcec8efd25d8b3663ccc400d40961",
+    "silence-reference/48000-1.adts": "53dc8bf4cf6122a3686c28a8a9f9135e783fcec8efd25d8b3663ccc400d40961"
+  },
+  "reference_floor_clocks": [
+    0,
+    21,
+    42,
+    64,
+    85
+  ],
+  "resume": {
+    "exit": 1,
+    "expected_audio_tags": 6,
+    "observed_audio_tags": 7,
+    "raw_sha256": "fbac4fc7e5d018bfaef5dbf3f3c6dfb2185a515fa52bd8faff5004756d62d4a8",
+    "script_sha256": "8658090a621980ca425b35a92805423581402722f163e138b345fc4af35d4e37"
+  },
+  "scope": "Optional genuine developer silence oracle held, no product or PCM qualification; external copied FLV emitted empty AF00 before exact ASC2 and exact five canonical opaque bodies. No retry, no claimed full decode parity.",
+  "subsequent_canonical_bodies_match": true
+}

@@ -1,0 +1,70 @@
+[
+  {
+    "asc": "1188",
+    "channels": 1,
+    "clocks": [
+      0,
+      21,
+      42,
+      64,
+      21333312
+    ],
+    "max_body_sha256": "2b495878acf70661e937229b87ebf7a2c52753dd99f6a48899bde08b6aeea688",
+    "opaque_sync_prefix": "af01fff100",
+    "rate": 48000,
+    "raw": "af01000301ff",
+    "raw_sha256": "56520bc2d49e3c3272906974eb1773cd622a47a0a72215ebd7446096357d841a",
+    "sequence": "af001188"
+  },
+  {
+    "asc": "1190",
+    "channels": 2,
+    "clocks": [
+      0,
+      21,
+      42,
+      64,
+      21333312
+    ],
+    "max_body_sha256": "2b495878acf70661e937229b87ebf7a2c52753dd99f6a48899bde08b6aeea688",
+    "opaque_sync_prefix": "af01fff100",
+    "rate": 48000,
+    "raw": "af01000302ff",
+    "raw_sha256": "6bf2bf25f44b3991aa09b319a63a42e2664491efc5c3c0ad7912610f710ab8ed",
+    "sequence": "af001190"
+  },
+  {
+    "asc": "1208",
+    "channels": 1,
+    "clocks": [
+      0,
+      23,
+      46,
+      69,
+      23219931
+    ],
+    "max_body_sha256": "2b495878acf70661e937229b87ebf7a2c52753dd99f6a48899bde08b6aeea688",
+    "opaque_sync_prefix": "af01fff100",
+    "rate": 44100,
+    "raw": "af01000401ff",
+    "raw_sha256": "0b67c0865424e97977645f202e1c56e88c17f5ad18de071e8cceb851945104c2",
+    "sequence": "af001208"
+  },
+  {
+    "asc": "1210",
+    "channels": 2,
+    "clocks": [
+      0,
+      23,
+      46,
+      69,
+      23219931
+    ],
+    "max_body_sha256": "2b495878acf70661e937229b87ebf7a2c52753dd99f6a48899bde08b6aeea688",
+    "opaque_sync_prefix": "af01fff100",
+    "rate": 44100,
+    "raw": "af01000402ff",
+    "raw_sha256": "33b42f7a0346d6069f7183847f92e5f2c0d62e4c29211bcc256708bd9b6dbe71",
+    "sequence": "af001210"
+  }
+]

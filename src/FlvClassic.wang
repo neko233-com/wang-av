@@ -1,0 +1,63 @@
+// Adobe FLV 10.1 Annex E: bounded classic AVC/AAC message bodies only.
+// No outer tag/container, RTMP session, encoder/decoder or Steam acceptance.
+import "AvcFraming.wang" as AvcWire;
+import "AacFraming.wang" as AacWire;
+import Binary;
+const MaxFlvBody:int32=16777215;
+pub class FlvBody{readonly Ok:bool;readonly Error:string;readonly Kind:int32;readonly Timestamp:int64;readonly Data:bytes;}
+fn BadBody(e:string)->FlvBody{return new FlvBody{Ok:false,Error:e,Kind:0,Timestamp:0,Data:Bytes.New(0)};}
+fn JoinBody(kind:int32,timestamp:int64,prefix:bytes,payload:bytes,maxPayloadBytes:int32)->FlvBody{
+    if((kind!=8&&kind!=9)||timestamp<0||timestamp>4294967295||maxPayloadBytes<1||maxPayloadBytes>MaxFlvBody||prefix.Len()<1||prefix.Len()>maxPayloadBytes||payload.Len()>maxPayloadBytes-prefix.Len()){return BadBody("BodyExtent");}
+    const out=Bytes.New(prefix.Len()+payload.Len());
+    if(!Binary.copy(out,0,prefix,0,prefix.Len())){return BadBody("CopyInvariant");}
+    if(payload.Len()>0&&!Binary.copy(out,prefix.Len(),payload,0,payload.Len())){return BadBody("CopyInvariant");}
+    return new FlvBody{Ok:true,Error:"",Kind:kind,Timestamp:timestamp,Data:out};
+}
+fn VideoBody(frameType:int32,packetType:int32,cts:int32,timestamp:int64,payload:bytes,maxPayloadBytes:int32)->FlvBody{
+    if(maxPayloadBytes<5||maxPayloadBytes>MaxFlvBody||payload.Len()>maxPayloadBytes-5||timestamp<0||timestamp>4294967295){return BadBody("VideoExtent");}
+    const prefix=Bytes.New(5);
+    prefix[0]=frameType*16+7;prefix[1]=packetType;prefix[2]=cts/65536;prefix[3]=cts/256%256;prefix[4]=cts%256;
+    return JoinBody(9,timestamp,prefix,payload,maxPayloadBytes);
+}
+// Initial sequence header at timestamp zero. Record declares High/4.1,
+// not proof of actual SPS semantics or bitstream conformance.
+pub fn FlvAvcSequenceHeader(config:bytes,maxPayloadBytes:int32)->FlvBody{
+    if(maxPayloadBytes<5||maxPayloadBytes>MaxFlvBody||config.Len()>maxPayloadBytes-5){return BadBody("VideoExtent");}
+    var maxConfig=maxPayloadBytes-5;if(maxConfig>65536){maxConfig=65536;}
+    const c=AvcWire.InspectHighAvcConfig(config,maxConfig);if(!c.Ok){return BadBody(c.Error);}
+    return VideoBody(1,0,0,0,config,maxPayloadBytes);
+}
+// One caller-designated AVCC4 AU; the VCL header class determines the
+// legacy frame-type hint. No decoder or proof of a seekable complete picture.
+pub fn FlvAvcPicture(raw:bytes,dts:int64,pts:int64,maxPayloadBytes:int32,maxNals:int32)->FlvBody{
+    if(maxPayloadBytes<5||maxPayloadBytes>MaxFlvBody||raw.Len()>maxPayloadBytes-5){return BadBody("VideoExtent");}
+    const a=AvcWire.InspectAvcc4AccessUnit(raw,dts,pts,maxPayloadBytes-5,maxNals);if(!a.Ok){return BadBody(a.Error);}
+    var frameType:int32=2;if(a.Idr){frameType=1;}
+    return VideoBody(frameType,1,a.CompositionBits,dts,raw,maxPayloadBytes);
+}
+pub fn FlvAvcSequenceEnd(timestamp:int64,maxPayloadBytes:int32)->FlvBody{
+    return VideoBody(1,2,0,timestamp,Bytes.New(0),maxPayloadBytes);
+}
+// AAC body helpers, appended to sole FlvClassic owner; AacWire is the existing
+// AacFraming module. ASC is the only rate/channel authority. Typed access-unit
+// fields are caller-provided metadata, not an authenticated encoder receipt.
+pub fn FlvAacSequenceHeader(asc:bytes,maxPayloadBytes:int32)->FlvBody{
+    if(maxPayloadBytes<4||maxPayloadBytes>16777215){return BadBody("BodyLimit");}
+    const config=AacWire.ParseAacLcConfig(asc);
+    if(!config.Ok){return BadBody("AacConfig");}
+    // Canonical AAC flags AF even for 48k/mono; ASC carries actual rate/channels.
+    return JoinBody(8,0,Crypto.HexDecodeBytes("af00"),config.Data,maxPayloadBytes);
+}
+pub fn FlvAacRaw(asc:bytes,unit:AacWire.AacLcAccessUnit,maxPayloadBytes:int32)->FlvBody{
+    if(maxPayloadBytes<3||maxPayloadBytes>16777215){return BadBody("BodyLimit");}
+    const config=AacWire.ParseAacLcConfig(asc);
+    if(!config.Ok){return BadBody("AacConfig");}
+    const n=unit.Data.Len();
+    if(n<1||n>8184||n>maxPayloadBytes-2){return BadBody("BodyExtent");}
+    if(!unit.Ok||unit.Error!=""||unit.Index<0||unit.Index>=1000000||unit.Samples!=1024||unit.SampleRate!=config.SampleRate||unit.Channels!=config.Channels||unit.FrameLength!=n+7){return BadBody("AacUnit");}
+    // Verified reader's structural range only, not proof of source provenance.
+    if(unit.StartSample!=unit.Index*1024||unit.ByteOffset<unit.Index*8||unit.ByteOffset>unit.Index*8191||unit.ByteOffset>8191000000-unit.FrameLength as int64){return BadBody("AacClockOrOffset");}
+    // Cumulative native sample count, never rounded once per frame.
+    const clock=(unit.StartSample*1000)/(config.SampleRate as int64);
+    return JoinBody(8,clock,Crypto.HexDecodeBytes("af01"),unit.Data,maxPayloadBytes);
+}

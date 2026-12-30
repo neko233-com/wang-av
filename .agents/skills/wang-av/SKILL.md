@@ -125,3 +125,9 @@ Root0.10 stable exact immutable tag independent actual strict508/27 and represen
 - `Av.InspectHighAvcConfig(raw,maxConfigBytes)`: exact version1 High100/level41 declaration, one SPS/PPS header and checked extents, four-byte length size, optional canonical 8-bit 4:2:0 suffix with no SPS extension. No SPS/PPS content or association validation. Absent suffix does not certify bit depth/chroma.
 - `Av.InspectAvcc4AccessUnit(raw,dts,pts,maxBytes,maxNals)`: strict 16MiB/256 NAL upper bounds, exact positive lengths/end, homogeneous type1 or type5 VCL with explicit optional SEI/AUD/filler, signed24 composition difference from declared u32 millisecond clocks. No entropy/slice decode, picture completeness, CBR/GOP/Steam acceptance or transport/broadcast.
 - Original hex APIs remain broader/prefix-permissive; retain shared scalar NAL/length authority. Actual official standalone3×3 and affected legacy6+Aac5+Avc3 each Source/WBC/native, zero strict diagnostics. Developer-only synthetic High4.1 fixture and independent decode parity: `docs/AvcFraming.md`; no external runtime.
+
+## Classic AVC/AAC FLV bodies (development)
+
+- Use the single `FlvClassic` owner via the root AV facade. Body-only kind9 legacy AVC sequence/picture/end, exact strict AVC record/AVCC and caller u32 DTS/signed24 CTS. Body-only kind8 canonical AAC AF00 strict ASC and AF01 opaque typed AAC-LC carrier, cumulative sample-floor milliseconds anchored at zero.
+- Whole caller body cap ≤0xffffff, detached body, empty on failure. Typed metadata checks do not establish provenance or actual codec syntax. No outer tags/file/mux ordering, queue, RTMP/session/transport, PCM/video decode, Steam or broadcast.
+- Existing synthetic independent AVC-body and opaque AAC vectors; held optional external AAC observation is not qualification and must not broaden strict ASC/clock admission. See `docs/FlvClassic.md`.

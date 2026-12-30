@@ -213,3 +213,7 @@ Stable [v0.10.0](https://github.com/neko233-com/wang-av/releases/tag/v0.10.0) ex
 ### Strict raw AVC framing (development)
 
 `Av.InspectHighAvcConfig` and `Av.InspectAvcc4AccessUnit` add exact bounded High/level4.1 configuration header declarations, single SPS/PPS, canonical optional High suffix, four-byte NAL lengths, homogeneous IDR/non-IDR VCL, and caller unsigned32 ms/signed24 composition offset. No SPS/slice/picture decode, codec encode or platform broadcast. The broader legacy hex APIs retain previous semantics. Actual standalone 3×3 and affected legacy6+AAC5+AVC3 each three modes; genuine tiny synthetic fixture independently decoded outside Wang only. Stable AV0.10 unchanged. [Scope and receipts](docs/AvcFraming.md).
+
+### Classic AVC/AAC FLV message bodies (development)
+
+`Av.FlvAvcSequenceHeader/Picture/SequenceEnd` and `Av.FlvAacSequenceHeader/Raw` construct detached bounded classic kind9/kind8 bodies via existing strict framing, exact caller video DTS/CTS and cumulative AAC floor clock. No outer tags/file/mux, session/queue/transport, codec or Steam compatibility. Optional genuine AAC external observation was held (empty ASC and differing rounding), with no product widening or decode claim. [Scope and receipts](docs/FlvClassic.md).

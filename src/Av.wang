@@ -1,5 +1,6 @@
 import "AacFraming.wang" as AacCodec;
 import "AvcFraming.wang" as AvcWire;
+import "FlvClassic.wang" as FlvWire;
 // wang-av — audio/video container primitives over hex byte windows, built on wang-bytes.
 // WAV: 16-bit PCM RIFF writer + header parser. MP4: ISO BMFF box listing + mvhd duration.
 
@@ -896,3 +897,10 @@ pub fn NewAacLcAdtsReader(asc:bytes,maxFrameBytes:int32,maxChunkBytes:int32,maxT
 // Narrow raw AVC header/extent inspection. Does not decode SPS or slices.
 pub fn InspectHighAvcConfig(raw:bytes,maxConfigBytes:int32)->AvcWire.HighAvcConfig{return AvcWire.InspectHighAvcConfig(raw,maxConfigBytes);}
 pub fn InspectAvcc4AccessUnit(raw:bytes,dts:int64,pts:int64,maxBytes:int32,maxNals:int32)->AvcWire.AccessUnitEnvelope{return AvcWire.InspectAvcc4AccessUnit(raw,dts,pts,maxBytes,maxNals);}
+
+// Classic AVC/AAC FLV body-only API; no outer mux or transport.
+pub fn FlvAvcSequenceHeader(config:bytes,maxPayloadBytes:int32)->FlvWire.FlvBody{return FlvWire.FlvAvcSequenceHeader(config,maxPayloadBytes);}
+pub fn FlvAvcPicture(raw:bytes,dts:int64,pts:int64,maxPayloadBytes:int32,maxNals:int32)->FlvWire.FlvBody{return FlvWire.FlvAvcPicture(raw,dts,pts,maxPayloadBytes,maxNals);}
+pub fn FlvAvcSequenceEnd(timestamp:int64,maxPayloadBytes:int32)->FlvWire.FlvBody{return FlvWire.FlvAvcSequenceEnd(timestamp,maxPayloadBytes);}
+pub fn FlvAacSequenceHeader(asc:bytes,maxPayloadBytes:int32)->FlvWire.FlvBody{return FlvWire.FlvAacSequenceHeader(asc,maxPayloadBytes);}
+pub fn FlvAacRaw(asc:bytes,unit:AacCodec.AacLcAccessUnit,maxPayloadBytes:int32)->FlvWire.FlvBody{return FlvWire.FlvAacRaw(asc,unit,maxPayloadBytes);}

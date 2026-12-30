@@ -1,0 +1,47 @@
+import "../src/Av.wang" as Flv;
+import "../src/AacFraming.wang" as Aac;
+fn Unit(index:int64,offset:int64,rate:int32,channels:int32,payload:bytes)->Aac.AacLcAccessUnit{
+    return new Aac.AacLcAccessUnit{Ok:true,Error:"",Index:index,ByteOffset:offset,FrameLength:payload.Len()+7,StartSample:index*1024,Samples:1024,SampleRate:rate,Channels:channels,Data:payload.Slice(0,payload.Len())};
+}
+fn Check(ascHex:string,rate:int32,ch:int32,rawHex:string,t1:int64,t2:int64,t3:int64,last:int64){
+    const asc=Crypto.HexDecodeBytes(ascHex);const seq=Flv.FlvAacSequenceHeader(asc,4);
+    Assert(seq.Ok&&seq.Kind==8&&seq.Timestamp==0);AssertEq(Crypto.HexEncode(seq.Data),"af00"+ascHex);
+    const payload=Crypto.HexDecodeBytes(rawHex);const a=Unit(0,0,rate,ch,payload);const u=Flv.FlvAacRaw(asc,a,6);
+    Assert(u.Ok&&u.Kind==8&&u.Timestamp==0);AssertEq(Crypto.HexEncode(u.Data),"af01"+rawHex);
+    const b=Flv.FlvAacRaw(asc,Unit(1,11,rate,ch,payload),6);const c=Flv.FlvAacRaw(asc,Unit(2,22,rate,ch,payload),6);const d=Flv.FlvAacRaw(asc,Unit(3,33,rate,ch,payload),6);
+    Assert(b.Ok&&c.Ok&&d.Ok&&b.Timestamp==t1&&c.Timestamp==t2&&d.Timestamp==t3);
+    const z=Flv.FlvAacRaw(asc,Unit(999999,8190991809,rate,ch,payload),6);Assert(z.Ok&&z.Timestamp==last);
+    asc[0]=0;a.Data[0]=255;AssertEq(Crypto.HexEncode(seq.Data),"af00"+ascHex);AssertEq(Crypto.HexEncode(u.Data),"af01"+rawHex);
+}
+@Test fn ExactAllFourCanonicalAudioHeadersAndRationalClock(){
+    Check("1188",48000,1,"000301ff",21,42,64,21333312);
+    Check("1190",48000,2,"000302ff",21,42,64,21333312);
+    Check("1208",44100,1,"000401ff",23,46,69,23219931);
+    Check("1210",44100,2,"000402ff",23,46,69,23219931);
+}
+@Test fn ReaderOwnedOpaquePayloadAndCaps(){
+    const asc=Crypto.HexDecodeBytes("1188");const reader=Aac.NewAacLcAdtsReader(asc,32,32,21,2);
+    const wire=Crypto.HexDecodeBytes("fff14c40017ffc000301fffff14c40015ffcaa5501");
+    const h=reader.Push(wire,0);Assert(h.Ok&&h.Consumed==7);const p=reader.Push(wire,7);Assert(p.Ok&&p.Kind==1&&p.Consumed==4);
+    const a=reader.Take();Assert(a.Ok);const x=Flv.FlvAacRaw(asc,a,6);Assert(x.Ok&&x.Timestamp==0);AssertEq(Crypto.HexEncode(x.Data),"af01000301ff");
+    const h2=reader.Push(wire,11);Assert(h2.Ok&&h2.Consumed==7);const p2=reader.Push(wire,18);Assert(p2.Ok&&p2.Kind==1&&p2.Consumed==3);
+    const b=reader.Take();const y=Flv.FlvAacRaw(asc,b,5);Assert(y.Ok&&y.Timestamp==21&&reader.Finish());AssertEq(Crypto.HexEncode(y.Data),"af01aa5501");
+    wire[7]=42;b.Data[0]=0;AssertEq(Crypto.HexEncode(x.Data),"af01000301ff");AssertEq(Crypto.HexEncode(y.Data),"af01aa5501");
+    const opaque=Flv.FlvAacRaw(asc,Unit(0,0,48000,1,Crypto.HexDecodeBytes("fff100")),5);Assert(opaque.Ok);AssertEq(Crypto.HexEncode(opaque.Data),"af01fff100");
+    const big=Unit(0,0,48000,1,Bytes.New(8184));Assert(!Flv.FlvAacRaw(asc,big,8185).Ok);const max=Flv.FlvAacRaw(asc,big,8186);Assert(max.Ok&&max.Data.Len()==8186);
+    AssertEq(Crypto.Sha256Hex(Crypto.HexEncode(max.Data)),"2b495878acf70661e937229b87ebf7a2c52753dd99f6a48899bde08b6aeea688");
+}
+@Test fn MalformedCallerCarrierAndConfigurationRefuse(){
+    const asc=Crypto.HexDecodeBytes("1188");const p=Crypto.HexDecodeBytes("01");const u=Unit(0,0,48000,1,p);
+    Assert(!Flv.FlvAacSequenceHeader(asc,3).Ok&&!Flv.FlvAacSequenceHeader(asc,16777216).Ok);
+    Assert(!Flv.FlvAacSequenceHeader(Crypto.HexDecodeBytes("1189"),4).Ok&&!Flv.FlvAacSequenceHeader(Crypto.HexDecodeBytes("f84640"),5).Ok);
+    Assert(!Flv.FlvAacRaw(asc,u,2).Ok&&!Flv.FlvAacRaw(asc,u,16777216).Ok&&!Flv.FlvAacRaw(Crypto.HexDecodeBytes("1190"),u,3).Ok);
+    u.Error="forged";Assert(!Flv.FlvAacRaw(asc,u,3).Ok);u.Error="";u.Ok=false;Assert(!Flv.FlvAacRaw(asc,u,3).Ok);u.Ok=true;
+    u.StartSample=1;Assert(!Flv.FlvAacRaw(asc,u,3).Ok);u.StartSample=0;u.FrameLength=9;Assert(!Flv.FlvAacRaw(asc,u,3).Ok);u.FrameLength=8;
+    u.Samples=2048;Assert(!Flv.FlvAacRaw(asc,u,3).Ok);u.Samples=1024;u.ByteOffset=1;Assert(!Flv.FlvAacRaw(asc,u,3).Ok);u.ByteOffset=0;
+    u.SampleRate=44100;Assert(!Flv.FlvAacRaw(asc,u,3).Ok);u.SampleRate=48000;u.Channels=2;Assert(!Flv.FlvAacRaw(asc,u,3).Ok);u.Channels=1;
+    Assert(!Flv.FlvAacRaw(asc,Unit(-1,0,48000,1,p),3).Ok&&!Flv.FlvAacRaw(asc,Unit(1000000,8191000000,48000,1,p),3).Ok);
+    Assert(!Flv.FlvAacRaw(asc,Unit(1,7,48000,1,p),3).Ok&&!Flv.FlvAacRaw(asc,Unit(1,8192,48000,1,p),3).Ok);
+    Assert(!Flv.FlvAacRaw(asc,Unit(0,0,48000,1,Bytes.New(0)),3).Ok&&!Flv.FlvAacRaw(asc,Unit(0,0,48000,1,Bytes.New(8185)),8187).Ok);
+    const ok=Flv.FlvAacRaw(asc,u,3);Assert(ok.Ok&&ok.Timestamp==0);AssertEq(Crypto.HexEncode(ok.Data),"af0101");
+}
