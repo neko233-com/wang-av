@@ -1,0 +1,58 @@
+{
+  "compilerSha256": "da1e03b7ec26f5a51114ba8cb23aaad987791f16a361fcdc2c4cd2a0422f9f9b",
+  "consumerSha256": "8cb035c747f307e986bfd7944db8baa5ab647ca4ce1ec05212e22ba582b4443a",
+  "cwang": 0,
+  "format": "wang-av-secure-https-external/1",
+  "lockSha256": "ef7b583e72c3036b62a6fb2a8471ed3b2b6783f27c4f8f703ba0c55853d9f1be",
+  "oldBranchTransitiveRefusalSha256": "a454061b4da2d575148718f216ede677e782661786d78e594051e59f2c097f30",
+  "oracleSha256": "3b13ac84c8010288c65858d7f229f2ab7c210eb1c103ece6a6ba1795676ff5fe",
+  "peer": {
+    "cases": [
+      {
+        "bodyBytes": 17,
+        "closeNotify": true,
+        "mode": "range",
+        "requestBytes": 128
+      },
+      {
+        "mode": "bad-ca",
+        "requestBytes": 0
+      }
+    ],
+    "scope": "independent installed native HTTPS fixed 206 range TLS1.3, synthetic localhost only"
+  },
+  "portableCommit": "28cd8905090c4ca99bfe50641d3fafdadac72313",
+  "portableTag": "streaming-v0.2.0",
+  "postTagRuntimeRepeated": false,
+  "raw": {
+    "build.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "build.out": "0635dcc8a2c159618acfb6ef086bc1c28cbef4e8931fdcb8270483f12fcfa963",
+    "install.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "install.out": "1e822e17b1299930272868dd4588984ffbb7b6d12337364a26b68745c3b7ce36",
+    "locked.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "locked.out": "1e822e17b1299930272868dd4588984ffbb7b6d12337364a26b68745c3b7ce36",
+    "peer.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "peer.json": "12229c1ceede89ef09776b000f4aec7b5cd00ebe3c962f2df4710bd40fb3c782",
+    "pins.after": "2a910169f30022ec323a32e7f15ee6ba4431cf79a2346a8174a977ea96bcb42f",
+    "pins.before": "2a910169f30022ec323a32e7f15ee6ba4431cf79a2346a8174a977ea96bcb42f",
+    "seed-http.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "seed-http.out": "c3c35d0d63573103f2bdde71b7beac4768e501a7a4a22014524299213aec107c",
+    "seed-stream.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "seed-stream.out": "4c5a0aac3f7e44b5da8987d04b9f70a769dfe4feadeec58b9dd888600b8fea8b",
+    "strict.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "strict.json": "64cb7725e8c0fb0952a82078b1b734ef743e37721a943d9e8dd4ab2f10ab3202"
+  },
+  "scope": "independent installed native fixed HTTPS 206 range17 and bad CA local synthetic peer; no external network or RTMPS",
+  "secureCommit": "0b2539dbca320c03697975363031452abe3ce049",
+  "secureTag": "secure-v0.2.0",
+  "secureTree": "62372bb35be7ab0ecfea9dd915d5840b2454816c",
+  "strict": {
+    "diagnostics": 0,
+    "functions": 521,
+    "modules": 19,
+    "sha256": "64cb7725e8c0fb0952a82078b1b734ef743e37721a943d9e8dd4ab2f10ab3202"
+  },
+  "tagCommit": "0b2539dbca320c03697975363031452abe3ce049",
+  "target": "aarch64-apple-darwin",
+  "toolchain": "Wang 1.0.11"
+}

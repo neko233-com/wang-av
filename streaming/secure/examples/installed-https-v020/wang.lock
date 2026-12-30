@@ -1,0 +1,24 @@
+version = 3
+
+[[packages]]
+name = "Secure"
+git = "https://github.com/neko233-com/wang-av"
+selector = "branch"
+tag = "main"
+subdir = "streaming/secure"
+commit = "0b2539dbca320c03697975363031452abe3ce049"
+
+[[packages]]
+name = "Streaming"
+git = "https://github.com/neko233-com/wang-av"
+selector = "tag"
+tag = "streaming-v0.2.0"
+subdir = "streaming"
+commit = "28cd8905090c4ca99bfe50641d3fafdadac72313"
+
+[[packages]]
+name = "WangHttp"
+git = "https://github.com/neko233-com/wang-http"
+selector = "branch"
+tag = "main"
+commit = "355ef18753aa647e4a623146bc1db74b7fb8802c"
