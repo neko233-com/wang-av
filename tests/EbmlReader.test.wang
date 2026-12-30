@@ -1,0 +1,30 @@
+import "../src/Av.wang" as Ebml;
+import "../src/EbmlWire.wang" as Wire;
+@Test fn FiniteNestedSpansOneByteAndDrain(){
+    const r=Ebml.CreateEbmlReader(64,64,5,2,1,true);const raw=Crypto.HexDecodeBytes("a085a18111a280");var at:int32=0;var headers:int32=0;var spans:int32=0;var ends:int32=0;
+    while(at<raw.Len()){
+        const c=raw.Slice(at,at+1);const e=r.Push(c,0);Assert(e.Ok&&e.Consumed==1);at+=1;
+        if(e.Kind==1){headers+=1;if(e.Id==160){Assert(e.Depth==0&&e.Start==0&&e.DataStart==2&&e.End==7);Assert(r.EnterMaster());}else if(e.Id==161){Assert(e.Depth==1&&e.Start==2&&e.DataStart==4&&e.End==5&&!e.ElementEnd);}else{Assert(e.Id==162&&e.ElementEnd&&e.Start==5&&e.End==7);}}
+        if(e.Kind==2){spans+=1;Assert(e.Id==161&&e.DataCount==1&&e.DataOffset==0&&e.PayloadOffset==0&&e.ElementEnd&&c[e.DataOffset]==17);}
+    }
+    const end=r.Push(Bytes.New(0),0);Assert(end.Ok&&end.Kind==3&&end.Consumed==0&&end.Id==160&&end.Depth==0&&end.Offset==7);ends+=1;
+    Assert(headers==3&&spans==1&&ends==1&&r.Finish().Ok&&r.Finished());
+}
+@Test fn FiniteNonShortestExplicitPolicyAndUnknownSize(){
+    const raw=Crypto.HexDecodeBytes("a14001ff");const p=Ebml.CreateEbmlReader(32,32,2,1,8,false);const h=p.Push(raw,0);Assert(h.Ok&&h.Id==161&&h.DataStart==3&&h.End==4&&h.Consumed==3);
+    const d=p.Push(raw,3);Assert(d.Ok&&d.Kind==2&&d.DataOffset==3&&d.DataCount==1&&p.Finish().Ok);
+    const q=Ebml.CreateEbmlReader(32,32,2,1,8,true);Assert(!q.Push(raw,0).Ok);
+    const u=Ebml.CreateEbmlReader(32,32,2,1,8,false);Assert(!u.Push(Crypto.HexDecodeBytes("a17fff"),0).Ok);
+    const big=Crypto.HexDecodeBytes("017fffffffffffff");AssertEq(Wire.ReadFiniteSize(big,0,8,false),36028797018963967 as int64);
+    AssertEq(Wire.ReadFiniteSize(Crypto.HexDecodeBytes("01ffffffffffffff"),0,8,false),-1 as int64);
+    AssertEq(Wire.ReadId(Crypto.HexDecodeBytes("80"),0,1),128 as int64);AssertEq(Wire.ReadId(Crypto.HexDecodeBytes("407f"),0,2),16511 as int64);
+    AssertEq(Wire.ReadId(Crypto.HexDecodeBytes("ff"),0,1),-1 as int64);AssertEq(Wire.ReadId(Crypto.HexDecodeBytes("4001"),0,2),-1 as int64);AssertEq(Wire.ReadId(Crypto.HexDecodeBytes("7fff"),0,2),-1 as int64);AssertEq(Wire.ReadId(Crypto.HexDecodeBytes("200000"),0,3),-1 as int64);AssertEq(Wire.ReadId(Crypto.HexDecodeBytes("3fffff"),0,3),-1 as int64);
+    AssertEq(Wire.VintWidth(256),0);AssertEq(Wire.VintWidth(-1),0);
+}
+@Test fn StrictParentDepthCountTruncateCancel(){
+    const r=Ebml.CreateEbmlReader(32,32,4,2,8,true);const raw=Crypto.HexDecodeBytes("a081a18122");const h=r.Push(raw,0);Assert(h.Ok&&r.EnterMaster());const e=r.Push(raw,2);Assert(!e.Ok&&e.Consumed==1&&r.Offset()==3&&!r.Finish().Ok);
+    const q=Ebml.CreateEbmlReader(32,32,4,1,8,true);const nested=Crypto.HexDecodeBytes("a082a180");Assert(q.Push(nested,0).Ok&&q.EnterMaster());Assert(q.Push(nested,2).Ok&&!q.EnterMaster()&&!q.Ready());
+    const count=Ebml.CreateEbmlReader(32,32,1,1,8,true);const leaves=Crypto.HexDecodeBytes("a180a280");Assert(count.Push(leaves,0).Ok&&!count.Push(leaves,2).Ok);
+    const t=Ebml.CreateEbmlReader(32,32,4,1,8,true);Assert(t.Push(Crypto.HexDecodeBytes("a082"),0).Ok&&t.EnterMaster()&&!t.Finish().Ok);
+    const c=Ebml.CreateEbmlReader(32,32,4,1,8,true);Assert(c.Push(leaves,0).Ok&&c.Cancel()&&!c.Finish().Ok&&!c.Push(leaves,2).Ok);
+}

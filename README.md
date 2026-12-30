@@ -133,3 +133,7 @@ Adds the already independently verified restricted VP8 keyframe decoder and isol
 ## Bounded finite WebM sample extraction (development source)
 
 `Av.CreateWebmDemux` extracts one detached sample at a time from the exact finite single-track VP8 layout of the current Wang mux. Cues/offsets, signed relative timestamp and explicit BlockDuration, checked finite element extents, fixed bounded scratch, cancellation and complete Finish. Actual 4×3 affected tests plus independent exact three-packet/timing proof; no laced/inter/unknown-size/general WebM or codec decoder claim. [API and evidence](docs/WebmDemux.md). Immutable AV v0.6.0 predates this development source.
+
+## Finite nested EBML reader (development source)
+
+`Av.CreateEbmlReader` yields bounded header, caller leaf span and explicit master-end events, finite size and canonical IDs, optional shortest-size policy, exact parent/depth/count limits and Finish/Cancel. No payload retention or media/schema claim. Existing finite WebM shares the same VINT authority. Actual affected5×3; [scope and evidence](docs/EbmlReader.md).

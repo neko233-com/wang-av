@@ -1,0 +1,16 @@
+pub fn VintWidth(b:int32)->int32{if(b<1||b>255){return 0;}var bit:int32=128;var w:int32=1;while(w<=8){if(b/bit%2==1){return w;}bit/=2;w+=1;}return 0;}
+pub fn ReadFiniteSize(b:bytes,at:int32,w:int32,shortest:bool)->int64{
+    if(w<1||w>8||at<0||at>b.Len()||w>b.Len()-at||VintWidth(b[at] as int32)!=w){return -1;}
+    var marker:int64=1;for i in 0..(8-w){marker*=2;}
+    var n:int64=(b[at] as int64)-marker;var bound:int64=marker;
+    for i in 1..w{n=n*256+(b[at+i] as int64);bound*=256;}
+    if(n==bound-1){return -1;} // unknown-size sentinel
+    if(shortest&&w>1&&n<bound/128-1){return -1;} // exact shortest finite size
+    return n;
+}
+
+pub fn ReadId(b:bytes,at:int32,w:int32)->int64{
+    if(w<1||w>4||at<0||at>b.Len()||w>b.Len()-at||VintWidth(b[at] as int32)!=w){return -1;}
+    var id:int64=0;for i in 0..w{id=id*256+(b[at+i] as int64);}
+    if(w==1&&(id<0x80||id>0xfe)||w==2&&(id<0x407f||id>0x7ffe)||w==3&&(id<0x203fff||id>0x3ffffe)||w==4&&(id<0x101fffff||id>0x1ffffffe)){return -1;}return id;
+}

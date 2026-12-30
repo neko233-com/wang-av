@@ -82,3 +82,5 @@ Parse RIFF/ISO BMFF only after complete checked buffer ranges; no partial box su
 Root 0.6.0 stable includes restricted VP8 keyframe decode and isolated single-run fMP4 incremental sample extraction; actual aggregate 37×3 and independent installed 1×3 passed on exact tagged source. Optional streaming components remain independent.
 
 `Av.CreateWebmDemux`: exact finite Wang single-track VP8 mux profile only; one detached Take, bounded Cues/sample scratch, signed relative timestamp/explicit duration and exact Finish. Reject lacing/unknown sizes/inter/other codecs; shared envelope check is not entropy validation. Actual affected 4×3 and developer-only independent packet/time proof; see docs/WebmDemux.md.
+
+`Av.CreateEbmlReader` framing only: canonical ID, finite VINT (optionally shortest), explicit EnterMaster from current header, caller-owned leaf span, drain zero-consume master close before Finish. No retained payload, schema inference or unknown-size/lacing/codec claim. Actual affected5×3; docs/EbmlReader.md.

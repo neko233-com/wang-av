@@ -1,0 +1,64 @@
+{
+  "format": "wang-av.ebml-reader/1",
+  "compilerSha256": "da1e03b7ec26f5a51114ba8cb23aaad987791f16a361fcdc2c4cd2a0422f9f9b",
+  "scope": "finite bounded nested EBML, no schema or media claim",
+  "files": {
+    "src/Av.wang": "501ecbe513081449956f32bdd8ee7546962d7d108eadf0ab6d378e903801ddd2",
+    "src/EbmlReader.wang": "3e84226ab671da744985e5eb768318e6af1fc3f47912404f8d6fdc83f6a60652",
+    "src/EbmlWire.wang": "c83e7f8c7f69b9dda51c2dcbead1342ae79fab88e369db47de2f2e6549466d14",
+    "src/WebmDemux.wang": "6a1cdff546039f0313c9bc2bbeb666e64833c4544674f6dc1734af458818a28e",
+    "tests/EbmlReader.test.wang": "fdb32ae8ce3047ac98e06d2655fea20732eaf018c410ead50993cac04618c64e",
+    "tests/WebmDemux.test.wang": "1b90290ae4c2f5ee038fe9851fddf544805cbbca2bdad447b5f3d0ef77e4004f",
+    "wang.lock": "0da12978087afbd45e8fc0f8529f185ad44c7ba92269c37048cfe557e7ad6bda"
+  },
+  "raw": {
+    "locked.out": "36550fda8e5a52eace9fc53eb3b5a4c381722685a164d496c74a5342bd39bf65",
+    "locked.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "strict.json": "f8388d54e6819966e3452417bc3f93f96c2519323fa41e4cf6675aca6a77edf4",
+    "strict.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "EbmlReader-source.out": "50f7808773a621354d7e37f7cb3a2b055a3b31318d709f85be64509ca5345768",
+    "EbmlReader-source.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "EbmlReader-wbc.out": "6e28bd934840ad3c22c1588c2b35a9444c5515163a6bfef5da840252d821ae31",
+    "EbmlReader-wbc.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "EbmlReader-native.out": "2da278e661418b048880ffcc16e9c9ae783b0abe5e455e553e62306209087d49",
+    "EbmlReader-native.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "WebmDemux-source.out": "bdae910ffd98182664eb4acf1bbf8577be86e5162881c938fb23bc0f62d966cf",
+    "WebmDemux-source.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "WebmDemux-wbc.out": "39f75ea207da319cd666f46f57268780359af1b6abd3f676c3bb8f1f15256d11",
+    "WebmDemux-wbc.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "WebmDemux-native.out": "7371b8b12da6a6a3705edacae63695e465ac04277fdd88c57c040545fa8b9daf",
+    "WebmDemux-native.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "strict": {
+    "diagnostics": [],
+    "format": "wang-check/1",
+    "functions": 345,
+    "modules": 17,
+    "ok": true,
+    "ownership": "strict"
+  },
+  "cases": {
+    "source": 5,
+    "wbc": 5,
+    "native": 5,
+    "unsupported": 0,
+    "skipped": 0
+  },
+  "priorDirect": {
+    "strict": {
+      "diagnostics": [],
+      "format": "wang-check/1",
+      "functions": 20,
+      "modules": 3,
+      "ok": true,
+      "ownership": "strict"
+    },
+    "raw": {
+      "strict.json": "235ddedf2dc581e0010891cc2b8dc359b422ec331542aef639a589742b0920e9",
+      "source.out": "50f7808773a621354d7e37f7cb3a2b055a3b31318d709f85be64509ca5345768",
+      "wbc.out": "16c6b403548dbdad6673108d82e2a70224d52384bb9c5c0a75204403536021ed",
+      "native.out": "7f1908dbb4f033d5b8303c659ce87d46fae99cedae05135c6e172f678785ceb7"
+    },
+    "casesEachMode": 3
+  }
+}

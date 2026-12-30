@@ -6,6 +6,7 @@ import Binary;
 import "./Mov.wang" as Mov;
 import "./Webm.wang" as Webm;
 import "./WebmDemux.wang" as WebmSamples;
+import "./EbmlReader.wang" as EbmlFraming;
 import "./Vp8Dc.wang" as Vp8Dc;
 import "./Hls.wang" as Hls;
 import "./IsoBmffStream.wang" as IsoBmffStream;
@@ -847,3 +848,5 @@ pub fn DecodeVp8KeyframeIntraYuv420(packet:bytes,maxPixels:int64,maxPacketBytes:
 pub fn CreateFmp4SampleDemux(maxStream:int64,maxMetadata:int32,maxSamples:int32,maxSampleBytes:int32,maxChunk:int32)->Fmp4SampleDemux.Demux{return Fmp4SampleDemux.CreateFmp4SampleDemux(maxStream,maxMetadata,maxSamples,maxSampleBytes,maxChunk);}
 
 pub fn CreateWebmDemux(maxStream:int64,maxFrames:int32,maxSampleBytes:int32,maxChunk:int32)->WebmSamples.WebmDemux{return WebmSamples.CreateWebmDemux(maxStream,maxFrames,maxSampleBytes,maxChunk);}
+
+pub fn CreateEbmlReader(maxStream:int64,maxElement:int64,maxElements:int32,maxDepth:int32,maxChunk:int32,shortest:bool)->EbmlFraming.Reader{return EbmlFraming.CreateEbmlReader(maxStream,maxElement,maxElements,maxDepth,maxChunk,shortest);}

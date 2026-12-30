@@ -1,0 +1,82 @@
+// Finite EBML framing only. IDs are wire integers, schema belongs to caller.
+// Explicit EnterMaster after a header; otherwise payload span (no retained bytes).
+import "EbmlWire.wang" as Wire;
+pub class EbmlEvent{
+    readonly Ok:bool;readonly Error:string;readonly Kind:int32;readonly Consumed:int32;
+    readonly Offset:int64;readonly Id:int64;readonly Start:int64;readonly DataStart:int64;readonly End:int64;readonly Depth:int32;
+    readonly DataOffset:int32;readonly DataCount:int32;readonly PayloadOffset:int64;readonly ElementEnd:bool;
+}
+fn Event(ok:bool,e:string,kind:int32,n:int32,offset:int64,id:int64,start:int64,data:int64,end:int64,depth:int32,rawAt:int32,rawN:int32,payload:int64,done:bool)->EbmlEvent{
+    return new EbmlEvent{Ok:ok,Error:e,Kind:kind,Consumed:n,Offset:offset,Id:id,Start:start,DataStart:data,End:end,Depth:depth,DataOffset:rawAt,DataCount:rawN,PayloadOffset:payload,ElementEnd:done};
+}
+pub class Reader{
+    private MaxStream:int64;private MaxElement:int64;private MaxElements:int32;private MaxDepth:int32;private MaxChunk:int32;private Shortest:bool;
+    private At:int64;private Count:int32;private DepthValue:int32;private Why:string;private FinishedValue:bool;
+    private Ends:List<int64>;private Ids:List<int64>;private Starts:List<int64>;private DataStarts:List<int64>;
+    private Header:bytes;private Used:int32;private Need:int32;private IdWidth:int32;
+    private Pending:bool;private Leaf:bool;private IdValue:int64;private StartValue:int64;private DataValue:int64;private EndValue:int64;
+    pub fn Ready()->bool{return self.Why=="";}
+    pub fn Error()->string{return self.Why;}
+    pub fn Offset()->int64{return self.At;}
+    pub fn Depth()->int32{return self.DepthValue;}
+    pub fn Finished()->bool{return self.FinishedValue&&self.Why=="";}
+    fn Fail(e:string,n:int32)->EbmlEvent{self.Why=e;self.Pending=false;self.Leaf=false;return Event(false,e,0,n,self.At,0,0,0,0,self.DepthValue,0,0,0,false);}
+    fn ParentEnd()->int64{if(self.DepthValue==0){return self.MaxStream;}return self.Ends.Get(self.DepthValue-1);}
+    fn Reset(){self.Used=0;self.Need=1;self.IdWidth=0;self.Pending=false;self.Leaf=false;}
+    // The header's exact finite extent is admitted before the caller may enter.
+    // False is terminal on wrong state or depth overflow; empty masters legal.
+    pub fn EnterMaster()->bool{
+        if(self.Why!=""||self.FinishedValue){return false;}
+        if(!self.Pending||self.At!=self.DataValue||self.DepthValue>=self.MaxDepth){self.Fail("MasterState",0);return false;}
+        self.Ends.Set(self.DepthValue,self.EndValue);self.Ids.Set(self.DepthValue,self.IdValue);self.Starts.Set(self.DepthValue,self.StartValue);self.DataStarts.Set(self.DepthValue,self.DataValue);self.DepthValue+=1;self.Reset();return true;
+    }
+    // Kind0 progress, 1 header (may EnterMaster), 2 caller-byte leaf span,
+    // 3 master end with Consumed=0, 4 complete from Finish. Drain end events.
+    pub fn Push(chunk:bytes,offset:int32)->EbmlEvent{
+        if(self.Why!=""){return Event(false,self.Why,0,0,self.At,0,0,0,0,self.DepthValue,0,0,0,false);}if(self.FinishedValue){return Event(false,"Finished",0,0,self.At,0,0,0,0,self.DepthValue,0,0,0,false);}
+        if(offset<0||offset>chunk.Len()||chunk.Len()>self.MaxChunk){return self.Fail("ChunkLimit",0);}
+        if(self.Pending){self.Pending=false;if(self.At<self.EndValue){self.Leaf=true;}else{self.Reset();}}
+        if(self.Leaf){
+            const offered=(chunk.Len()-offset) as int64;if(offered==0){return Event(true,"",0,0,self.At,0,0,0,0,self.DepthValue,0,0,0,false);}
+            var n=offered;if(n>self.EndValue-self.At){n=self.EndValue-self.At;}
+            if(n<1||n>self.ParentEnd()-self.At||n>self.MaxStream-self.At){return self.Fail("LeafExtent",0);}
+            const payload=self.At-self.DataValue;self.At+=n;const done=self.At==self.EndValue;
+            const ev=Event(true,"",2,n as int32,self.At,self.IdValue,self.StartValue,self.DataValue,self.EndValue,self.DepthValue,offset,n as int32,payload,done);
+            if(done){self.Reset();}return ev;
+        }
+        if(self.DepthValue>0&&self.At==self.ParentEnd()){
+            if(self.Used!=0){return self.Fail("TruncatedChildHeader",0);}
+            self.DepthValue-=1;const index=self.DepthValue;
+            return Event(true,"",3,0,self.At,self.Ids.Get(index),self.Starts.Get(index),self.DataStarts.Get(index),self.Ends.Get(index),index,0,0,0,true);
+        }
+        if(self.At>self.ParentEnd()){return self.Fail("ParentExtent",0);}
+        var cursor=offset;
+        if(self.Used==0){self.StartValue=self.At;}
+        while(cursor<chunk.Len()&&self.Used<self.Need){
+            if(self.At>=self.ParentEnd()||self.At>=self.MaxStream){return self.Fail("HeaderExtent",cursor-offset);}
+            self.Header[self.Used]=chunk[cursor];self.At+=1;self.Used+=1;cursor+=1;
+            if(self.Used==1){const w=Wire.VintWidth(self.Header[0] as int32);if(w<1||w>4){return self.Fail("IdWidth",cursor-offset);}self.IdWidth=w;self.Need=w+1;}
+            if(self.Used==self.IdWidth+1){const w=Wire.VintWidth(self.Header[self.IdWidth] as int32);if(w<1||w>8){return self.Fail("SizeWidth",cursor-offset);}self.Need=self.IdWidth+w;}
+        }
+        if(self.Used<self.Need){return Event(true,"",0,cursor-offset,self.At,0,0,0,0,self.DepthValue,0,0,0,false);}
+        const id=Wire.ReadId(self.Header,0,self.IdWidth);const size=Wire.ReadFiniteSize(self.Header,self.IdWidth,self.Need-self.IdWidth,self.Shortest);
+        if(id<0||size<0||size>self.MaxElement||size>self.ParentEnd()-self.At||size>self.MaxStream-self.At||self.Count>=self.MaxElements){return self.Fail("ElementExtent",cursor-offset);}
+        self.Count+=1;self.IdValue=id;self.DataValue=self.At;self.EndValue=self.At+size;self.Pending=true;
+        return Event(true,"",1,cursor-offset,self.At,id,self.StartValue,self.DataValue,self.EndValue,self.DepthValue,0,0,0,size==0);
+    }
+    pub fn Finish()->EbmlEvent{
+        if(self.Why!=""){return Event(false,self.Why,0,0,self.At,0,0,0,0,self.DepthValue,0,0,0,false);}
+        if(self.FinishedValue){return Event(true,"",4,0,self.At,0,0,0,0,0,0,0,0,true);}
+        if(self.Pending&&self.At==self.EndValue){self.Reset();}
+        if(self.Pending||self.Leaf||self.Used!=0||self.DepthValue!=0||self.Count==0){return self.Fail("TruncatedOrUndrained",0);}
+        self.FinishedValue=true;return Event(true,"",4,0,self.At,0,0,0,0,0,0,0,0,true);
+    }
+    pub fn Cancel()->bool{if(self.Why!=""||self.FinishedValue){return false;}self.Fail("Cancelled",0);return true;}
+}
+pub fn CreateEbmlReader(maxStream:int64,maxElement:int64,maxElements:int32,maxDepth:int32,maxChunk:int32,shortest:bool)->Reader{
+    const valid=maxStream>=2&&maxElement>=0&&maxElement<=maxStream&&maxElements>=1&&maxElements<=1000000&&maxDepth>=1&&maxDepth<=32&&maxChunk>=1&&maxChunk<=1048576;
+    var why="ReaderLimits";var cap:int32=0;if(valid){why="";cap=maxDepth;}
+    const ends:List<int64> = List.New();const ids:List<int64> = List.New();const starts:List<int64> = List.New();const data:List<int64> = List.New();
+    for i in 0..cap{ends.Push(0);ids.Push(0);starts.Push(0);data.Push(0);}
+    return new Reader{MaxStream:maxStream,MaxElement:maxElement,MaxElements:maxElements,MaxDepth:maxDepth,MaxChunk:maxChunk,Shortest:shortest,At:0,Count:0,DepthValue:0,Why:why,FinishedValue:false,Ends:ends,Ids:ids,Starts:starts,DataStarts:data,Header:Bytes.New(12),Used:0,Need:1,IdWidth:0,Pending:false,Leaf:false,IdValue:0,StartValue:0,DataValue:0,EndValue:0};
+}

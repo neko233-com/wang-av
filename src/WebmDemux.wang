@@ -1,6 +1,7 @@
 // Bounded finite WebM payload reader, first cohort exact Wang mux layout.
 // No lacing, unknown-sized masters, interframes, other codecs or entropy decoding.
 import "Webm.wang" as Mux;
+import "EbmlWire.wang" as Ebml;
 pub class WebmEvent{readonly Ok:bool;readonly Error:string;readonly Kind:int32;readonly Consumed:int32;}
 fn Event(ok:bool,error:string,kind:int32,n:int32)->WebmEvent{return new WebmEvent{Ok:ok,Error:error,Kind:kind,Consumed:n};}
 pub class WebmSample{readonly Ok:bool;readonly Error:string;readonly Index:int32;readonly Offset:int64;readonly Pts:int64;readonly Duration:int64;readonly TimestampScaleNs:int64;readonly Width:int32;readonly Height:int32;readonly Data:bytes;}
@@ -10,16 +11,6 @@ fn UInt(b:bytes,at:int32,n:int32)->int64{
     var value:int64=0;for i in 0..n{const v=b[at+i] as int64;if(value>(9223372036854775807-v)/256){return -1;}value=value*256+v;}return value;
 }
 fn Match(b:bytes,at:int32,hex:string)->bool{const n=hex.Len()/2;if(at<0||at>b.Len()||n>b.Len()-at){return false;}return Crypto.HexEncode(b.Slice(at,at+n))==hex;}
-fn VintWidth(b:int32)->int32{var bit:int32=128;var w:int32=1;while(w<=8){if(b/bit%2==1){return w;}bit/=2;w+=1;}return 0;}
-fn Vint(b:bytes,at:int32,w:int32)->int64{
-    if(w<1||w>8||at<0||at>b.Len()||w>b.Len()-at||VintWidth(b[at] as int32)!=w){return -1;}
-    var marker:int64=1;for i in 0..(8-w){marker*=2;}
-    var n:int64=(b[at] as int64)-marker;var bound:int64=marker;
-    for i in 1..w{n=n*256+(b[at+i] as int64);bound*=256;}
-    if(n==bound-1){return -1;} // unknown-size sentinel
-    if(w>1&&n<bound/128-1){return -1;} // exact shortest finite size
-    return n;
-}
 pub class WebmDemux{
     private MaxStream:int64;private MaxFrames:int32;private MaxSample:int32;private MaxChunk:int32;
     private Phase:int32;private Why:string;private Pos:int64;private SegmentStart:int64;private SegmentEnd:int64;
@@ -78,9 +69,9 @@ pub class WebmDemux{
             }
             if(self.Used>=self.Need||self.Used>=self.Header.Len()){return self.Fail("HeaderExtent",at-offset);}
             self.Header[self.Used]=chunk[at];self.Used+=1;at+=1;self.Pos+=1;
-            if(self.IdWidth>0&&self.Used==self.IdWidth+1){const w=VintWidth(self.Header[self.IdWidth] as int32);if(w<1){return self.Fail("VintWidth",at-offset);}self.Need=self.IdWidth+w;}
+            if(self.IdWidth>0&&self.Used==self.IdWidth+1){const w=Ebml.VintWidth(self.Header[self.IdWidth] as int32);if(w<1){return self.Fail("VintWidth",at-offset);}self.Need=self.IdWidth+w;}
             if(self.Used<self.Need){continue;}
-            var size:int64=0;if(self.IdWidth>0){size=Vint(self.Header,self.IdWidth,self.Need-self.IdWidth);if(size<1||size>self.MaxStream-self.Pos||(self.SegmentEnd>0&&size>self.SegmentEnd-self.Pos)){return self.Fail("ElementExtent",at-offset);}}
+            var size:int64=0;if(self.IdWidth>0){size=Ebml.ReadFiniteSize(self.Header,self.IdWidth,self.Need-self.IdWidth,true);if(size<1||size>self.MaxStream-self.Pos||(self.SegmentEnd>0&&size>self.SegmentEnd-self.Pos)){return self.Fail("ElementExtent",at-offset);}}
             if(self.Phase==0){if(!Match(self.Header,0,"1a45dfa39f4286810142f7810142f2810442f381084282847765626d4287810442858102")){return self.Fail("EbmlProfile",at-offset);}self.SetHeader(1,5,4);}
             else if(self.Phase==1){if(!Match(self.Header,0,"18538067")||size<184){return self.Fail("SegmentProfile",at-offset);}self.SegmentStart=self.Pos;self.SegmentEnd=self.Pos+size;self.SetHeader(2,149,0);}
             else if(self.Phase==2){if(!self.CheckFixed()){return self.Fail("TrackInfoProfile",at-offset);}self.SetHeader(3,5,4);}
