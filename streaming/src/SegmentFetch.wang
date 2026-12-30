@@ -33,15 +33,25 @@ fn ValidRange(offset:int64,length:int64,maxBody:int64)->bool{
 }
 // No network: strict same-origin reference resolution and exact caller-owned
 // literal endpoint. HTTP dependency repeats scheme/host/name/header checks.
-pub fn PrepareSegment(baseUrl:string,reference:string,allowedEndpoint:string,rangeStart:int64,rangeLength:int64,maxBodyBytes:int64)->SegmentRequest{
+fn PrepareFixedSegment(baseUrl:string,reference:string,allowedEndpoint:string,rangeStart:int64,rangeLength:int64,maxBodyBytes:int64,trustedName:string,secure:bool)->SegmentRequest{
     if(!SafeReference(baseUrl)||!SafeReference(reference)||!ValidRange(rangeStart,rangeLength,maxBodyBytes)){return BadRequest("InvalidSegmentRequest");}
-    const base=Uri.parse(baseUrl);if(!base.ok||base.scheme!="http"||base.host==""||base.has_fragment){return BadRequest("HttpLiteralRequired");}
+    const base=Uri.parse(baseUrl);var scheme="http";if(secure){scheme="https";}
+    if(!base.ok||base.scheme!=scheme||base.host==""||base.has_fragment){if(secure){return BadRequest("HttpsRequired");}return BadRequest("HttpLiteralRequired");}
     const resolved=Uri.resolve(baseUrl,reference);if(!resolved.ok||resolved.has_fragment||!Uri.same_origin(baseUrl,resolved.text(),4096)||!SafeReference(resolved.text())){return BadRequest("CrossOriginRefused");}
     const headers:Map<string,string> = Map.New();headers.Set("Accept-Encoding","identity");
     if(rangeStart>=0){headers.Set("Range","bytes="+ToString(rangeStart)+"-"+ToString(rangeStart+rangeLength-1));}
+    if(secure){const prepared=WangHttp.PrepareHttpsBytesRequest("GET",resolved.text(),headers,Bytes.New(0),allowedEndpoint,trustedName);
+        if(!prepared.Ok){return BadRequest(prepared.Error);}
+        return new SegmentRequest{Ok:true,Error:"",Url:resolved.text(),Endpoint:prepared.Endpoint,Wire:prepared.Wire.Slice(0,prepared.Wire.Len()),RangeStart:rangeStart,RangeLength:rangeLength};}
     const prepared=WangHttp.PrepareHttpBytesRequest("GET",resolved.text(),headers,Bytes.New(0),allowedEndpoint);
     if(!prepared.Ok){return BadRequest(prepared.Error);}
     return new SegmentRequest{Ok:true,Error:"",Url:resolved.text(),Endpoint:prepared.Endpoint,Wire:prepared.Wire.Slice(0,prepared.Wire.Len()),RangeStart:rangeStart,RangeLength:rangeLength};
+}
+pub fn PrepareSegment(baseUrl:string,reference:string,allowedEndpoint:string,rangeStart:int64,rangeLength:int64,maxBodyBytes:int64)->SegmentRequest{
+    return PrepareFixedSegment(baseUrl,reference,allowedEndpoint,rangeStart,rangeLength,maxBodyBytes,"",false);
+}
+pub fn PrepareHttpsSegment(baseUrl:string,reference:string,allowedEndpoint:string,trustedName:string,rangeStart:int64,rangeLength:int64,maxBodyBytes:int64)->SegmentRequest{
+    return PrepareFixedSegment(baseUrl,reference,allowedEndpoint,rangeStart,rangeLength,maxBodyBytes,trustedName,true);
 }
 fn Decimal(text:string,max:int64)->int64{
     const b=text.AsBytes();if(b.Len()<1||b.Len()>19||max<0){return -1;}var n:int64=0;

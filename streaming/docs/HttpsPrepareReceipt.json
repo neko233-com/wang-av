@@ -1,0 +1,38 @@
+{
+  "cwang": 0,
+  "format": "wang-av-https-prepare/1",
+  "lockSha256": "3b3c629bb4ac89518c70f2250dc4915f2c752394250b2343e48e67945cecadf9",
+  "new": {
+    "native": 1,
+    "raw": {
+      "native.log": "af0e30e967c623b7428b7a2f167f3e3275afb30f8da520d516771971c06adca0",
+      "source.jsonl": "f9c3c041b04e5ecd0c0f107154018a9afe9ffcd407c170c254e2953a0e172d91",
+      "wbc.jsonl": "343ef9972fbae9eb65cb3a50a7e9ccb327a773f851503c4dcd8ae3f1e5df18a2"
+    },
+    "source": 1,
+    "unsupported": 0,
+    "wbc": 1
+  },
+  "oldHttp": {
+    "native": 4,
+    "raw": {
+      "old-native.log": "ce0a46aed51a6e3c5b84c103839ba20496241506bc78ec3fffe13fa171fb86e0",
+      "old-source.jsonl": "02cda47a4b5feb26280070306315c558b36843b73014f5c2a892e3393a224bfb",
+      "old-wbc.jsonl": "77786220619cbb89f83fcdeab8646ff07683044d9441482623a139ec51eed63d"
+    },
+    "source": 4,
+    "unsupported": 0,
+    "wbc": 4
+  },
+  "scope": "pure HTTPS request wire prep and prior HTTP regression only; no TLS or network",
+  "sourceSha256": "f47d243de685bce277909ae44cb72d3db83c5f7544640fa78a9c0841acf25ef2",
+  "strict": {
+    "diagnostics": 0,
+    "functions": 422,
+    "modules": 14,
+    "sha256": "66a3e13b67662e3a35b035ffd0094f1858d973e57cfc38a3ce3a1dcb103d5efd"
+  },
+  "target": "aarch64-apple-darwin",
+  "testSha256": "c600f338665a1305db0d47469242214d2f27d1f79630e1ea9ea3fc511cef5417",
+  "toolchain": "Wang 1.0.11"
+}
