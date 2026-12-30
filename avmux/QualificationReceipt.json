@@ -1,0 +1,144 @@
+{
+  "compilerSha256": "da1e03b7ec26f5a51114ba8cb23aaad987791f16a361fcdc2c4cd2a0422f9f9b",
+  "emitStrict": {
+    "diagnostics": [],
+    "format": "wang-check/1",
+    "functions": 756,
+    "modules": 43,
+    "ok": true,
+    "ownership": "strict"
+  },
+  "externalRuntime": false,
+  "ffmpegDeveloperSha256": "591260c945d0eef150e3bf82b0ef988bd36a9cecc18ff05d6679617159f0a95e",
+  "files": {
+    "scripts/GenerateOpusReference.py": "520fff03b4c3d8c4e7c41d9cd6332c89c595effd7bef4bedddb8d32d4b8cc571",
+    "scripts/VerifyAvMux.py": "4b036061dbccb50753801cc1873bc44dbc18970a543f09ea1cac8e3a82f8a81e",
+    "src/AvMux.wang": "e085f4a2368a70a7894ab696fb9cb9bb6b76552efc67783b572bc5403bfe6876",
+    "tests/AvMux.test.wang": "60694aa3327fffd15dd20a3022dcffe3624e3c899e4dffb745a69305acbbbd4d",
+    "tests/AvMuxEmit.wang": "f026b78e55fce9842f1c6ceda5dc0ca6d36834583a0513a11fa2065f7d3ece50",
+    "tests/AvMuxFixture.wang": "b53fb45161f9c434d406381ba45b7db29c081841410259430cc06bbd39ec5d8a",
+    "wang-toolchain.toml": "393ee1301547e9c5fb952f9daa9531eef91db7ae57c2796e5238b7bf45282af3",
+    "wang.lock": "a2a2ca00aa88000561eb8f0682076117edcc6dfab736f8536185c6333b6fb3ae",
+    "wang.toml": "0fea65f3a9ed9d4e2dd68ec7d8a7fe1a53dbb19fd66051e6d3198ab14fd18307"
+  },
+  "format": "wang-avmux.Qualification/1",
+  "independentPreencoded": {
+    "decodedPcmSha256": "d1db8b820bd7b08d63dff206754bc8d3a5f0a9d52bf16847207b3fd8ae180ecd",
+    "discardPaddingFrames": 648,
+    "head": "4f707573486561640101380180bb0000000000",
+    "oggSha256": "e01eda9f9be96bf7fa82040356cd8de9bcb2e7675dfa0bb49b80816830c1e49e",
+    "packetSha256": [
+      "21f9384a4a07e5a49c12d954f0a349543ff4f3a496cfca2a9b691744ad823f89",
+      "70ac314d72b2def6697123ea8a7729173915872ca6ccb1cb397867bf56b24855",
+      "5225211707fde7a3367e7a87e889ea4e433b265cf3d817961ea7eb1a8ced56d7"
+    ],
+    "playableFrames": 1920,
+    "preSkip": 312,
+    "scope": "developer-only independent synthetic nonmusical Opus source and exact Ogg decode",
+    "sourcePcmSha256": "7f84654c02de1b5e9b5e32aeb352c6aa92dfa822d8c54c4f6e0bdff857b1c387"
+  },
+  "independentTagInstalledPending": true,
+  "initialSourceRefusalSha256": "edbd9d4fd12ef80456df22b080b256d7f79cddb18f458f3755e72446ed0c7603",
+  "interop": {
+    "audioFrames": 1920,
+    "audioPcmBytes": 3840,
+    "audioPcmSha256": "d1db8b820bd7b08d63dff206754bc8d3a5f0a9d52bf16847207b3fd8ae180ecd",
+    "bytes": 956,
+    "codecDelayNs": 6500000,
+    "decoderAudioPtsAndFrames": [
+      [
+        0,
+        648
+      ],
+      [
+        648,
+        960
+      ],
+      [
+        1608,
+        312
+      ]
+    ],
+    "decoderVideoPtsUs": [
+      0,
+      20000
+    ],
+    "discardPaddingNs": 13500000,
+    "durationUs": 40000,
+    "packets": [
+      {
+        "packetSha256": "cf34efe30a8bfffe5e2f990a5bf13794df3dab4c760e550c793941fe8c57452b",
+        "ptsUs": 0,
+        "track": 1
+      },
+      {
+        "packetSha256": "21f9384a4a07e5a49c12d954f0a349543ff4f3a496cfca2a9b691744ad823f89",
+        "ptsUs": 0,
+        "track": 2
+      },
+      {
+        "packetSha256": "bbb54f074d68d4a862184b43a9e8ec8ad3219c18288d3afc6ec461f84d3d6b03",
+        "ptsUs": 20000,
+        "track": 1
+      },
+      {
+        "packetSha256": "70ac314d72b2def6697123ea8a7729173915872ca6ccb1cb397867bf56b24855",
+        "ptsUs": 20000,
+        "track": 2
+      },
+      {
+        "packetSha256": "5225211707fde7a3367e7a87e889ea4e433b265cf3d817961ea7eb1a8ced56d7",
+        "ptsUs": 40000,
+        "track": 2
+      }
+    ],
+    "scope": "independent finite EBML and real FFmpeg developer decode; no runtime codec or external service",
+    "seekPreRollNs": 80000000,
+    "sha256": "d0c831a4b43af492ac485dc7dac6dd27b117d60296c3afd057ff908468a7e37d",
+    "timestampScaleNs": 1000,
+    "videoI420Bytes": 768,
+    "videoI420Sha256": "16df954090a1856c8fb519be839a89b39c5aa583c0f598e1552f18c17cf7eabf"
+  },
+  "nativeCases": 3,
+  "raw": {
+    "av-initial.lock": "965179eb19fd4fe327f87b899d1bfb842da8a52fa9c5ec2e497d7c90035c8839",
+    "av-install.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "av-install.out": "46456d7dfcf8b29151a1ea251324f660255fd2048da4d3d76e600dc32d34b7d6",
+    "emit-build.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "emit-build.out": "d14f9c0966fc3dd8c8faf87d398ac8ebc28801e896d1d42d49649bbd05e6a245",
+    "emit-native.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "emit-native.hex": "8e84b1a0fd3b306bd79a9ecd9f60a4edff37dfef4aa7a8ed48a793398b54bc2f",
+    "emit-source.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "emit-source.hex": "8e84b1a0fd3b306bd79a9ecd9f60a4edff37dfef4aa7a8ed48a793398b54bc2f",
+    "emit-strict.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "emit-strict.json": "57061bd5d6010c58f703829f5e2044c0dd105c13da8c51b622f1558ffeafe307",
+    "initial-install.err": "1aeb29535b9d936c992e79a8923e918baec4f1f0668c28568f5187fa242d03c7",
+    "initial-install.out": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "install.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "install.out": "3ebd3bce3fbbc06fcb680c455cb2c064f0416c183c45b22843813867ecbbe771",
+    "interop-actual.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "interop-actual.json": "40d393adfcb59a32b2a47504c5a90d1d5cb60416a3458fb13bea36a33e89267f",
+    "locked.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "locked.out": "3ebd3bce3fbbc06fcb680c455cb2c064f0416c183c45b22843813867ecbbe771",
+    "native.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "native.out": "92c160d9d84b15df7746e213bb368a7367537a8fc8a597757af204bc1cca570f",
+    "opus-reference.json": "191c42872b8263bafb7bc36930b1b62fd850f5e015a5024803317a46252d20af",
+    "source.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "source.out": "0d70db77f9e2127996ac7d24badd633a517b067825443fdb122d3cfcfed5ccde",
+    "strict.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "strict.json": "b5a99cc730ab18ce9f7c1a7d95f81cd11aefb3e8d71d7eeff1755dc4312ada7a",
+    "wbc.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "wbc.out": "763a62ebf37121ff6a56975f13b873b0f3b164505a317ec500ec1d7e13acbab4"
+  },
+  "scope": "finite sequential VP8 visible keyframe and caller-preencoded Opus mapping0 mux; no runtime codec/audio capture/broadcast/seek/general compatibility",
+  "sourceCases": 3,
+  "strict": {
+    "diagnostics": [],
+    "format": "wang-check/1",
+    "functions": 749,
+    "modules": 41,
+    "ok": true,
+    "ownership": "strict"
+  },
+  "wbcCases": 3
+}

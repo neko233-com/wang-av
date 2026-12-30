@@ -1,0 +1,28 @@
+import Av;
+import Audio;
+import "../src/AvMux.wang" as Mux;
+import "AvMuxFixture.wang" as Fixture;
+@Test fn ExactTwoTrackTrimAndMergedClusters(){
+    const video:[bytes]=[Fixture.Picture(1),Fixture.Picture(2)];const durations:[int64]=[20000,20000];const packets:[bytes]=[Fixture.Silence(),Fixture.Silence(),Fixture.Silence()];AssertEq(Audio.OpusPacketDuration48k(packets.Get(0)),960);
+    const r=Mux.MuxVp8Opus(video,durations,packets,Fixture.Head(),Fixture.C(648,8192,4096));Assert(r.Ok&&r.Width==16&&r.Height==16&&r.VideoFrames==2&&r.AudioPackets==3&&r.Channels==1&&r.TimestampScaleNs==1000&&r.DurationUs==40000&&r.CodedAudioFrames==2880&&r.AudibleAudioFrames==1920&&r.PreSkipFrames==312&&r.DiscardPaddingFrames==648&&r.ClusterCount==3&&r.Data.Len()>0);
+    const again=Mux.MuxVp8Opus(video,durations,packets,Fixture.Head(),Fixture.C(648,r.Data.Len(),r.Data.Len()));Assert(again.Ok&&Crypto.HexEncode(again.Data)==Crypto.HexEncode(r.Data));
+    const limited=Mux.MuxVp8Opus(video,durations,packets,Fixture.Head(),Fixture.C(648,r.Data.Len()-1,r.Data.Len()-1));Assert(!limited.Ok&&limited.Data.Len()==0);AssertEq(Crypto.HexEncode(packets.Get(0)),"f8fffe");
+}
+@Test fn RejectMalformedTrimTimingAndBudgetWithoutOutput(){
+    const video:[bytes]=[Fixture.Picture(0)];const packets:[bytes]=[Fixture.Silence(),Fixture.Silence(),Fixture.Silence()];const head=Fixture.Head();
+    Assert(!Mux.MuxVp8Opus(video,[40000],packets,head,Fixture.C(649,8192,4096)).Ok);
+    Assert(!Mux.MuxVp8Opus(video,[40000],packets,head,Fixture.C(960,8192,4096)).Ok);
+    Assert(!Mux.MuxVp8Opus(video,[40001],packets,head,Fixture.C(648,8192,4096)).Ok);
+    Assert(!Mux.MuxVp8Opus(video,[40000],packets,head,Fixture.C(648,8192,20)).Ok);
+    const wrong=Fixture.Head();wrong[18]=1;Assert(!Mux.MuxVp8Opus(video,[40000],packets,wrong,Fixture.C(648,8192,4096)).Ok);
+    const odd=Fixture.Head();odd[10]=57;Assert(!Mux.MuxVp8Opus(video,[40000],packets,odd,Fixture.C(648,8192,4096)).Ok);
+    Assert(!Mux.MuxVp8Opus(video,[40000],[Crypto.HexDecodeBytes("f901"),Fixture.Silence(),Fixture.Silence()],head,Fixture.C(648,8192,4096)).Ok);
+    Assert(!Mux.MuxVp8Opus(video,[40000],[Crypto.HexDecodeBytes("fcfffe"),Fixture.Silence(),Fixture.Silence()],head,Fixture.C(648,8192,4096)).Ok);
+    const inter=video.Get(0).Slice(0,video.Get(0).Len());inter[0]+=1;const bad=Mux.MuxVp8Opus([inter],[40000],packets,head,Fixture.C(648,8192,4096));Assert(!bad.Ok&&bad.Data.Len()==0);
+}
+@Test fn ActualCallerPreencodedOpusAuthority(){
+    const ogg=Fixture.ReferenceOgg();const info=Audio.InspectOggOpus(ogg,65536,16,8,4096,65536,5760);Assert(info.Ok&&info.Channels==1&&info.PreSkip==312&&info.InputRate==48000&&info.GainQ8==0&&info.AudioPackets==3&&info.DecodedSamples48k==2880&&info.FinalGranule==2232&&info.PlayableSamples48k==1920);
+    const video:[bytes]=[Fixture.Picture(1),Fixture.Picture(2)];const packets=Fixture.RealPackets();const r=Mux.MuxVp8Opus(video,[20000,20000],packets,Fixture.Head(),Fixture.C(648,8192,4096));Assert(r.Ok&&r.VideoFrames==2&&r.AudioPackets==3&&r.DurationUs==40000&&r.AudibleAudioFrames==1920&&r.ClusterCount==3&&r.Data.Len()>0);
+    AssertEq(Crypto.Sha256Hex(Crypto.HexEncode(packets.Get(0))),"21f9384a4a07e5a49c12d954f0a349543ff4f3a496cfca2a9b691744ad823f89");
+    AssertEq(Crypto.Sha256Hex(Crypto.HexEncode(packets.Get(2))),"5225211707fde7a3367e7a87e889ea4e433b265cf3d817961ea7eb1a8ced56d7");
+}

@@ -1,0 +1,10 @@
+[package]
+name = "wang-avmux"
+version = "0.1.0"
+entry = "src/AvMux.wang"
+description = "Bounded finite sequential WebM VP8 and caller-preencoded mapping0 Opus mux"
+authors = ["Neko"]
+
+[dependencies]
+Av = { git = "https://github.com/neko233-com/wang-av", tag = "v0.8.0" }
+Audio = { git = "https://github.com/neko233-com/wang-audio", tag = "v0.9.0" }

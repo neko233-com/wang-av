@@ -1,0 +1,3 @@
+# wang-avmux
+
+Target official Wang1.0.11 CWANG=0. Keep own SemVer and exact generated lock for stable Av0.8/Audio0.9; no hidden external executable, arbitrary codec, PCM Opus or old fallback. `src/AvMux.wang` is sole optional A/V mux owner, reuse Av checked EBML and Audio TOC. Preserve exact mapping0/preSkip/discard/timebase/track-end and fail-closed cap semantics. Use bounded synthetic tests, independent developer oracle only, no private media, real endpoint, physical capture or broadcast. Read README and exact API/receipt before a caller integration. Never silently float a tag/lock or broaden claims from packet framing to codec decode. Stage normal reviewed source and immutable scope-specific tag only after actual. Update the agent skill with actual capabilities.

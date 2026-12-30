@@ -1,0 +1,8 @@
+import Av;
+import "../src/AvMux.wang" as Mux;
+import "AvMuxFixture.wang" as Fixture;
+fn main(){
+    const video:[bytes]=[Fixture.Picture(1),Fixture.Picture(2)];const packets=Fixture.RealPackets();const r=Mux.MuxVp8Opus(video,[20000,20000],packets,Fixture.Head(),Fixture.C(648,8192,4096));Assert(r.Ok&&r.AudioPackets==3&&r.AudibleAudioFrames==1920&&r.DurationUs==40000);
+    Io.Println(Crypto.HexEncode(r.Data));
+    for i in 0..2{const p=video.Get(i);const d=Av.DecodeVp8KeyframeIntraYuv420(p,256,4096);Assert(d.Ok&&d.I420.Len()==384);Io.Println(Crypto.HexEncode(p));Io.Println(Crypto.HexEncode(d.I420));}
+}

@@ -1,0 +1,12 @@
+import Av;
+import "../src/AvMux.wang" as Mux;
+pub fn Picture(seed:int32)->bytes{
+    const frame=Bytes.New(384);for y in 0..16{for x in 0..16{frame[y*16+x]=16+(x*7+y*11+seed*19)%220;}}
+    for y in 0..8{for x in 0..8{frame[256+y*8+x]=16+(x*17+y*23+seed*13)%224;frame[320+y*8+x]=16+(x*29+y*31+seed*7)%224;}}
+    const p=Av.EncodeVp8KeyframeIntraYuv420(frame,16,16,36,256,4096);Assert(p.Ok);return p.Data;
+}
+pub fn Head()->bytes{return Crypto.HexDecodeBytes("4f707573486561640101380180bb0000000000");}
+pub fn Silence()->bytes{return Crypto.HexDecodeBytes("f8fffe");}
+pub fn C(discard:int32,output:int32,cluster:int32)->Mux.Config{return new Mux.Config{Width:16,Height:16,DiscardPaddingFrames:discard,MaxPackets:8,MaxPacketBytes:4096,MaxOutputBytes:output,MaxClusterBytes:cluster};}
+pub fn ReferenceOgg()->bytes{return Crypto.HexDecodeBytes("4f6767530002000000000000000039c566d600000000278ef41001134f707573486561640101380180bb00000000004f6767530000000000000000000039c566d6010000002a731140013c4f707573546167730c0000004c61766636332e312e313030010000001c000000656e636f6465723d4c61766336332e312e313030206c69626f7075734f6767530004b80800000000000039c566d602000000f30c1082034a4a3c78833eeb0d1ceec18f0dbede4f1cc495e9e7cb998333d7401c0daf0850dbb6e1ac6ce4286725b9a89e361bde9fffc3902b27a0b103bf451a0a4d8f37a2c435a75437801b2dca3b2e23d978843dd24d51334fb29d862a6833cf540376ecbcf7ed6987d6c5c27b1e2c270946f5cd16210507aaaa12a00582311252f9505f87b5dc73ab7b1eba8f720d67b044f049323f6ed78ddabc7883ff0026377db897e084b14c75194e42cde71b8e634aa14d127da1fcf0f151808515205c95e0f4fb2cb5979569f312247cdbdf177ed20172ab25e5");}
+pub fn RealPackets()->[bytes]{return [Crypto.HexDecodeBytes("78833eeb0d1ceec18f0dbede4f1cc495e9e7cb998333d7401c0daf0850dbb6e1ac6ce4286725b9a89e361bde9fffc3902b27a0b103bf451a0a4d8f37a2c435a75437801b2dca3b2e23d9"),Crypto.HexDecodeBytes("78843dd24d51334fb29d862a6833cf540376ecbcf7ed6987d6c5c27b1e2c270946f5cd16210507aaaa12a00582311252f9505f87b5dc73ab7b1eba8f720d67b044f049323f6ed78ddabc"),Crypto.HexDecodeBytes("7883ff0026377db897e084b14c75194e42cde71b8e634aa14d127da1fcf0f151808515205c95e0f4fb2cb5979569f312247cdbdf177ed20172ab25e5")]; }
