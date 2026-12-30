@@ -1,0 +1,92 @@
+{
+  "compilerSha256": "da1e03b7ec26f5a51114ba8cb23aaad987791f16a361fcdc2c4cd2a0422f9f9b",
+  "externalRuntime": false,
+  "ffmpegDeveloperSha256": "591260c945d0eef150e3bf82b0ef988bd36a9cecc18ff05d6679617159f0a95e",
+  "files": {
+    "scripts/GenerateAdmittedWebmPlayback.py": "27208c3f7e088634920dacc168589a1ab4fd5f0ea22eb2dc1a255df1130af61e",
+    "src/Av.wang": "8e018aed93d1ed5571907acfe538245f344a6635383bb0586d3fa0d666602272",
+    "src/WebmPlayback.wang": "a5e8882c7155d062fa16daf126b02d2fda0a9ecc1b0a29106f2634dfd00fdd30",
+    "tests/WebmPlaybackGenerate.wang": "9d68faff287e345f148a57abc05677603f4913cd2106f3357e2982f06ee6f4c8",
+    "tests/WebmSimpleVideo.test.wang": "631f41996d009948cb2d3331569fd82e03a40bf023d746632bdcc4fc22af9fb9",
+    "wang.lock": "0da12978087afbd45e8fc0f8529f185ad44c7ba92269c37048cfe557e7ad6bda"
+  },
+  "format": "wang-av.WebmPlayback/1",
+  "generationStrict": {
+    "diagnostics": [],
+    "format": "wang-check/1",
+    "functions": 393,
+    "modules": 21,
+    "ok": true,
+    "ownership": "strict"
+  },
+  "independentReference": {
+    "cluster": 0,
+    "duration": 33366666,
+    "firstClusterByte": 447,
+    "ivfSha256": "2ccdcdc846e4da688bfc532acd7b69ee1ab58cf463cf43b0564f9f6657c28f35",
+    "samples": [
+      {
+        "bytes": 251,
+        "i420Sha256": "ca8e92a6e41ffe4f7dfb9cc01628a157d40f7deab30086d63525f3cfb0417d2e",
+        "offset": 455,
+        "packetSha256": "3aa548ca65723227897712789bf18bffe44e99382d30078dfc9f3458a0f735b1",
+        "pts": 0,
+        "rgbaSha256": "876975ec4999adb5fac25891b7e0c6c451308f1984b94d7777ee946066abd618"
+      },
+      {
+        "bytes": 229,
+        "i420Sha256": "d8c02844168c3b5106f5e2d530b356cf44635274c7f42587bee89c00c19177e1",
+        "offset": 713,
+        "packetSha256": "15824849359fd57875b6aaef8cfa201ff02ceb066d096e231026989887f9d0b5",
+        "pts": 33,
+        "rgbaSha256": "081f870c86578c5f31888eb35b0da1c9386666acd6a05287e33e66ff4d887d79"
+      },
+      {
+        "bytes": 195,
+        "i420Sha256": "c1f786778ebff1cce335bd1a474824e0e1ddc10904032cdfb2663a7fb2734192",
+        "offset": 949,
+        "packetSha256": "c715fef9c7899fe9a0f48b77d130b94da81888e7ab3e1c1303349f4e32d78e63",
+        "pts": 67,
+        "rgbaSha256": "b6d138d78da7c935bc51674468244de6545372db2f024474efc4c0c508e9a19e"
+      }
+    ],
+    "scale": 1000000,
+    "scope": "fresh Wang restricted VP8, developer external finite WebM mux and independent decode + Python fixed matrix only",
+    "webmBytes": 1202,
+    "webmSha256": "4c02679d14e78682d36574858e63d3f98c575c43db1f72cd9d902a292b315ed1"
+  },
+  "initialSourceRefusalSha256": "199ca2fb97a0e87dc3b727d58cd207628ff865c456c74ff04cb63de7d6ec98a3",
+  "nativeCases": 4,
+  "raw": {
+    "admitted-reference.json": "2b515fc3c4b79eb9c6f295af582896b05cbbbfbb218f735aa6bc061f136813bb",
+    "generated-native.hex": "97f7d12c62752d92bb50fa1014014d1d1d4a6f2ef25f1ebe47513a515a42b8f3",
+    "generated-packets.hex": "97f7d12c62752d92bb50fa1014014d1d1d4a6f2ef25f1ebe47513a515a42b8f3",
+    "generation-build.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "generation-build.out": "f6c3f8fc86defbaf00f03032929765a65eced8be4f9107c381d345f9b22ae475",
+    "generation-native.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "generation-source.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "generation-strict.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "generation-strict.json": "c77277c8bff480acf9df19a1632ac763ccc1beca77e4e89c6f16dd923c8f0533",
+    "locked.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "locked.out": "df212096cbd8eb54f45306f2e91e3db1d5f67a2f260f85fab43842bd3afe6092",
+    "native.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "native.out": "4a3cb5283bb14c58ccc596776e4bc5991696c9f60d0ad92265088b4de062a13a",
+    "source.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "source.out": "78ae20024a53ab32a2fe151f79b3bdd3775274089401340091084e6f5bb9d2b3",
+    "strict.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "strict.json": "de5f0a6b05baca8615bc5407d51b7f670f18db4de3383afcaa76ff4dd6adf714",
+    "wbc.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "wbc.out": "8a8a7f3cb9eaaa1dbdaacfd0c066888481ab303d979a155d2b0515ecf609daab"
+  },
+  "scope": "finite restricted VP8 keyframe playback to detached opaque RGBA8 caller clock; no other codecs/display/live",
+  "sourceCases": 4,
+  "strict": {
+    "diagnostics": [],
+    "format": "wang-check/1",
+    "functions": 392,
+    "modules": 20,
+    "ok": true,
+    "ownership": "strict"
+  },
+  "wbcCases": 4
+}

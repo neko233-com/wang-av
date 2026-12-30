@@ -153,3 +153,7 @@ Adds actually qualified finite Wang-profile WebM samples, generic finite nested 
 ## Explicit tight I420 to opaque RGBA8 inverse (development source)
 
 `Av.I420ToRgba8Bt601Limited` uses a deterministic limited BT.601 integer matrix, nearest 2×2 chroma, clip after conversion (including out-of-nominal source bytes), opaque alpha255 and exact even geometry/input/output bounds. Actual old forward2 + inverse2 each three modes and seven independent reference vectors. No display colour-management, alpha recovery or generic decoder claim. [Scope](docs/I420Inverse.md). Stable AV0.7 predates this inverse source.
+
+## Timed finite WebM restricted VP8 playback (development source)
+
+`Av.CreateWebmVp8Playback` composes the existing finite one-track SimpleBlock reader, restricted VP8 decoder and explicit I420→opaque RGBA8 inverse. Checked caller monotonic ns/first PTS anchor, bounded one pending detached packet, early wait/explicit backpressure and terminal cancel/Finish; exact metadata duration only. Three genuine generated independent admitted keyframes, exact actual independent decoded RGBA/PTS and affected4×3. Original general packet explicitly refused. No full WebM/VP8 player, audio, rendering or display claim. [Scope](docs/WebmPlayback.md).

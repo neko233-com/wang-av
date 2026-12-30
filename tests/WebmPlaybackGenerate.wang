@@ -1,0 +1,12 @@
+// Synthetic admitted Wang VP8 intra packets; developer mux/decode fixture.
+import "../src/Av.wang" as Av;
+fn main(){
+    for i in 0..3{
+        const frame=Bytes.New(384);
+        for y in 0..16{for x in 0..16{frame[y*16+x]=16+(x*7+y*11+i*19+(x+y)%3*9)%220;}}
+        for y in 0..8{for x in 0..8{frame[256+y*8+x]=16+(x*17+y*23+i*13)%224;frame[320+y*8+x]=16+(x*29+y*31+i*7)%224;}}
+        const p=Av.EncodeVp8KeyframeIntraYuv420(frame,16,16,24+i*11,256,4096);Assert(p.Ok);
+        const decoded=Av.DecodeVp8KeyframeIntraYuv420(p.Data,256,4096);Assert(decoded.Ok&&decoded.Width==16&&decoded.Height==16&&decoded.I420.Len()==384);
+        Io.Println(Crypto.HexEncode(p.Data));
+    }
+}

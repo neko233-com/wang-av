@@ -29,3 +29,38 @@ fn Feed(raw:bytes,chunkSize:int32,maxMeta:int64,maxSamples:int32,maxSample:int32
     const trailing=Bytes.New(1694);for i in 0..1693{trailing[i]=raw[i];}trailing[1693]=1;AssertEq(Feed(trailing,9,1024,3,391),-1);
     const r=Webm.CreateWebmSimpleVideoReader(4096,1024,100,3,391,1693);const e=r.Push(raw,0);Assert(e.Ok&&r.PendingSample());const first=r.Take();Assert(first.Ok&&first.Pts==0);const next=r.Push(raw,e.Consumed);Assert(next.Ok&&r.PendingSample()&&r.Cancel());Assert(!r.Take().Ok&&!r.Finish());AssertEq(Crypto.Sha256Hex(Crypto.HexEncode(first.Data)),"395764f3c49390c41c21b4f09debeb3dfe126e273b32762a5c52f6a60d6cf952");
 }
+
+fn PlaybackRaw()->bytes{return Crypto.HexDecodeBytes("1a45dfa39f4286810142f7810142f2810442f381084282847765626d4287810242858102185380670100000000000482114d9b74ba4dbb8b53ab841549a96653ac81a14dbb8b53ab841654ae6b53ac81d64dbb8c53ab841254c36753ac82012b4dbb8c53ab841c53bb6b53ac820448ec010000000000005900000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001549a966b02ad7b1830f42404d808c4c61766636332e312e31303057418c4c61766636332e312e31303044898840590000000000001654ae6bd0ae0100000000000047d7810173c5887ca0c62d3fd516159c810022b59c83756e648881008685565f56503883810123e3838401fd228ae089b08110ba81109a810255ee8100ec010000000000000200001254c367d773739f63c08067c89945a387454e434f44455244878c4c61766636332e312e3130307373b263c08b63c5887ca0c62d3fd5161567c8a145a3884455524154494f4e44879330303a30303a30302e313030303030303030001f43b67542bbe78100a340ff81000080f000009d012a1000100000003000000000fefc726a08872ddc07c2600b4ac8f2939cf7a3bba9e7c5ef5dffcbb5b7f491b6ddde57a7849b7f9ed90d3f96e6f9922999bd6fb48be87fc6b64244d5bf8989fc6ddc395dc399885a7cfe7c3f0d4fc4ef0daa5b6e2c3a4177ea8d2f48877960ffa7bfa9ff37f67fffcd653fa7f6157fa573da3f465e7d92cdd0e256d5d0612df8ffffff3fff83e88a86e3bdaf90caf3fcd5e0fa229f3dff173f9a2ffbff7dfffeff3c8af4ffa7fdbfe980ff12efbfff37ffb5ffce4f3965bffaf7ed07fd954f0fff573d4fdbfeb76fe3fe9ed1fc77febdfb41ff6553c3ffd5cf53f6ffaddbf8ffa7b40bffb5ffce4f3440a340e981002180f000009d012a1000100000004600000000fef1a77c563ff168be779844ad5c14456cba26066f516ce6ff366f58194777a400a78384e466cdeb02ff1c4b853bfe10b2e42fff56f2dfafff9633ff074fcd2e72cc9551b7fbf4ffbde185c21fc92a9fc07dd301ff7a7165576fc9d66c73f80fbf5601d7379ea6fe4e243cd0ab7fffefdfcd3e87d7c43f93d53f9ffc9dd7efdfdbfed80fe6bff3ff1ff1bf63ffd7bf683fe5d4f0fff27790f67f9cedfb1e677fefffeae7a7692667eff2effceb9c3f93bc6bbfe5b37ec79ff3987cf3faffbeefbfbdd7f1ff1ff4ff8c07f6f1a4fffcb9e9d9d400a340c781004380f000009d012a1000100000005c00000000fec06347ee1c84c5502f9dc5339dd80c1c344d88f9d6aa8d420918830c61ec0f91f7e7fe5090a3068b57ff4da0b39c713ab1759c4342e04519dc639e6aafe7ee51fb15b89bade749b7e9ffcc3adb9b4debbe9323efccc047068a636a6affdd68397f6047503f7827dedffe7efdfd3fe980fe67fe6ef44e51adbfd7fe171ffc7fcaeff77ff880fef7ffe4f53b6f22e41513fb9470fdffeebbfea027b1dffecbc82a27f528e1fbffdd77fdc04f63b6b8e731401c53bb6bb5bb8fb38100b78af78101f1820187f08103bb90b38121b78bf78101f1820187f0820105bb90b38143b78bf78101f1820187f08201f1");}
+fn ExpectedRgba(i:int32)->string{if(i==0){return "876975ec4999adb5fac25891b7e0c6c451308f1984b94d7777ee946066abd618";}if(i==1){return "081f870c86578c5f31888eb35b0da1c9386666acd6a05287e33e66ff4d887d79";}return "b6d138d78da7c935bc51674468244de6545372db2f024474efc4c0c508e9a19e";}
+fn PlaybackExpectedPts(i:int32)->int64{if(i==0){return 0;}if(i==1){return 33000000;}return 67000000;}
+fn FeedPlayback(raw:bytes,chunkSize:int32,firstPts:int64)->int32{
+    const p=Webm.CreateWebmVp8Playback(4096,1024,100,3,391,chunkSize,256,1024,1000);Assert(p.Ready());var now:int64=999;var at:int32=0;var count:int32=0;var retained=Bytes.New(0);
+    while(at<raw.Len()){
+        var end=at+chunkSize;if(end>raw.Len()){end=raw.Len();}const c=raw.Slice(at,end);const e=p.Push(c,0,now);Assert(e.Ok&&e.Consumed>0);at+=e.Consumed;
+        if(p.PendingFrame()){
+            const due=1000+PlaybackExpectedPts(count);AssertEq(p.NextDueNs(),due);Assert(!p.Finished()&&!p.Finish(now));
+            const block=p.Push(c,e.Consumed,now);Assert(block.Ok&&block.Kind==1&&block.Consumed==0);
+            const early=p.TakeFrame(due-1);Assert(!early.Ok&&early.Error=="NotDue"&&early.Rgba.Len()==0&&p.PendingFrame());
+            const f=p.TakeFrame(due);Assert(f.Ok&&f.Index==count&&f.PtsNs==firstPts+PlaybackExpectedPts(count)&&f.DueNs==due&&f.DefaultDurationNs==33366666&&f.Width==16&&f.Height==16&&f.Rgba.Len()==1024);
+            AssertEq(Crypto.Sha256Hex(Crypto.HexEncode(f.Rgba)),ExpectedRgba(count));
+            if(count==0){AssertEq(f.Offset,455);retained=f.Rgba;}else if(count==1){AssertEq(f.Offset,713);}else{AssertEq(f.Offset,949);}
+            AssertEq(Crypto.Sha256Hex(Crypto.HexEncode(retained)),ExpectedRgba(0));
+            now=due;count+=1;Assert(!p.PendingFrame()&&!p.TakeFrame(now).Ok&&p.NextDueNs()==-1);
+        }
+    }
+    Assert(p.Finish(now)&&p.Finished()&&!p.Cancel());AssertEq(Crypto.Sha256Hex(Crypto.HexEncode(retained)),ExpectedRgba(0));return count;
+}
+@Test fn TimedFiniteWebmVp8PlaybackIndependentPixels(){
+    const raw=PlaybackRaw();AssertEq(FeedPlayback(raw,7,0),3);AssertEq(FeedPlayback(raw,1693,0),3);
+    const shifted=PlaybackRaw();shifted[447]=1;AssertEq(FeedPlayback(shifted,9,1000000),3);
+}
+@Test fn PlaybackClockCapacityProfileAndCancel(){
+    const raw=PlaybackRaw();const p=Webm.CreateWebmVp8Playback(4096,1024,100,3,391,1693,256,1024,1000);const first=p.Push(raw,0,999);Assert(first.Ok&&p.PendingFrame());Assert(!p.TakeFrame(998).Ok&&p.Error()=="ClockRegression"&&!p.PendingFrame()&&!p.Finish(1000));
+    const cancel=Webm.CreateWebmVp8Playback(4096,1024,100,3,391,1693,256,1024,1000);const next=cancel.Push(raw,0,1000);Assert(next.Ok&&cancel.PendingFrame()&&cancel.Cancel());Assert(!cancel.TakeFrame(1000).Ok&&!cancel.Finish(1000));
+    const cap=Webm.CreateWebmVp8Playback(4096,1024,100,3,391,1693,256,1023,1000);const refused=cap.Push(raw,0,1000);Assert(!refused.Ok&&cap.Error()=="FrameLimit"&&!cap.PendingFrame());
+    const profile=PlaybackRaw();profile[455]+=2;const limited=Webm.CreateWebmVp8Playback(4096,1024,100,3,391,1693,256,1024,1000);Assert(limited.Push(profile,0,1000).Ok&&limited.PendingFrame());Assert(!limited.TakeFrame(1000).Ok&&limited.Error()=="Vp8Profile"&&!limited.PendingFrame());
+    const large=Webm.CreateWebmVp8Playback(4096,1024,100,3,391,1693,256,1024,9223372036854775797);const a=large.Push(raw,0,9223372036854775797);Assert(a.Ok);const held=large.TakeFrame(9223372036854775797);Assert(held.Ok);const b=large.Push(raw,a.Consumed,9223372036854775797);Assert(!b.Ok&&large.Error()=="PresentationExtent"&&!large.PendingFrame());AssertEq(Crypto.Sha256Hex(Crypto.HexEncode(held.Rgba)),ExpectedRgba(0));
+    const truncated=Webm.CreateWebmVp8Playback(4096,1024,100,3,391,1693,256,1024,1000);Assert(truncated.Push(raw.Slice(0,600),0,1000).Ok&&!truncated.PendingFrame()&&!truncated.Finish(1000));
+    const general=Raw();const direct=Webm.DecodeVp8KeyframeIntraYuv420(general.Slice(455,846),256,391);Assert(!direct.Ok);const restricted=Webm.CreateWebmVp8Playback(4096,1024,100,3,391,1693,256,1024,1000);Assert(restricted.Push(general,0,1000).Ok&&restricted.PendingFrame());Assert(!restricted.TakeFrame(1000).Ok&&restricted.Error()=="Vp8Profile"&&!restricted.PendingFrame());
+    Assert(!Webm.CreateWebmVp8Playback(4096,1024,100,3,391,1693,256,1024,-1).Ready());
+}

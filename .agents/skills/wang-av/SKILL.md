@@ -92,3 +92,5 @@ Root 0.6.0 stable includes restricted VP8 keyframe decode and isolated single-ru
 Root 0.7.0 stable adds four scoped actual capability labels; official Wang1.0.11 aggregate46×3, strict372/19. Independent installed strict375/20, 1×3 and marker verified on exact tag source before tagging. Preserve exact v3 lock and separate streaming versions.
 
 `Av.I420ToRgba8Bt601Limited` (development source after AV0.7): exact tight even I420, explicit limited BT.601 integer nearest 2×2 chroma, no input preclamp, final RGB clip and opaque alpha255, bounds before allocation. Old forward2+new inverse2 actual each modes; seven independent integer vectors. No alpha recovery/display/chroma siting or codec claim; docs/I420Inverse.md.
+
+`Av.CreateWebmVp8Playback` development source after AV0.7: finite SimpleBlock→restricted intra VP8→explicit inverse RGBA, caller monotonic ns and checked first PTS anchor, one pending packet and early wait/Consume0 backpressure, exact Finish/cancel. Three genuine Wang synthetic keyframes actual independent reference and affected4×3; original general VP8 payload explicitly refuses. No renderer/audio/transport/full WebM/VP8 claim. docs/WebmPlayback.md.

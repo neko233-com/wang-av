@@ -1,0 +1,63 @@
+// Finite one-track WebM SimpleBlock -> restricted VP8 intra -> opaque RGBA8.
+// Explicit caller monotonic nanosecond clock; no decoder fallback or renderer.
+import "./WebmSimpleVideo.wang" as Simple;
+import "./Vp8Dc.wang" as Vp8;
+import "./I420Color.wang" as Color;
+const MaxTime:int64=9223372036854775807;
+pub class PlaybackEvent{readonly Ok:bool;readonly Error:string;readonly Kind:int32;readonly Consumed:int32;}
+fn Event(ok:bool,e:string,k:int32,n:int32)->PlaybackEvent{return new PlaybackEvent{Ok:ok,Error:e,Kind:k,Consumed:n};}
+pub class VideoFrame{readonly Ok:bool;readonly Error:string;readonly Index:int32;readonly Offset:int64;readonly PtsNs:int64;readonly DueNs:int64;readonly DefaultDurationNs:int64;readonly Width:int32;readonly Height:int32;readonly Rgba:bytes;}
+fn Bad(e:string)->VideoFrame{return new VideoFrame{Ok:false,Error:e,Index:-1,Offset:0,PtsNs:0,DueNs:0,DefaultDurationNs:0,Width:0,Height:0,Rgba:Bytes.New(0)};}
+pub class Playback{
+    private Reader:Simple.SimpleVideoReader;private Why:string;private Done:bool;private StartNs:int64;private LastNow:int64;private FirstPtsNs:int64;
+    private MaxChunk:int32;private MaxSample:int32;private MaxPixels:int64;private MaxOutput:int32;
+    private Packet:bytes;private Index:int32;private OffsetBytes:int64;private PtsNs:int64;private DueNs:int64;private DurationNs:int64;private Width:int32;private Height:int32;
+    pub fn Ready()->bool{return self.Why=="";}
+    pub fn Error()->string{return self.Why;}
+    pub fn Finished()->bool{return self.Done&&self.Why=="";}
+    pub fn PendingFrame()->bool{return self.Packet.Len()>0;}
+    pub fn NextDueNs()->int64{if(!self.PendingFrame()){return -1;}return self.DueNs;}
+    fn Retire(error:string){self.Reader.Cancel();self.Why=error;self.Packet=Bytes.New(0);}
+    fn Observe(nowNs:int64)->bool{if(nowNs<0||nowNs<self.LastNow){self.Retire("ClockRegression");return false;}self.LastNow=nowNs;return true;}
+    fn AdmitPacket()->bool{
+        const p=self.Reader.Take();if(!p.Ok||p.Pts<0||p.TimestampScaleNs<1||p.Pts>MaxTime/p.TimestampScaleNs){self.Retire("TimestampExtent");return false;}
+        if(p.Width<16||p.Height<16||p.Width%16!=0||p.Height%16!=0){self.Retire("FrameGeometry");return false;}
+        const pixels=(p.Width as int64)*(p.Height as int64);if(pixels>self.MaxPixels||pixels>16777216||pixels*4>self.MaxOutput as int64){self.Retire("FrameLimit");return false;}
+        const pts=p.Pts*p.TimestampScaleNs;if(self.FirstPtsNs<0){self.FirstPtsNs=pts;}
+        if(pts<self.FirstPtsNs||pts-self.FirstPtsNs>MaxTime-self.StartNs){self.Retire("PresentationExtent");return false;}
+        self.Index=p.Index;self.OffsetBytes=p.Offset;self.PtsNs=pts;self.DueNs=self.StartNs+(pts-self.FirstPtsNs);self.DurationNs=p.DefaultDurationNs;self.Width=p.Width;self.Height=p.Height;self.Packet=p.Data;return true;
+    }
+    // Kind0 needs more bytes, 1 pending frame, 2 stream end reached (Finish
+    // still required). Input is caller-owned; only Consumed bytes accepted.
+    pub fn Push(chunk:bytes,offset:int32,nowNs:int64)->PlaybackEvent{
+        if(self.Why!=""){return Event(false,self.Why,0,0);}if(self.Done){return Event(false,"Finished",0,0);}
+        if(!self.Observe(nowNs)){return Event(false,self.Why,0,0);}
+        if(offset<0||offset>chunk.Len()||chunk.Len()>self.MaxChunk){self.Retire("ChunkLimit");return Event(false,self.Why,0,0);}
+        if(self.PendingFrame()){return Event(true,"",1,0);}
+        const e=self.Reader.Push(chunk,offset);if(!e.Ok){self.Retire(e.Error);return Event(false,self.Why,0,e.Consumed);}
+        if(self.Reader.PendingSample()){if(!self.AdmitPacket()){return Event(false,self.Why,0,e.Consumed);}return Event(true,"",1,e.Consumed);}
+        return Event(true,"",e.Kind,e.Consumed);
+    }
+    // Early poll does not consume packet or decode. Late poll does not imply
+    // dropping; caller chooses whether to present output or cancel.
+    pub fn TakeFrame(nowNs:int64)->VideoFrame{
+        if(self.Why!=""){return Bad(self.Why);}if(self.Done){return Bad("Finished");}if(!self.Observe(nowNs)){return Bad(self.Why);}
+        if(!self.PendingFrame()){return Bad("NoFrame");}if(nowNs<self.DueNs){return Bad("NotDue");}
+        const decoded=Vp8.DecodeVp8KeyframeIntraYuv420(self.Packet,self.MaxPixels,self.MaxSample);
+        if(!decoded.Ok||decoded.Width!=self.Width||decoded.Height!=self.Height){self.Retire("Vp8Profile");return Bad(self.Why);}
+        const rgba=Color.I420ToRgba8Bt601Limited(decoded.I420,self.Width,self.Height,self.MaxPixels,self.MaxOutput);
+        if(!rgba.Ok){self.Retire(rgba.Error);return Bad(self.Why);}
+        const result=new VideoFrame{Ok:true,Error:"",Index:self.Index,Offset:self.OffsetBytes,PtsNs:self.PtsNs,DueNs:self.DueNs,DefaultDurationNs:self.DurationNs,Width:self.Width,Height:self.Height,Rgba:rgba.Rgba};self.Packet=Bytes.New(0);return result;
+    }
+    pub fn Finish(nowNs:int64)->bool{
+        if(self.Done){return true;}if(self.Why!=""||!self.Observe(nowNs)){return false;}if(self.PendingFrame()){return false;}
+        if(!self.Reader.Finish()){self.Retire(self.Reader.Error());return false;}self.Done=true;return true;
+    }
+    pub fn Cancel()->bool{if(self.Done||self.Why!=""){return false;}self.Retire("Cancelled");return true;}
+}
+pub fn CreatePlayback(maxStream:int64,maxMetadata:int64,maxElements:int32,maxSamples:int32,maxSample:int32,maxChunk:int32,maxPixels:int64,maxOutputBytes:int32,startNs:int64)->Playback{
+    const valid=maxPixels>=1&&maxPixels<=16777216&&maxOutputBytes>=4&&maxSample>=14&&startNs>=0;
+    var admittedSample=maxSample;if(!valid){admittedSample=0;}
+    const reader=Simple.CreateSimpleVideoReader(maxStream,maxMetadata,maxElements,maxSamples,admittedSample,maxChunk);var why="";if(!valid||!reader.Ready()){why="PlaybackLimits";}
+    return new Playback{Reader:reader,Why:why,Done:false,StartNs:startNs,LastNow:0,FirstPtsNs:-1,MaxChunk:maxChunk,MaxSample:maxSample,MaxPixels:maxPixels,MaxOutput:maxOutputBytes,Packet:Bytes.New(0),Index:-1,OffsetBytes:0,PtsNs:0,DueNs:0,DurationNs:0,Width:0,Height:0};
+}
