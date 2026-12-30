@@ -123,3 +123,22 @@ fn h264_annexb_sps_pps_avcc_and_idr(){
     AssertEq(backNals.Get(0).Payload, spsHex);
     AssertEq(backNals.Get(2).Payload, "6588840033ff");
 }
+
+@Test
+fn BoundedRiffAlignmentAndUnsignedSizes(){
+    const wav=Av.WavPcm16([1,2],8000,1);Assert(Av.ParseWav(wav).Ok);
+    // An odd JUNK payload with its required pad is valid, missing pad is not.
+    const junk="4a554e4b01000000ff00";const valid="52494646"+ByteCodec.WriteU32LE(wav.Len()/2-8+10)+wav.Substr(16,8)+junk+wav.Substr(24,wav.Len()-24);Assert(Av.ParseWav(valid).Ok);
+    const missing="52494646"+ByteCodec.WriteU32LE(wav.Len()/2-8+9)+wav.Substr(16,8)+"4a554e4b01000000ff"+wav.Substr(24,wav.Len()-24);Assert(!Av.ParseWav(missing).Ok);
+    const huge=wav.Substr(0,32)+"ffffffff"+wav.Substr(40,wav.Len()-40);Assert(!Av.ParseWav(huge).Ok);Assert(!Av.ParseWav(wav.Substr(0,wav.Len()-2)).Ok);Assert(!Av.ParseWav(wav+"0000").Ok);
+    AssertEq(Av.WavPcm16([1],8000,2),"");AssertEq(Av.WavPcm16([32768],8000,1),"");AssertEq(Av.WavPcm16([1],2147483647,1),"");
+}
+@Test
+fn ExactExtendedBoxesAndVirtualDuration(){
+    const e="00000001667265650000000000000010";const a=Av.ListBoxes(e);AssertEq(a.Len(),1);AssertEq(a.Get(0).HeaderSize,16);AssertEq(a.Get(0).Size,16);
+    AssertEq(Av.ListBoxes("00000001667265650000000100000010").Len(),0);AssertEq(Av.ListBoxes("00000001667265650000000000000008").Len(),0);AssertEq(Av.ListBoxes(e+"ff").Len(),0);AssertEq(Av.ListBoxes("ffffffff66726565").Len(),0);
+    const zero=Av.ListBoxes("00000000667265650000");AssertEq(zero.Len(),1);AssertEq(zero.Get(0).Size,10);
+    const payload="01000000"+"0000000000000000"+"0000000000000000"+ByteCodec.WriteU32BE(1000)+"00000001"+"00000000";
+    const child=ByteCodec.WriteU32BE(8+payload.Len()/2)+"6d766864"+payload;const parent="000000016d6f6f7600000000"+ByteCodec.WriteU32BE(16+child.Len()/2)+child;AssertEq(Av.MvhdDurationMs(parent),4294967296);
+    const bad="01000000"+"0000000000000000"+"0000000000000000"+ByteCodec.WriteU32BE(1)+"ffffffffffffffff";const c=ByteCodec.WriteU32BE(8+bad.Len()/2)+"6d766864"+bad;AssertEq(Av.MvhdDurationMs(ByteCodec.WriteU32BE(8+c.Len()/2)+"6d6f6f76"+c),0);
+}

@@ -19,13 +19,17 @@ pub class Box {
     Type: string;
     Offset: int32;
     Size: int32;
+    HeaderSize: int32;
 }
 
 // samples are interleaved signed 16-bit values.
 pub fn WavPcm16(samples: [int32], sampleRate: int32, channels: int32) -> string {
+    if(sampleRate<=0||channels<=0||channels>32767||samples.Len()%channels!=0){return "";}
     const dataBytes: int64 = samples.Len() as int64 * 2;
     const align: int64 = channels as int64 * 2;
     const byteRate: int64 = sampleRate as int64 * align;
+    if(byteRate>2147483647||dataBytes>1073741823-44){return "";}
+    for k in 0..samples.Len(){const sample=samples.Get(k);if(sample< -32768||sample>32767){return "";}}
     const fmt: string = "666d7420" + ByteCodec.WriteU32LE(16) + ByteCodec.WriteU16LE(1) + ByteCodec.WriteU16LE(channels as int64) + ByteCodec.WriteU32LE(sampleRate as int64) + ByteCodec.WriteU32LE(byteRate) + ByteCodec.WriteU16LE(align) + ByteCodec.WriteU16LE(16);
     const data: string = "64617461" + ByteCodec.WriteU32LE(dataBytes);
     var pcm: string = "";
@@ -40,46 +44,26 @@ pub fn WavPcm16(samples: [int32], sampleRate: int32, channels: int32) -> string 
     return "52494646" + ByteCodec.WriteU32LE(riffSize) + "57415645" + fmt + data + pcm;
 }
 
-pub fn ParseWav(hex: string) -> WavInfo {
-    const total: int32 = hex.Len() / 2;
-    if (total < 12 || ByteCodec.SliceBytes(hex, 0, 4) != "52494646" || ByteCodec.SliceBytes(hex, 8, 4) != "57415645") {
-        return new WavInfo { Ok: false, Channels: 0, SampleRate: 0, BitsPerSample: 0, ByteRate: 0, DataOffset: 0, DataSize: 0, Frames: 0, DurationMs: 0 };
-    }
-    var ch: int32 = 0;
-    var rate: int32 = 0;
-    var bits: int32 = 0;
-    var byteRate: int32 = 0;
-    var dataOff: int32 = 0;
-    var dataSize: int32 = 0;
-    var pos: int32 = 12;
-    while (pos + 8 <= total) {
-        const cid: string = ByteCodec.SliceBytes(hex, pos as int64, 4);
-        const csize: int32 = ByteCodec.ReadU32LE(hex, (pos + 4) as int64) as int32;
-        const body: int32 = pos + 8;
-        if (body + csize > total) { break; }
-        if (cid == "666d7420" && csize >= 16) {
-            ch = ByteCodec.ReadU16LE(hex, (body + 2) as int64) as int32;
-            rate = ByteCodec.ReadU32LE(hex, (body + 4) as int64) as int32;
-            byteRate = ByteCodec.ReadU32LE(hex, (body + 8) as int64) as int32;
-            bits = ByteCodec.ReadU16LE(hex, (body + 14) as int64) as int32;
-        } else if (cid == "64617461") {
-            dataOff = body;
-            dataSize = csize;
-            break;
+fn BadWav()->WavInfo{return new WavInfo{Ok:false,Channels:0,SampleRate:0,BitsPerSample:0,ByteRate:0,DataOffset:0,DataSize:0,Frames:0,DurationMs:0};}
+pub fn ParseWav(hex:string)->WavInfo{
+    const total:int64=hex.Len()/2;if(total<12||!ByteCodec.IsHex(hex)){return BadWav();}const h=hex.ToLower();
+    if(ByteCodec.SliceBytes(h,0,4)!="52494646"||ByteCodec.SliceBytes(h,8,4)!="57415645"||ByteCodec.ReadU32LE(h,4)!=total-8){return BadWav();}
+    var ch:int64=0;var rate:int64=0;var bits:int64=0;var byteRate:int64=0;var align:int64=0;var dataOff:int64=0;var dataSize:int64=0;var pos:int64=12;var fmt:bool=false;
+    while(pos<total){
+        if(total-pos<8){return BadWav();}
+        const cid=ByteCodec.SliceBytes(h,pos,4);const size=ByteCodec.ReadU32LE(h,pos+4);const body=pos+8;
+        if(size>total-body){return BadWav();}const pad=size%2;if(pad>total-body-size){return BadWav();}
+        if(cid=="666d7420"){
+            if(fmt||size<16||ByteCodec.ReadU16LE(h,body)!=1){return BadWav();}fmt=true;
+            ch=ByteCodec.ReadU16LE(h,body+2);rate=ByteCodec.ReadU32LE(h,body+4);byteRate=ByteCodec.ReadU32LE(h,body+8);align=ByteCodec.ReadU16LE(h,body+12);bits=ByteCodec.ReadU16LE(h,body+14);
+            if(ch<=0||rate<=0||rate>2147483647||bits<=0||bits%8!=0||align!=ch*(bits/8)||byteRate!=rate*align||byteRate>2147483647){return BadWav();}
+        }else if(cid=="64617461"){
+            if(!fmt||dataOff!=0){return BadWav();}dataOff=body;dataSize=size;
         }
-        var step: int32 = csize;
-        if (step % 2 == 1) { step += 1; }
-        pos = body + step;
+        pos=body+size+pad;
     }
-    if (dataOff == 0 || rate <= 0 || ch <= 0) {
-        return new WavInfo { Ok: false, Channels: ch, SampleRate: rate, BitsPerSample: bits, ByteRate: byteRate, DataOffset: dataOff, DataSize: dataSize, Frames: 0, DurationMs: 0 };
-    }
-    const align: int32 = ch * (bits / 8);
-    var frames: int32 = 0;
-    if (align > 0) { frames = dataSize / align; }
-    var dur: int64 = 0;
-    if (byteRate > 0) { dur = dataSize as int64 * 1000 / byteRate as int64; }
-    return new WavInfo { Ok: true, Channels: ch, SampleRate: rate, BitsPerSample: bits, ByteRate: byteRate, DataOffset: dataOff, DataSize: dataSize, Frames: frames, DurationMs: dur };
+    if(!fmt||dataOff==0||dataSize%align!=0){return BadWav();}
+    return new WavInfo{Ok:true,Channels:ch as int32,SampleRate:rate as int32,BitsPerSample:bits as int32,ByteRate:byteRate as int32,DataOffset:dataOff as int32,DataSize:dataSize as int32,Frames:(dataSize/align) as int32,DurationMs:dataSize*1000/byteRate};
 }
 
 // Simple linear resampling (mono, 16-bit signed samples) — adequate for previews.
@@ -97,69 +81,48 @@ pub fn ResampleMono16(samples: [int32], fromRate: int32, toRate: int32) -> List<
     return out;
 }
 
-// List top-level ISO BMFF boxes: [size:4][type:4][payload...]; size==1 uses 64-bit largesize.
-pub fn ListBoxes(hex: string) -> List<Box> {
-    const out: List<Box> = List.New();
-    const total: int32 = hex.Len() / 2;
-    var pos: int32 = 0;
-    while (pos + 8 <= total) {
-        var size: int32 = ByteCodec.ReadU32BE(hex, pos as int64) as int32;
-        const typ: string = ByteCodec.SliceBytes(hex, (pos + 4) as int64, 4);
-        if (size == 1) {
-            if (pos + 16 > total) { break; }
-            size = ByteCodec.ReadU32BE(hex, (pos + 12) as int64) as int32;
-        } else if (size == 0) {
-            size = total - pos;
-        }
-        if (size < 8 || pos + size > total) { break; }
-        out.Push(new Box { Type: typ, Offset: pos, Size: size });
-        pos += size;
+// Scan a complete byte range, not a partial prefix. A largesize with nonzero
+// high word cannot fit the actual signed-index hex input and is rejected before narrowing.
+fn ListBoxRange(hex:string,start:int64,end:int64)->List<Box>{
+    const out:List<Box> = List.New();var p=start;
+    while(p<end){
+        const remaining=end-p;if(remaining<8){return List.New();}
+        var size=ByteCodec.ReadU32BE(hex,p);const typ=ByteCodec.SliceBytes(hex,p+4,4);var header:int64=8;
+        if(size==1){if(remaining<16||ByteCodec.ReadU32BE(hex,p+8)!=0){return List.New();}size=ByteCodec.ReadU32BE(hex,p+12);header=16;}
+        else if(size==0){size=remaining;}
+        if(typ=="75756964"){header+=16;}
+        if(size<header||size>remaining){return List.New();}
+        out.Push(new Box{Type:typ,Offset:p as int32,Size:size as int32,HeaderSize:header as int32});p+=size;
     }
     return out;
 }
-
-pub fn HasBoxType(hex: string, typeHex: string) -> bool {
-    const bs: List<Box> = ListBoxes(hex);
-    var i: int32 = 0;
-    while (i < bs.Len()) {
-        if (bs.Get(i).Type == typeHex) { return true; }
-        i += 1;
-    }
-    return false;
+pub fn ListBoxes(hex:string)->List<Box>{if(!ByteCodec.IsHex(hex)){return List.New();}return ListBoxRange(hex.ToLower(),0,hex.Len()/2);}
+pub fn HasBoxType(hex:string,typeHex:string)->bool{
+    const bs=ListBoxes(hex);for i in 0..bs.Len(){if(bs.Get(i).Type==typeHex.ToLower()){return true;}}return false;
 }
 
-// mvhd payload: version(1) flags(3) [v0: creation4 mod4 timescale4 duration4 | v1: ... timescale4 at +20 duration8 at +24]
-pub fn MvhdDurationMs(hex: string) -> int64 {
-    const bs: List<Box> = ListBoxes(hex);
-    var i: int32 = 0;
-    while (i < bs.Len()) {
-        if (bs.Get(i).Type == "6d6f6f76") { // "moov"
-            const moov: Box = bs.Get(i);
-            const sub: List<Box> = ListBoxes("00000000" + ByteCodec.SliceBytes(hex, (moov.Offset + 8) as int64, (moov.Size - 8) as int64));
-            // ListBoxes offsets are relative to a fabricated prefix; scan raw instead.
-            var p: int32 = moov.Offset + 8;
-            const end: int32 = moov.Offset + moov.Size;
-            while (p + 8 <= end) {
-                const sz: int32 = ByteCodec.ReadU32BE(hex, p as int64) as int32;
-                const tp: string = ByteCodec.SliceBytes(hex, (p + 4) as int64, 4);
-                if (sz < 8 || p + sz > end) { break; }
-                if (tp == "6d766864") { // "mvhd"
-                    const body: int32 = p + 8;
-                    const version: int64 = ByteCodec.ByteAt(hex, body as int64);
-                    if (version == 1) {
-                        const ts: int64 = ByteCodec.ReadU32BE(hex, (body + 20) as int64);
-                        const dur: int64 = ByteCodec.ReadU32BE(hex, (body + 24) as int64);
-                        if (ts > 0) { return dur * 1000 / ts; }
-                    } else {
-                        const ts: int64 = ByteCodec.ReadU32BE(hex, (body + 12) as int64);
-                        const dur: int64 = ByteCodec.ReadU32BE(hex, (body + 16) as int64);
-                        if (ts > 0) { return dur * 1000 / ts; }
-                    }
-                }
-                p += sz;
-            }
+// Exact unsigned 64-bit duration / 32-bit timescale via 16-bit division limbs.
+// Return zero for durations whose integral milliseconds cannot fit signed i64.
+fn DurationMs(high:int64,low:int64,scale:int64)->int64{
+    if(scale<=0){return 0;}
+    const qHigh=high/scale;var rem=high%scale;
+    var limb=rem*65536+low/65536;const qMid=limb/scale;rem=limb%scale;
+    limb=rem*65536+low%65536;const qLo=limb/scale;rem=limb%scale;
+    const maxSeconds:int64=9223372036854775;
+    if(qHigh>maxSeconds/4294967296){return 0;}
+    const top=qHigh*4294967296;const rest=qMid*65536+qLo;if(rest>maxSeconds-top){return 0;}
+    const base=(top+rest)*1000;const frac=rem*1000/scale;if(frac>9223372036854775807-base){return 0;}return base+frac;
+}
+pub fn MvhdDurationMs(hex:string)->int64{
+    const h=hex.ToLower();const bs=ListBoxes(h);
+    for i in 0..bs.Len(){const moov=bs.Get(i);if(moov.Type!="6d6f6f76"){continue;}
+        const start=(moov.Offset as int64)+(moov.HeaderSize as int64);const end=(moov.Offset as int64)+(moov.Size as int64);const child=ListBoxRange(h,start,end);
+        for j in 0..child.Len(){const box=child.Get(j);if(box.Type!="6d766864"){continue;}
+            const body=(box.Offset as int64)+(box.HeaderSize as int64);const length=box.Size-box.HeaderSize;if(length<1){return 0;}const version=ByteCodec.ByteAt(h,body);
+            if(version==0&&length>=20){return DurationMs(0,ByteCodec.ReadU32BE(h,body+16),ByteCodec.ReadU32BE(h,body+12));}
+            if(version==1&&length>=32){return DurationMs(ByteCodec.ReadU32BE(h,body+24),ByteCodec.ReadU32BE(h,body+28),ByteCodec.ReadU32BE(h,body+20));}
+            return 0;
         }
-        i += 1;
     }
     return 0;
 }

@@ -25,8 +25,8 @@ pub fn ValidateManifest(text: string) -> Validation {
 }
 
 pub fn DetectFormat(hex: string) -> string {
-    const h: string = hex.Trim();
-    if (h.Len() >= 12 && h.Substr(0, 8) == "52494646" && h.Substr(16, 8) == "57415645") { return "wav"; }
+    const h: string = hex.Trim().ToLower();
+    if (h.Len() >= 24 && h.Substr(0, 8) == "52494646" && h.Substr(16, 8) == "57415645") { return "wav"; }
     if (Av.HasBoxType(h, "66747970") && Av.HasBoxType(h, "6d6f6f76")) { return "mp4"; }
     if (Av.HasBoxType(h, "66747970")) { return "mp4"; }
     return "unknown";
