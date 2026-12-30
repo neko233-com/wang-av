@@ -161,3 +161,7 @@ Adds actually qualified finite Wang-profile WebM samples, generic finite nested 
 ## Checked finite EBML write primitives (development source)
 
 `Av.FiniteEbmlElementSize`, `WriteFiniteEbmlHeader`, `WriteFiniteEbmlUInt`, `WriteFiniteEbmlBinary` use the sole shared existing WebM writer arithmetic, canonical ID and shortest finite sizes, full caller output extent before mutation, no allocation or I/O. Exact old 1551-byte video-only mux byte identity; affected14×3 all actual. Caller owns exclusive output/disjoint input and element schema; no generic Matroska/audio mux yet. [Scope](docs/EbmlWrite.md).
+
+## Root package 0.8.0 candidate
+
+Cohort: explicit inverse I420→opaque RGBA8, bounded timed finite restricted VP8 WebM playback, checked finite EBML writer shared by old exact byte-identical video-only mux, and read-only `Av.VisibleVp8Envelope` delegating the sole existing visible VP8 packet envelope logic (not entropy validation). This candidate preserves the immutable v0.7.0 release and independent optional streaming/native components. Actual official Wang1.0.11 Mac ARM64 CWANG=0 strict401/21 zero, 53 cases each Source/WBC/native in 19 files, no skips/unsupported; [aggregate receipt](docs/Av080AggregateReceipt.json). Independent exact tagged installed consumer still required before stable release. No audio-track mux, general WebM/VP8 or display/transport claim.

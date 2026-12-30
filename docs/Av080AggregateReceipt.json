@@ -1,0 +1,137 @@
+{
+  "base": "3a22cc5e36f01eae5eec2a205439f9d92be65df8",
+  "compilerSha256": "da1e03b7ec26f5a51114ba8cb23aaad987791f16a361fcdc2c4cd2a0422f9f9b",
+  "externalRuntime": false,
+  "files": {
+    "src/Av.wang": "3c045de6ba64159153e08b6af0932a31435977455f3ccd5f051d89ed73a49d82",
+    "src/Resources.wang": "13230455e7687f83972ed92f23d9c4d1184ff8ed32d63dbdef1716eaff2e0173",
+    "src/resources/manifest.json": "c25dbcb5895c2be9f4a194f317c24e4beea2dc0e6bf7b6b9c002d11a275351f5",
+    "tests/Resources.test.wang": "27f2be0b7d90d67ce357662205b66df754209164144a12d5f18b0b4296631e2c",
+    "tests/WebmDemux.test.wang": "912e231d5d7137b8a1bc0a918773def0a6600caa915b00cd661e063dad0859b7",
+    "wang.lock": "0da12978087afbd45e8fc0f8529f185ad44c7ba92269c37048cfe557e7ad6bda",
+    "wang.toml": "33be6ef71cde445b05740ff1f5ee1398815609fb5ce8080c59b31da81e59dc36"
+  },
+  "format": "wang-av.ReleaseCandidate/1",
+  "independentInstalledPending": true,
+  "inventory": {
+    "tests/Av.test.wang": [
+      "BoundedRiffAlignmentAndUnsignedSizes",
+      "ExactExtendedBoxesAndVirtualDuration",
+      "aac_adts_and_audio_specific_config",
+      "h264_annexb_sps_pps_avcc_and_idr",
+      "mp4_boxes_and_mvhd",
+      "wav_roundtrip_and_resample"
+    ],
+    "tests/Avi.test.wang": [
+      "avi_refuses_invalid_inputs_before_output",
+      "uncompressed_avi_riff_index_and_rational_rate"
+    ],
+    "tests/EbmlReader.test.wang": [
+      "FiniteNestedSpansOneByteAndDrain",
+      "FiniteNonShortestExplicitPolicyAndUnknownSize",
+      "StrictParentDepthCountTruncateCancel"
+    ],
+    "tests/EbmlWrite.test.wang": [
+      "CanonicalFiniteHeaderAndVirtualSizes",
+      "CheckedUintBinaryAndNoPartialWrites"
+    ],
+    "tests/Fmp4Fragment.test.wang": [
+      "ExactMalformedAndLimitRefusals",
+      "ExplicitSignedCompositionAndVirtual64BitOffsets",
+      "TfhdDefaultsAndFirstSampleOverride"
+    ],
+    "tests/Fmp4SampleDemux.test.wang": [
+      "DetachedSampleAndCapBeforeAnyPayload",
+      "ExactMalformedCapsAndCancellation",
+      "ExactSamplesFragmentedBackpressureAndTiming",
+      "LimitedBoxWindowDoesNotConsumeFollowingBytes"
+    ],
+    "tests/Hls.test.wang": [
+      "ExactMediaTimelineRangesAndDiscontinuity",
+      "MalformedAndVirtualLimitsFailWithoutPartialPlaylist",
+      "MasterExactAttributesAndBoundedAdaptiveSelection"
+    ],
+    "tests/I420Color.test.wang": [
+      "ExactBt601LimitedMatteAndChroma",
+      "ExactInverseBt601NearestChroma",
+      "GeometryMatteCapsAndOwnership",
+      "InverseCapsDetachedAndExactGeometry"
+    ],
+    "tests/IsoBmffStream.test.wang": [
+      "EveryBytePartitionAndZeroLengthBox",
+      "SpanOffsetsAndOpenEndedTerminal",
+      "VirtualLargeAndMalformedRefuseWithoutPartialHeader"
+    ],
+    "tests/MjpegAvi.test.wang": [
+      "ExactGenuineCompressedChunksAndIndex",
+      "StructuralRefusalAndExactBudget"
+    ],
+    "tests/MjpegPcmAvi.test.wang": [
+      "ExactAudioVideoInterleave",
+      "ExactRefusals"
+    ],
+    "tests/Mov.test.wang": [
+      "ExactTableTimingAndTopDownOpaqueArgb",
+      "RejectsInvalidInputsBeforeAnyOutput"
+    ],
+    "tests/Resources.test.wang": [
+      "av_fixture_wav_and_mp4_load",
+      "av_manifest_and_format_detection"
+    ],
+    "tests/Vp8Ac.test.wang": [
+      "ExactFullResidualPacketAndReconstruction",
+      "RejectsLimitsWithoutPartialOutput"
+    ],
+    "tests/Vp8Dc.test.wang": [
+      "ExactArithmeticAndReconstructionReference",
+      "InvalidOrOverBudgetInputsPublishNoPartial"
+    ],
+    "tests/Vp8Decode.test.wang": [
+      "ExactIndependentKnownPackets",
+      "ExactLimitsAndMalformedProfile"
+    ],
+    "tests/Webm.test.wang": [
+      "ExactVisiblePacketAndCheckedLimits",
+      "RejectsRawTruncatedOrNonKeyEncodedMaterialWithoutOutput"
+    ],
+    "tests/WebmDemux.test.wang": [
+      "RealFiniteThreePacketsAndSignedRelative",
+      "RejectUnsupportedAndIncomplete",
+      "SameOriginalFiniteMuxBytesAfterWriterRefactor"
+    ],
+    "tests/WebmSimpleVideo.test.wang": [
+      "ActualIndependentFiniteSimpleBlocksAndSignedRelative",
+      "PlaybackClockCapacityProfileAndCancel",
+      "RefuseUnsupportedAndBoundedFailures",
+      "TimedFiniteWebmVp8PlaybackIndependentPixels"
+    ]
+  },
+  "nativeCases": 53,
+  "physical": false,
+  "raw": {
+    "locked.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "locked.out": "df212096cbd8eb54f45306f2e91e3db1d5f67a2f260f85fab43842bd3afe6092",
+    "native.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "native.out": "28985ca5011c79fe18bfd49c8b7b19e7eef297aea1ce0c3e839f881199309b23",
+    "source.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "source.out": "6fcfd7d3575775837cc641217f727e5eb076e16db07f326fa999f6923b47447d",
+    "strict.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "strict.json": "fd4689dae71708bb7c9bc8919601bba044bf31703399645dfcf2b3e861d724b3",
+    "wbc.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "wbc.out": "e853d9eb2a82dd2fa9aa8200b6de9a52b79b14308f2430fa5a2ac5b880abf530"
+  },
+  "scope": "root AV0.8 source candidate inverse/timed restricted finite playback/sole checked finite EBML write/envelope; stable prior tags unchanged; independent installed tag gate pending",
+  "skipped": 0,
+  "sourceCases": 53,
+  "strict": {
+    "diagnostics": [],
+    "format": "wang-check/1",
+    "functions": 401,
+    "modules": 21,
+    "ok": true,
+    "ownership": "strict"
+  },
+  "unsupported": 0,
+  "version": "0.8.0",
+  "wbcCases": 53
+}

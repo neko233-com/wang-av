@@ -140,3 +140,7 @@ VP9/AV1/帧间编码，不验证全部熵编码。调用方必须提供真实压
 ## 有限 EBML 检查写入原语（开发源码）
 
 `Av.FiniteEbmlElementSize`、`WriteFiniteEbmlHeader`、`WriteFiniteEbmlUInt`、`WriteFiniteEbmlBinary` 复用单一写入实现，规范 ID、最短有限长度，写入前检查完整元素容量，拒绝不产生部分写入；调用方持有独占输出及独立输入，无分配、无 I/O。原视频 WebM 1551B 封装逐字节完全一致；受影响14项三种模式实际全通过。[范围](docs/EbmlWrite.md)。不是通用 Matroska 或音频轨道封装。
+
+## 根包 0.8.0 候选版本
+
+本阶段包含显式 I420→不透明 RGBA8、受限 VP8 有限 WebM 定时播放、共享有限 EBML 检查写入（原视频封装字节完全一致）、以及只读 `Av.VisibleVp8Envelope`（仅检查可见 VP8 包外层，不验证熵编码）。旧 v0.7.0 与独立 streaming/native 标签保持不变。官方 Wang1.0.11 Mac ARM64 CWANG=0 严格检查401/21零诊断，19文件53项三种模式实际全部通过，无跳过/不支持；[全量凭证](docs/Av080AggregateReceipt.json)。稳定发布仍须独立精确标签安装验证，不宣称音频轨封装或通用视频解码/播放器、物理显示或直播。
