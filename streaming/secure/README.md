@@ -87,3 +87,8 @@ encode-only/CA/name/echo refusal. See
 [RTMPS qualification](examples/rtmps-loopback/README.md). No external
 broadcast or generic protocol/WBC transport claim. Stable secure-v0.2.0
 remains immutable and does not include this later source.
+
+Native secure0.3.0 is a development version candidate only. The prior stable
+secure-v0.2.0 remains immutable; actual independent installed native RTMPS
+consumer and scoped source release are pending. Source and exact portable
+streaming-v0.2.0 lock unchanged from the native RTMPS five-case proof.
