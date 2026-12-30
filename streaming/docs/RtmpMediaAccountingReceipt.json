@@ -1,0 +1,53 @@
+{
+  "cases": {
+    "Commands": 2,
+    "Publisher": 3,
+    "Vp8": 2,
+    "each": [
+      "Source",
+      "WBC",
+      "native"
+    ],
+    "unsupported": 0
+  },
+  "cwang": 0,
+  "format": "wang-av-rtmp-media-accounting/1",
+  "lockSha256": "3b3c629bb4ac89518c70f2250dc4915f2c752394250b2343e48e67945cecadf9",
+  "raw": {
+    "RtmpCommands.native.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "RtmpCommands.native.log": "274a0fb9b55ac2e754092da1c61649a51322f1417b46fdccb9ad65d2d830e61b",
+    "RtmpCommands.source.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "RtmpCommands.source.jsonl": "fc1ccf4c2bea48e7efc16c7637cacf08ae10cde51ece0ca42c162cdbf30769a8",
+    "RtmpCommands.wbc.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "RtmpCommands.wbc.jsonl": "ddd1759072dc6b20359fdb7556f111a3cf5eba3b5147470a7104a952a7b82e78",
+    "RtmpPublishSession.native.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "RtmpPublishSession.native.log": "5eba81c1ae8275c29053678178482f5488dc61fea0b82b45e8a80c7074cbf4c4",
+    "RtmpPublishSession.source.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "RtmpPublishSession.source.jsonl": "12bed2f4388e496ecd23d333dfa1a9a0d867cd2ad10baa42586d14bab11b81d6",
+    "RtmpPublishSession.wbc.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "RtmpPublishSession.wbc.jsonl": "f69486a8e42bd9d90532cfbd5c1d2e27f7cbe25b0e4a459d6cf1d114d87b1070",
+    "RtmpVp8.native.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "RtmpVp8.native.log": "6a9ebb0bb2d0febcaa1ac68ebd4b49c1d8dfe6c95a92489ab6b470f0b340873a",
+    "RtmpVp8.source.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "RtmpVp8.source.jsonl": "123bf633675d1fb9dd49b9649a59dd13dc7d80c405b4450f64f0d1b37eb46dd8",
+    "RtmpVp8.wbc.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "RtmpVp8.wbc.jsonl": "bfd76dc27e670a74b31c720a414942808d41b849e55110c586d92d57a00b5d4d",
+    "lock.before": "6049011a106bec6a0c7ddccc89c757c716afb7c5e8ce63f62dbeebda0dd3a576",
+    "strict.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "strict.json": "25775465960ffdf9d4d75a4057a4346dde86355e85c3f7f448ef53e081167697"
+  },
+  "scope": "pure bounded secure command URI and VP8 media lease/accounting, no TLS transport, no external broadcast",
+  "sources": {
+    "src/RtmpCommands.wang": "5e51fc6663340bc86996437136e1f1bc1d328daee426506e781b6f0847f06475",
+    "src/RtmpPublishSession.wang": "110a95054f70bc8c797afe3f959c4d14309f9887430fbd0149f82031c0f8aba8",
+    "src/SegmentFetch.wang": "2a86ec8de178b76a78c5927345ff78b1fa1b98a2edbe05d88c90c740ce95bcdf",
+    "tests/RtmpPublishSession.test.wang": "51d0f3be24851355325c182bbe40b0bab1e002186fab16748907746bc162b235"
+  },
+  "strict": {
+    "diagnostics": 0,
+    "functions": 456,
+    "modules": 14
+  },
+  "target": "aarch64-apple-darwin",
+  "toolchain": "Wang 1.0.11"
+}

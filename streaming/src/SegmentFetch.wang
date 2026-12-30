@@ -201,3 +201,29 @@ pub fn RtmpVp8SequenceStart(chromaSiting:int32,fullRange:bool,primaries:int32,tr
 pub fn RtmpVp8CodedKeyframe(packet:bytes,width:int32,height:int32,maxPayloadBytes:int32)->RtmpVp8.EnhancedVideo{return RtmpVp8.Vp8CodedKeyframe(packet,width,height,maxPayloadBytes);}
 pub fn RtmpVp8SequenceEnd()->RtmpVp8.EnhancedVideo{return RtmpVp8.Vp8SequenceEnd();}
 pub fn CreateRtmpPublisher(endpoint:string,app:string,streamName:string,requireVp8:bool)->RtmpPublishSession.Publisher{return RtmpPublishSession.CreatePublisher(endpoint,app,streamName,requireVp8);}
+
+
+// Pure secure command identity and media-accounting reducer; no TLS transport
+// admission is conferred by constructing these values.
+pub fn RtmpConnectSecure(endpoint:string,expectedName:string,app:string,vp8Encode:bool)->RtmpCommands.CommandBytes{return RtmpCommands.ConnectSecure(endpoint,expectedName,app,vp8Encode);}
+// Public named owner for an external native package to hold the existing
+// reducer, without exposing or copying child state. No transport authority.
+pub class RtmpPublisherHandle{
+    private Value:RtmpPublishSession.Publisher;
+    pub fn Ready()->bool{return self.Value.Ready();}pub fn Epoch()->int64{return self.Value.Epoch();}
+    pub fn Published()->bool{return self.Value.Published();}pub fn Vp8Negotiated()->bool{return self.Value.Vp8Negotiated();}
+    pub fn Error()->string{return self.Value.Error();}pub fn StreamId()->int64{return self.Value.StreamId();}
+    pub fn InboundChunkBytes()->int32{return self.Value.InboundChunkBytes();}pub fn Pending()->bool{return self.Value.Pending();}
+    pub fn VideoEnded()->bool{return self.Value.VideoEnded();}pub fn SentWireBytes()->int64{return self.Value.SentWireBytes();}pub fn PeerAcknowledgedBytes()->int64{return self.Value.PeerAcknowledgedBytes();}
+    pub fn Begin(epoch:int64)->bool{return self.Value.Begin(epoch);}pub fn Cancel(epoch:int64)->bool{return self.Value.Cancel(epoch);}
+    pub fn LeaseOutput(epoch:int64)->RtmpPublishSession.PublishOutput{return self.Value.LeaseOutput(epoch);}
+    pub fn AckSend(epoch:int64,token:int64)->bool{return self.Value.AckSend(epoch,token);}
+    pub fn AcceptWire(epoch:int64,wire:bytes)->int32{return self.Value.AcceptWire(epoch,wire);}
+    pub fn QueueVp8Sequence(epoch:int64,chromaSiting:int32,fullRange:bool,primaries:int32,transfer:int32,matrix:int32)->bool{return self.Value.QueueVp8Sequence(epoch,chromaSiting,fullRange,primaries,transfer,matrix);}
+    pub fn QueueVp8Keyframe(epoch:int64,packet:bytes,width:int32,height:int32,timestamp:int64)->bool{return self.Value.QueueVp8Keyframe(epoch,packet,width,height,timestamp);}
+    pub fn QueueVp8End(epoch:int64,timestamp:int64)->bool{return self.Value.QueueVp8End(epoch,timestamp);}
+}
+pub fn CreateRtmpSecurePublisher(endpoint:string,expectedName:string,app:string,streamName:string,requireVp8:bool)->RtmpPublisherHandle{
+    const value=RtmpPublishSession.CreateSecurePublisher(endpoint,expectedName,app,streamName,requireVp8);
+    return new RtmpPublisherHandle{Value:value};
+}

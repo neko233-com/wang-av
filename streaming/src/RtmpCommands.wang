@@ -34,9 +34,20 @@ class Out{
     fn Result()->CommandBytes{if(!self.Good){return Bad("CommandLimit");}return new CommandBytes{Ok:true,Error:"",Data:self.Raw.Slice(0,self.Pos)};}
 }
 fn Writer()->Out{return new Out{Raw:Bytes.New(MaxCommand),Pos:0,Good:true};}
-pub fn Connect(endpoint:string,app:string,vp8Encode:bool)->CommandBytes{
-    if(!Endpoint(endpoint)||!Leaf(app)){return Bad("EndpointOrApp");}const w=Writer();w.Text("connect");w.Integer(1);w.Object();w.Key("app");w.Text(app);w.Key("tcUrl");w.Text("rtmp://"+endpoint+"/"+app);w.Key("objectEncoding");w.Integer(0);
+fn ConnectUrl(url:string,app:string,vp8Encode:bool)->CommandBytes{
+    if(!Leaf(app)){return Bad("EndpointOrApp");}const w=Writer();w.Text("connect");w.Integer(1);w.Object();w.Key("app");w.Text(app);w.Key("tcUrl");w.Text(url);w.Key("objectEncoding");w.Integer(0);
     if(vp8Encode){w.Key("videoFourCcInfoMap");w.Object();w.Key("vp08");w.Integer(2);w.End();}w.End();return w.Result();
+}
+pub fn Connect(endpoint:string,app:string,vp8Encode:bool)->CommandBytes{
+    if(!Endpoint(endpoint)||!Leaf(app)){return Bad("EndpointOrApp");}return ConnectUrl("rtmp://"+endpoint+"/"+app,app,vp8Encode);
+}
+// Wire identity only; native secure transport separately validates DNS
+// label grammar and verified certificate name before any command emission.
+pub fn ConnectSecure(endpoint:string,expectedName:string,app:string,vp8Encode:bool)->CommandBytes{
+    if(!Endpoint(endpoint)||!Leaf(app)){return Bad("EndpointOrApp");}
+    const name=expectedName.AsBytes();if(name.Len()<1||name.Len()>253){return Bad("SecureName");}
+    for i in 0..name.Len(){const c=name[i] as int32;if(!(c>=65&&c<=90||c>=97&&c<=122||c>=48&&c<=57||c==45||c==46)){return Bad("SecureName");}}
+    const port=endpoint.Split(":").Get(1);return ConnectUrl("rtmps://"+expectedName+":"+port+"/"+app,app,vp8Encode);
 }
 pub fn CreateStream()->CommandBytes{const w=Writer();w.Text("createStream");w.Integer(2);w.Null();return w.Result();}
 pub fn Publish(streamName:string)->CommandBytes{if(!Leaf(streamName)){return Bad("StreamName");}const w=Writer();w.Text("publish");w.Integer(0);w.Null();w.Text(streamName);w.Text("live");return w.Result();}

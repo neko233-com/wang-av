@@ -4,32 +4,59 @@
 import "RtmpFraming.wang" as Framing;
 import "RtmpCommands.wang" as Commands;
 import "RtmpControls.wang" as Controls;
+import "RtmpVp8.wang" as Vp8Wire;
 const MaxCounter:int64=9223372036854775807;
 pub class PublishOutput{readonly Ok:bool;readonly Error:string;readonly Epoch:int64;readonly Token:int64;readonly Data:bytes;}
 fn Bad(e:string)->PublishOutput{return new PublishOutput{Ok:false,Error:e,Epoch:0,Token:0,Data:Bytes.New(0)};}
 pub class Publisher{
-    private Valid:bool;private Endpoint:string;private App:string;private Name:string;private NeedVp8:bool;
+    private Valid:bool;private Endpoint:string;private App:string;private Name:string;private NeedVp8:bool;private SecureName:string;
     private Generation:int64;private Phase:int32;private Why:string;private Stream:int64;private Vp8:bool;private InChunk:int32;
     private Received:int64;private Sent:int64;private LastAck:int64;private AckWindow:int64;
     private PeerAck:int64;private PeerWindow:int64;private PeerMode:int32;
     private NextToken:int64;private LeaseToken:int64;private First:bytes;private Second:bytes;
+    private VideoState:int32;private VideoWidth:int32;private VideoHeight:int32;private LastVideoTime:int64;
     pub fn Ready()->bool{return self.Valid;}pub fn Epoch()->int64{return self.Generation;}
     pub fn Published()->bool{return self.Phase==4;}pub fn StreamId()->int64{return self.Stream;}pub fn Vp8Negotiated()->bool{return self.Published()&&self.Vp8;}
     pub fn Error()->string{return self.Why;}pub fn InboundChunkBytes()->int32{return self.InChunk;}
-    pub fn Pending()->bool{return self.First.Len()>0;}pub fn ReceivedWireBytes()->int64{return self.Received;}
-    fn Reset(){self.First=Bytes.New(0);self.Second=Bytes.New(0);self.LeaseToken=0;self.NextToken=1;self.Stream=0;self.Vp8=false;self.Received=0;self.Sent=0;self.LastAck=0;self.PeerAck=0;self.PeerWindow=0;self.PeerMode= -1;self.AckWindow=0;self.InChunk=128;}
+    pub fn Pending()->bool{return self.First.Len()>0;}pub fn VideoEnded()->bool{return self.Published()&&self.VideoState==3&&self.First.Len()==0&&self.Second.Len()==0&&self.LeaseToken==0;}pub fn ReceivedWireBytes()->int64{return self.Received;}pub fn SentWireBytes()->int64{return self.Sent;}pub fn PeerAcknowledgedBytes()->int64{return self.PeerAck;}
+    fn Reset(){self.First=Bytes.New(0);self.Second=Bytes.New(0);self.LeaseToken=0;self.NextToken=1;self.Stream=0;self.Vp8=false;self.Received=0;self.Sent=0;self.LastAck=0;self.PeerAck=0;self.PeerWindow=0;self.PeerMode= -1;self.AckWindow=0;self.InChunk=128;self.VideoState=0;self.VideoWidth=0;self.VideoHeight=0;self.LastVideoTime=0;}
     fn Fail(e:string)->bool{self.First=Bytes.New(0);self.Second=Bytes.New(0);self.LeaseToken=0;self.Phase=5;self.Why=e;return false;}
-    fn Queue(csid:int32,kind:int32,stream:int64,body:bytes)->bool{
+    fn QueueAt(csid:int32,kind:int32,stream:int64,timestamp:int64,body:bytes)->bool{
         if(self.Second.Len()>0){return self.Fail("OutputInvariant");}
-        const w=Framing.EncodeMessage(csid,kind,stream,0,128,4096,8192,body);if(!w.Ok){return self.Fail(w.Error);}
+        const w=Framing.EncodeMessage(csid,kind,stream,timestamp,128,4096,8192,body);if(!w.Ok){return self.Fail(w.Error);}
         if(self.First.Len()==0){self.First=w.Data;}else{self.Second=w.Data;}return true;
+    }
+    fn Queue(csid:int32,kind:int32,stream:int64,body:bytes)->bool{return self.QueueAt(csid,kind,stream,0,body);}
+    fn ConnectCommand()->Commands.CommandBytes{
+        if(self.SecureName!=""){return Commands.ConnectSecure(self.Endpoint,self.SecureName,self.App,self.NeedVp8);}
+        return Commands.Connect(self.Endpoint,self.App,self.NeedVp8);
+    }
+    fn CanVideo(epoch:int64)->bool{return epoch==self.Generation&&self.Vp8Negotiated()&&self.First.Len()==0&&self.Second.Len()==0&&self.LeaseToken==0;}
+    // Media shares the exact same lease, hard peer window and Send counter
+    // as commands. No output bypass, no auto replay; epoch failure retires.
+    pub fn QueueVp8Sequence(epoch:int64,chromaSiting:int32,fullRange:bool,primaries:int32,transfer:int32,matrix:int32)->bool{
+        if(!self.CanVideo(epoch)||self.VideoState!=0){return false;}
+        const v=Vp8Wire.Vp8SequenceStart(chromaSiting,fullRange,primaries,transfer,matrix);if(!v.Ok){return false;}
+        if(!self.QueueAt(6,9,self.Stream,0,v.Data)){return false;}self.VideoState=1;return true;
+    }
+    pub fn QueueVp8Keyframe(epoch:int64,packet:bytes,width:int32,height:int32,timestamp:int64)->bool{
+        if(!self.CanVideo(epoch)||self.VideoState<1||self.VideoState>2||timestamp<0||timestamp>4294967295){return false;}
+        if(self.VideoState==2&&(timestamp<=self.LastVideoTime||width!=self.VideoWidth||height!=self.VideoHeight)){return false;}
+        const v=Vp8Wire.Vp8CodedKeyframe(packet,width,height,4096);if(!v.Ok){return false;}
+        if(!self.QueueAt(6,9,self.Stream,timestamp,v.Data)){return false;}
+        self.VideoWidth=width;self.VideoHeight=height;self.LastVideoTime=timestamp;self.VideoState=2;return true;
+    }
+    pub fn QueueVp8End(epoch:int64,timestamp:int64)->bool{
+        if(!self.CanVideo(epoch)||self.VideoState!=2||timestamp<=self.LastVideoTime||timestamp>4294967295){return false;}
+        const v=Vp8Wire.Vp8SequenceEnd();if(!v.Ok){return false;}
+        if(!self.QueueAt(6,9,self.Stream,timestamp,v.Data)){return false;}self.VideoState=3;return true;
     }
     // The caller must supply fresh handshake authority externally. Epoch
     // monotonic means old transport/leases cannot advance this new session.
     pub fn Begin(epoch:int64)->bool{
         if(!self.Valid||epoch<=0||epoch<=self.Generation||self.Phase!=0&&self.Phase!=5){return false;}
         self.Reset();self.Generation=epoch;self.Phase=1;self.Why="";
-        const c=Commands.Connect(self.Endpoint,self.App,self.NeedVp8);if(!c.Ok){return self.Fail(c.Error);}return self.Queue(3,20,0,c.Data);
+        const c=self.ConnectCommand();if(!c.Ok){return self.Fail(c.Error);}return self.Queue(3,20,0,c.Data);
     }
     pub fn Cancel(epoch:int64)->bool{if(epoch!=self.Generation||self.Phase==0||self.Phase==5){return false;}self.Fail("Cancelled");return true;}
     // A detached owned exact wire packet. Caller may transmit partially but
@@ -96,7 +123,18 @@ pub class Publisher{
         return 1;
     }
 }
+fn CreateWithIdentity(endpoint:string,secureName:string,app:string,streamName:string,requireVp8:bool)->Publisher{
+    var valid=false;const p=Commands.Publish(streamName);
+    if(secureName!=""){const c=Commands.ConnectSecure(endpoint,secureName,app,requireVp8);valid=c.Ok&&p.Ok;}
+    else{const c=Commands.Connect(endpoint,app,requireVp8);valid=c.Ok&&p.Ok;}
+    return new Publisher{Valid:valid,Endpoint:endpoint,App:app,Name:streamName,NeedVp8:requireVp8,SecureName:secureName,Generation:0,Phase:0,Why:"",Stream:0,Vp8:false,InChunk:128,Received:0,Sent:0,LastAck:0,AckWindow:0,PeerAck:0,PeerWindow:0,PeerMode:-1,NextToken:1,LeaseToken:0,First:Bytes.New(0),Second:Bytes.New(0),VideoState:0,VideoWidth:0,VideoHeight:0,LastVideoTime:0};
+}
 pub fn CreatePublisher(endpoint:string,app:string,streamName:string,requireVp8:bool)->Publisher{
-    const c=Commands.Connect(endpoint,app,requireVp8);const p=Commands.Publish(streamName);const valid=c.Ok&&p.Ok;
-    return new Publisher{Valid:valid,Endpoint:endpoint,App:app,Name:streamName,NeedVp8:requireVp8,Generation:0,Phase:0,Why:"",Stream:0,Vp8:false,InChunk:128,Received:0,Sent:0,LastAck:0,AckWindow:0,PeerAck:0,PeerWindow:0,PeerMode:-1,NextToken:1,LeaseToken:0,First:Bytes.New(0),Second:Bytes.New(0)};
+    return CreateWithIdentity(endpoint,"",app,streamName,requireVp8);
+}
+// Pure command reducer only. Native secure owner must confirm the exact
+// TLS host/endpoint and simple handshake before Begin, not merely this flag.
+pub fn CreateSecurePublisher(endpoint:string,expectedName:string,app:string,streamName:string,requireVp8:bool)->Publisher{
+    if(expectedName==""){return CreateWithIdentity("invalid","",app,streamName,requireVp8);}
+    return CreateWithIdentity(endpoint,expectedName,app,streamName,requireVp8);
 }
