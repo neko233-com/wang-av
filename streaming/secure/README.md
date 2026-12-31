@@ -104,6 +104,6 @@ Stable [secure-v0.4.0](https://github.com/neko233-com/wang-av/releases/tag/secur
 
 Exact stable portable0.5 repin and [classic local proof](examples/classic-rtmps-loopback/README.md): sole existing TLS Pipe and named reducer, explicit classic constructor/current mode, opaque bodies, clean close requires final local media drain and exact cumulative peer ACK. Actual old HTTPS9 + RTMPS VP8 5 + new classic3, verified local TLS, eight body/ACK pairs, cancel before media not clean, wrong CA zero application. No codec/Steam/external/physical/WBC native claim; stable secure0.4 remains immutable.
 
-## Native secure0.5.0 candidate (independent tag-install pending)
+## Native secure0.5.0 stable
 
-Version/description only after exact native source + stable portable0.5 repin. Previous product actual strict574/19 and native17 local cases (HTTPS9, VP8 RTMPS5, explicit classic3); no repeated old14 for metadata-only change. Fresh immutable tag-installed native classic representative3 still required. Prior secure0.4 tag pins portable0.3 unchanged. No external/Steam/codec/physical or native WBC claim.
+Version/description only after exact native source + stable portable0.5 repin. Previous product actual strict574/19 and native17 local cases (HTTPS9, VP8 RTMPS5, explicit classic3); no repeated old14 for metadata-only change. [Stable secure-v0.5.0](https://github.com/neko233-com/wang-av/releases/tag/secure-v0.5.0) exactb3b4f28: [independent immutable tag-installed native classic3](examples/installed-v050/README.md) passed first run, strict1073/48 zero. Prior secure0.4 tag pins portable0.3 unchanged. No external/Steam/codec/physical or native WBC claim.

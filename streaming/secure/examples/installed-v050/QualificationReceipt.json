@@ -1,0 +1,225 @@
+{
+  "acquisition": {
+    "av-install.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "av-install.out": "8fb1907b5c224995f9ab0d9c8784aad31d4bdb05a082ee8618d85960ded0c61e",
+    "seed-install.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "seed-install.out": "7cc7eea3cf1c763e4c1640c7a17b71a5010f670c7ca38302fb0d802d2388bbde"
+  },
+  "binary": {
+    "bytes": 7269456,
+    "sha256": "72ed1d9821a2d59dc8e6ee5fdc5173488d68a4525bcf3a3319bd486a12b38567"
+  },
+  "classic": {
+    "cases": [
+      {
+        "acks": [
+          291,
+          307,
+          1298,
+          1316,
+          1333,
+          1367,
+          1703,
+          1720
+        ],
+        "cleanClose": true,
+        "commandsWireBytes": 230,
+        "finalWireBytes": 1720,
+        "media": [
+          {
+            "bodyBytes": 49,
+            "bodySha256": "1c4c486bc66587b44f1fcb50386bff6570ba6a55886dfaaac9a6c72a6fa3f9d9",
+            "csid": 6,
+            "dtsMs": 0,
+            "kind": 9,
+            "stream": 1,
+            "wireBytes": 61
+          },
+          {
+            "bodyBytes": 4,
+            "bodySha256": "b87ef5e5c6381c5771082618d72e6d4fe15524517578922112b7dbb3226badb3",
+            "csid": 4,
+            "dtsMs": 0,
+            "kind": 8,
+            "stream": 1,
+            "wireBytes": 16
+          },
+          {
+            "bodyBytes": 972,
+            "bodySha256": "98bd2c45769b7ff8b455d9dabc6f5269ab2e8cfa28bc656be92c6ecefbb5aa33",
+            "csid": 6,
+            "dtsMs": 0,
+            "kind": 9,
+            "stream": 1,
+            "wireBytes": 991
+          },
+          {
+            "bodyBytes": 6,
+            "bodySha256": "56520bc2d49e3c3272906974eb1773cd622a47a0a72215ebd7446096357d841a",
+            "csid": 4,
+            "dtsMs": 0,
+            "kind": 8,
+            "stream": 1,
+            "wireBytes": 18
+          },
+          {
+            "bodyBytes": 5,
+            "bodySha256": "f3d9b0d91e1f7738f4bdce76101f00a9284aa47f9264361643f85100fd9d0505",
+            "csid": 4,
+            "dtsMs": 21,
+            "kind": 8,
+            "stream": 1,
+            "wireBytes": 17
+          },
+          {
+            "bodyBytes": 22,
+            "bodySha256": "8815d47e3bee788f1e4ea49407d32df54dcb8cbe7aa23fdfc87c078a2d13b44f",
+            "csid": 6,
+            "dtsMs": 33,
+            "kind": 9,
+            "stream": 1,
+            "wireBytes": 34
+          },
+          {
+            "bodyBytes": 322,
+            "bodySha256": "da9cfca0f23cd9b8d3f25453e7b403e3c65c5c9bb04f76ca02145475ccd33371",
+            "csid": 6,
+            "dtsMs": 67,
+            "kind": 9,
+            "stream": 1,
+            "wireBytes": 336
+          },
+          {
+            "bodyBytes": 5,
+            "bodySha256": "c55aa507882b692cd51a4685cba4cf0f01e99451cf6edbc30facf76a72f00a60",
+            "csid": 6,
+            "dtsMs": 67,
+            "kind": 9,
+            "stream": 1,
+            "wireBytes": 17
+          }
+        ],
+        "mode": "publish",
+        "output": [
+          "body|9|0|1c4c486bc66587b44f1fcb50386bff6570ba6a55886dfaaac9a6c72a6fa3f9d9|291",
+          "body|8|0|b87ef5e5c6381c5771082618d72e6d4fe15524517578922112b7dbb3226badb3|307",
+          "body|9|0|98bd2c45769b7ff8b455d9dabc6f5269ab2e8cfa28bc656be92c6ecefbb5aa33|1298",
+          "body|8|0|56520bc2d49e3c3272906974eb1773cd622a47a0a72215ebd7446096357d841a|1316",
+          "body|8|21|f3d9b0d91e1f7738f4bdce76101f00a9284aa47f9264361643f85100fd9d0505|1333",
+          "body|9|33|8815d47e3bee788f1e4ea49407d32df54dcb8cbe7aa23fdfc87c078a2d13b44f|1367",
+          "body|9|67|da9cfca0f23cd9b8d3f25453e7b403e3c65c5c9bb04f76ca02145475ccd33371|1703",
+          "body|9|67|c55aa507882b692cd51a4685cba4cf0f01e99451cf6edbc30facf76a72f00a60|1720",
+          "classic-rtmps-local-ok"
+        ],
+        "peerObservedClose": true,
+        "tlsVersion": "TLSv1.3"
+      },
+      {
+        "acks": [],
+        "cleanClose": false,
+        "commandsWireBytes": 230,
+        "media": [],
+        "mode": "cancel",
+        "output": [
+          "classic-rtmps-cancel-before-media-ok"
+        ],
+        "peerObservedClose": true,
+        "tlsVersion": "TLSv1.3"
+      },
+      {
+        "acks": [],
+        "media": [],
+        "mode": "bad-ca",
+        "output": [
+          "classic-bad-ca-no-rtmp-ok"
+        ],
+        "tlsApplicationBytes": 0
+      }
+    ],
+    "scope": "actual literal-local native TLS1.3 classic opaque RTMP body peer, independent command/body/ACK and reciprocal clean close, cancel and bad CA zero application; no codec/Steam/account/external broadcast"
+  },
+  "compiler_sha256": "da1e03b7ec26f5a51114ba8cb23aaad987791f16a361fcdc2c4cd2a0422f9f9b",
+  "installedGenerations": [
+    {
+      "commit": "4760dfd57ed0ef9cf6864b5fcb63c3fe3f907160",
+      "generation": "20925b5f2c6ad7aa9dd2ef781037c22c235a782e425ab1e96b442e4043749c4b",
+      "tree": "d4b8c9b6985573065d7e18fdf5538533696f2029"
+    },
+    {
+      "commit": "3e80a9b53e60cf8a69da125154f733bb8a2046e4",
+      "generation": "779078c60bf6106084eaed37d504d911cde8e91f2ee2df8f8a78e88a904371ae",
+      "tree": "ea5c4480dbe3a5ecebe32cddb1fb05c72035034c"
+    },
+    {
+      "commit": "773cb30ac82968053c8108b3193bffce6f522b84",
+      "generation": "be6779fd758a5cae20b10ac1bf16be76f93ef8eefc5ef94dae52e2e3c49a4729",
+      "tree": "72bd2e48c1b635ea05495c81d2d1c179a5a4d806"
+    },
+    {
+      "commit": "355ef18753aa647e4a623146bc1db74b7fb8802c",
+      "generation": "c916ae20e999c2b24976a78a834281eb2fd34700e5bb053208c477f5354e3c9d",
+      "tree": "aecbab9affdde004b2266aa032bfc6ebe71f79ad"
+    },
+    {
+      "commit": "b3b4f28b829d564a77568e544a56da150c6a84ca",
+      "generation": "ec996efa2ace7221867aa564d38db57c0738969f77e9af427e6dfb99278d8048",
+      "tree": "89d9866166ea49030f4e8ae9a0909e564d73a70c"
+    },
+    {
+      "commit": "e5fda831df8bcdfb8f518cdf58fb2223ad042fce",
+      "generation": "f277c377680d3021395dd87cd313d0e9556ebfdc5920091d9980950a08d2012e",
+      "tree": "1a909979837d2c9de88f30d655c4e4b7edc52693"
+    }
+  ],
+  "installedReadset": {
+    "Av": "fdf10c68d57ec3084729a000adee8f498459e7a17bfbc91f075da42a1b54361c",
+    "Secure": "84dad8604487f9f70b1cfa7f0b04cc29ce3abe4d0a3ccb02178f2d888287c2ce",
+    "Streaming": "84035b35ea95a93bdc377cc792ae086cd3627c84a0f0d8f09d570c10e661b1ad"
+  },
+  "records": [
+    {
+      "exit": 0,
+      "name": "locked",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "8fb1907b5c224995f9ab0d9c8784aad31d4bdb05a082ee8618d85960ded0c61e"
+    },
+    {
+      "exit": 0,
+      "name": "strict",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "987dfedddf21d23c15b942601e5f60fa1b706aed286b473c64dc0747a24bd1c9"
+    },
+    {
+      "exit": 0,
+      "name": "build",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "96c0d979aea4f9fb20aaedf3460dd34aa6c727a25e7a04c8f05aa0f18c217944"
+    },
+    {
+      "exit": 0,
+      "name": "classic-native",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "2eb1ae4ad23893e9d0863e631778ea5d949d77bfd7d088a8b1862711b890eda4"
+    }
+  ],
+  "scope": "independent immutable Secure0.5 exact tag-installed native classic3 actual, literal localhost TLS1.3 verified, own opaque body/ACK/reciprocal close, cancel before media not clean, wrong CA zero application, no runtime codec/Steam/external",
+  "source": {
+    "AvcFramingFixture.wang": "27d801b35506e8f7551c81ed20d336570eef552144612faee1ddf97539a404cd",
+    "Main.wang": "ce33145fe5b3e2aa64574255e39e666af4257308441406d154bc3ee5d7dce9e0",
+    "VerifyClassicRtmps.py": "2d4a240f48b958c932fe45a8f4b46009fa5b4b5a87cc47e0a5f5e55548dbcde3",
+    "seed-lock.receipt.toml": "0e58a1af96389f4757537a5dd92e025d22edf47176f6cda07b4231030a77421f",
+    "wang-toolchain.toml": "393ee1301547e9c5fb952f9daa9531eef91db7ae57c2796e5238b7bf45282af3",
+    "wang.lock": "ee7a1296d1349c5f5b308c4fd7e8fd7bed4e224123af0e4b7debf463dd3e13ca",
+    "wang.toml": "4a15aabdc0638785cf2dd37a83dc3511f0469fbd4e40ae020e96748145839be7",
+    "wang.toml.final": "4a15aabdc0638785cf2dd37a83dc3511f0469fbd4e40ae020e96748145839be7",
+    "wang.toml.seed": "77ac3d75705c9c31bbf4a3b8b340abb0791a8d5e02686f57526305004851a747"
+  },
+  "strict": {
+    "diagnostics": [],
+    "format": "wang-check/1",
+    "functions": 1073,
+    "modules": 48,
+    "ok": true,
+    "ownership": "strict"
+  }
+}

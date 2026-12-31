@@ -21,4 +21,4 @@ Native secure0.4 candidate: official exact stable portable0.3 dependency lock9fc
 
 Development native classic mode: explicit CreateRtmpsClassicPublisher with expectedName/CA and declared rate; same verified native pipe/serial named reducer. Classic close only VideoEnded plus exact peer cumulative ACK==sent and reciprocal close_notify; wrong mode refuse; cancel not clean. Exact portable0.5 repin actual old14/new3 local only, no codec/Steam/external/physical or WBC. Prior secure0.4 pin untouched.
 
-Native secure0.5 candidate: version/description only, explicit classic actual prior17, exact stable portable0.5 pin; fresh independent native classic3 gate pending. No repeat old14, no external/Steam/codec.
+Native secure0.5 stable exactb3b4f28: version/description only, explicit classic actual prior17, exact stable portable0.5 pin; fresh independent immutable tag-installed native classic3 actual strict1073/48 zero. No repeat old14, no external/Steam/codec.

@@ -1,0 +1,6 @@
+[package]
+name = "secure-v050-installed"
+version = "0.1.0"
+entry = "Main.wang"
+[dependencies]
+Secure = { git_package = { origin = "https://github.com/neko233-com/wang-av", tag = "secure-v0.5.0", subdir = "streaming/secure" } }
