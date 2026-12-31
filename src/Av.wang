@@ -1,3 +1,4 @@
+import "Mp4ClassicMux.wang" as ClassicMp4;
 import "AacFraming.wang" as AacCodec;
 import "AvcFraming.wang" as AvcWire;
 import "FlvClassic.wang" as FlvWire;
@@ -798,6 +799,11 @@ pub fn EncodeAviRgb24(frames:[bytes],width:int32,height:int32,fpsNumerator:int32
 // Self-contained constant-rate raw ARGB32 video, explicit matte and budget.
 pub fn EncodeMovArgb32(frames:[bytes],width:int32,height:int32,fpsNumerator:int32,fpsDenominator:int32,matteRgb:int64,maxOutputBytes:int32)->Mov.MovEncoded {
     return Mov.EncodeMovArgb32(frames,width,height,fpsNumerator,fpsDenominator,matteRgb,maxOutputBytes);
+}
+
+// Explicit finite all-IDR AVC/AAC-LC48k MP4; opaque caller-supplied packets.
+pub fn EncodeMp4AvcAac(config:bytes,video:[bytes],width:int32,height:int32,videoDeltaTicks:int64,asc:bytes,aacAdts:bytes,maxOutputBytes:int32)->ClassicMp4.EncodedMp4 {
+    return ClassicMp4.EncodeMp4AvcAac(config,video,width,height,videoDeltaTicks,asc,aacAdts,maxOutputBytes);
 }
 
 // Actual visible VP8 intra packets only. No encoder or raw pixel admission.

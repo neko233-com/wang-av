@@ -1,0 +1,137 @@
+// Finite self-contained two-track ISO BMFF AVC/AAC clip. Caller supplied
+// opaque AVC IDR access units and AAC-LC no-CRC ADTS; no encoding/decoding.
+import Binary;
+import "./AvcFraming.wang" as Avc;
+import "./AacFraming.wang" as Aac;
+const Limit:int32=67108864;
+const MaxAudio:int32=1048576;
+const MaxSamples:int32=1024;
+pub class EncodedMp4 {
+    readonly Ok:bool;readonly Error:string;readonly Data:bytes;
+    readonly VideoSamples:int32;readonly AudioSamples:int32;readonly DurationTicks:int64;
+}
+fn Bad(e:string)->EncodedMp4{return new EncodedMp4{Ok:false,Error:e,Data:Bytes.New(0),VideoSamples:0,AudioSamples:0,DurationTicks:0};}
+// Private newly-owned output only; no generic shared writer or alias claim.
+// Ordinary box declared extent must fit parent before stock scalar writes.
+fn Box(out:bytes,at:int32,parentEnd:int32,size:int64,tag:int64)->int32{
+    if(at<0||parentEnd<at||parentEnd>out.Len()||size<8||size>4294967295||size>(parentEnd-at) as int64||tag<0||tag>4294967295){return -1;}
+    Binary.write_be(out,at,4,size);Binary.write_be(out,at+4,4,tag);return at+size as int32;
+}
+fn Identity(out:bytes,at:int32){Binary.write_be(out,at,4,65536);Binary.write_be(out,at+16,4,65536);Binary.write_be(out,at+32,4,1073741824);}
+class TrackPlan{
+    readonly Video:bool;readonly Width:int32;readonly Height:int32;readonly Channels:int32;
+    readonly Delta:int64;readonly Duration:int64;readonly Offset:int32;readonly Size:int32;
+}
+fn TrackSize(video:bool,configBytes:int32,count:int32)->int32{
+    if(video){return 447+configBytes+count*4;}return 424+count*4;
+}
+fn VideoEntry(out:bytes,at:int32,limit:int32,config:bytes,width:int32,height:int32)->int32{
+    const end=Box(out,at,limit,(94+config.Len()) as int64,0x61766331);if(end<0){return -1;}
+    Binary.write_be(out,at+14,2,1);
+    Binary.write_be(out,at+32,2,width as int64);Binary.write_be(out,at+34,2,height as int64);
+    Binary.write_be(out,at+36,4,0x00480000);Binary.write_be(out,at+40,4,0x00480000);
+    Binary.write_be(out,at+48,2,1);Binary.write_be(out,at+82,2,24);Binary.write_be(out,at+84,2,65535);
+    const cfg=Box(out,at+86,end,(8+config.Len()) as int64,0x61766343);if(cfg!=end||!Binary.copy(out,at+94,config,0,config.Len())){return -1;}return end;
+}
+fn AudioEntry(out:bytes,at:int32,limit:int32,asc:bytes,channels:int32)->int32{
+    if(asc.Len()!=2){return -1;}const end=Box(out,at,limit,75,0x6d703461);if(end<0){return -1;}
+    Binary.write_be(out,at+14,2,1);Binary.write_be(out,at+24,2,channels as int64);Binary.write_be(out,at+26,2,16);
+    Binary.write_be(out,at+32,4,3145728000); // 48000 in 16.16
+    const es=at+36;if(Box(out,es,end,39,0x65736473)!=end){return -1;}
+    // ES descriptor, decoder config (MPEG-4 Audio, stream type audio),
+    // two-byte ASC decoder-specific info, SL config2. Unspecified bitrates.
+    const descriptor=Bytes.New(27);
+    descriptor[0]=3;descriptor[1]=25;descriptor[3]=2;descriptor[5]=4;descriptor[6]=17;descriptor[7]=64;descriptor[8]=21;
+    descriptor[20]=5;descriptor[21]=2;descriptor[22]=asc[0];descriptor[23]=asc[1];descriptor[24]=6;descriptor[25]=1;descriptor[26]=2;
+    if(!Binary.copy(out,es+12,descriptor,0,27)){return -1;}
+    return end;
+}
+fn WriteTable(out:bytes,at:int32,end:int32,plan:TrackPlan,config:bytes,sizes:List<int64>)->int32{
+    const count=sizes.Len();var desc:int32=91;if(plan.Video){desc=110+config.Len();}
+    const table=Box(out,at,end,(8+desc+24+28+20+count*4+20) as int64,0x7374626c);if(table!=end){return -1;}
+    var pos=at+8;
+    const de=Box(out,pos,table,desc as int64,0x73747364);if(de<0){return -1;}Binary.write_be(out,pos+12,4,1);
+    var entry:int32= -1;if(plan.Video){entry=VideoEntry(out,pos+16,de,config,plan.Width,plan.Height);}
+    else{entry=AudioEntry(out,pos+16,de,config,plan.Channels);}if(entry!=de){return -1;}pos=de;
+    const ts=Box(out,pos,table,24,0x73747473);if(ts<0){return -1;}
+    Binary.write_be(out,pos+12,4,1);Binary.write_be(out,pos+16,4,count as int64);Binary.write_be(out,pos+20,4,plan.Delta);pos=ts;
+    const sc=Box(out,pos,table,28,0x73747363);if(sc<0){return -1;}
+    Binary.write_be(out,pos+12,4,1);Binary.write_be(out,pos+16,4,1);Binary.write_be(out,pos+20,4,count as int64);Binary.write_be(out,pos+24,4,1);pos=sc;
+    const sz=Box(out,pos,table,(20+count*4) as int64,0x7374737a);if(sz<0){return -1;}
+    Binary.write_be(out,pos+16,4,count as int64);var cursor=pos+20;
+    for i in 0..count{Binary.write_be(out,cursor,4,sizes.Get(i));cursor+=4;}
+    if(cursor!=sz){return -1;}pos=sz;
+    const co=Box(out,pos,table,20,0x7374636f);if(co!=table){return -1;}
+    Binary.write_be(out,pos+12,4,1);Binary.write_be(out,pos+16,4,plan.Offset as int64);return co;
+}
+fn WriteTrack(out:bytes,at:int32,limit:int32,plan:TrackPlan,config:bytes,sizes:List<int64>)->int32{
+    const end=Box(out,at,limit,plan.Size as int64,0x7472616b);if(end<0){return -1;}
+    const tk=at+8;const te=Box(out,tk,end,92,0x746b6864);if(te<0){return -1;}
+    Binary.write_be(out,tk+8,4,7);var id:int64=2;if(plan.Video){id=1;}Binary.write_be(out,tk+20,4,id);Binary.write_be(out,tk+28,4,plan.Duration);Identity(out,tk+48);
+    if(plan.Video){Binary.write_be(out,tk+84,4,(plan.Width as int64)*65536);Binary.write_be(out,tk+88,4,(plan.Height as int64)*65536);}
+    else{Binary.write_be(out,tk+44,2,256);}
+    const md=te;const me=Box(out,md,end,plan.Size as int64-100,0x6d646961);if(me!=end){return -1;}
+    const mh=md+8;const mhe=Box(out,mh,me,32,0x6d646864);if(mhe<0){return -1;}
+    Binary.write_be(out,mh+20,4,48000);Binary.write_be(out,mh+24,4,plan.Duration);Binary.write_be(out,mh+28,2,0x55c4);
+    const hd=mhe;const hde=Box(out,hd,me,33,0x68646c72);if(hde<0){return -1;}
+    var handler:int64=0x736f756e;if(plan.Video){handler=0x76696465;}Binary.write_be(out,hd+16,4,handler);
+    const mi=hde;const mie=Box(out,mi,me,(me-mi) as int64,0x6d696e66);if(mie!=me){return -1;}
+    var vhSize:int32=16;var vhTag:int64=0x736d6864;if(plan.Video){vhSize=20;vhTag=0x766d6864;}
+    const vh=mi+8;const vhe=Box(out,vh,mie,vhSize as int64,vhTag);if(vhe<0){return -1;}if(plan.Video){Binary.write_be(out,vh+8,4,1);}
+    const di=vhe;const die=Box(out,di,mie,36,0x64696e66);if(die<0){return -1;}
+    const dr=di+8;const dre=Box(out,dr,die,28,0x64726566);if(dre!=die){return -1;}Binary.write_be(out,dr+12,4,1);
+    const url=dr+16;if(Box(out,url,dre,12,0x75726c20)!=dre){return -1;}Binary.write_be(out,url+8,4,1);
+    if(WriteTable(out,die,mie,plan,config,sizes)!=mie){return -1;}return end;
+}
+pub fn EncodeMp4AvcAac(config:bytes,video:[bytes],width:int32,height:int32,videoDeltaTicks:int64,asc:bytes,aacAdts:bytes,maxOutputBytes:int32)->EncodedMp4{
+    const count=video.Len();const pixels=(width as int64)*(height as int64);
+    if(width<1||width>8192||height<1||height>8192||pixels>4194304||count<1||count>MaxSamples){return Bad("VideoGeometryOrCount");}
+    if(maxOutputBytes<1||maxOutputBytes>Limit||videoDeltaTicks<1||videoDeltaTicks>1048576/(count as int64)){return Bad("DurationOrBudget");}
+    if(!Avc.InspectHighAvcConfig(config,65536).Ok){return Bad("AvcConfig");}
+    const ac=Aac.ParseAacLcConfig(asc);if(!ac.Ok||ac.SampleRate!=48000||aacAdts.Len()<8||aacAdts.Len()>MaxAudio){return Bad("AacConfigOrExtent");}
+    const vSizes:List<int64> = List.New();var vBytes:int64=0;
+    for i in 0..count{
+        const v=video.Get(i);const n=v.Len() as int64;
+        // Existing inspector's millisecond parameters are not a movie clock.
+        // Fixed zero/zero here deliberately requests envelope-only inspection.
+        const envelope=Avc.InspectAvcc4AccessUnit(v,0,0,16777216,256);
+        if(!envelope.Ok||!envelope.Idr){return Bad("AvcIdrEnvelope");}
+        if(n>(maxOutputBytes as int64)-vBytes){return Bad("OutputLimit");}vBytes+=n;vSizes.Push(n);
+    }
+    const audioSizes:List<int64> = List.New();const audioOffsets:List<int64> = List.New();var aBytes:int64=0;var at:int32=0;var last:int64=0;
+    const reader=Aac.NewAacLcAdtsReader(asc,8191,MaxAudio,aacAdts.Len() as int64,MaxSamples);
+    if(!reader.Ready()){return Bad("AacReader");}
+    while(at<aacAdts.Len()){
+        const e=reader.Push(aacAdts,at);
+        if(!e.Ok||e.Consumed<1||e.Consumed>aacAdts.Len()-at){return Bad("AdtsExtent");}at+=e.Consumed;
+        if(e.Kind==1){
+            const u=reader.Take();const n=u.Data.Len() as int64;const i=audioSizes.Len() as int64;
+            if(!u.Ok||u.Index!=i||u.StartSample!=i*1024||u.Samples!=1024||u.SampleRate!=48000||u.Channels!=ac.Channels||u.ByteOffset!=last||n<1||u.FrameLength as int64!=n+7||u.FrameLength as int64>(aacAdts.Len() as int64)-last){return Bad("AacUnit");}
+            if(n>(maxOutputBytes as int64)-vBytes-aBytes){return Bad("OutputLimit");}
+            audioSizes.Push(n);audioOffsets.Push(last+7);aBytes+=n;last+=u.FrameLength as int64;
+        }
+    }
+    const aCount=audioSizes.Len();if(!reader.Finish()||aCount<1||aCount>MaxSamples||last!=aacAdts.Len() as int64||reader.Frames()!=aCount as int64){return Bad("AdtsFinish");}
+    const duration=(count as int64)*videoDeltaTicks;if(duration!=(aCount as int64)*1024){return Bad("TrackDurationMismatch");}
+    const vSize=TrackSize(true,config.Len(),count);const aSize=TrackSize(false,2,aCount);
+    const moovSize=8+108+vSize+aSize;const payloadStart=28+moovSize+8;
+    if(payloadStart as int64>(maxOutputBytes as int64)-vBytes-aBytes){return Bad("OutputLimit");}
+    const total=payloadStart as int64+vBytes+aBytes;const audioStart=payloadStart+(vBytes as int32);
+    const out=Bytes.New(total as int32);
+    const ft=Box(out,0,out.Len(),28,0x66747970);if(ft!=28){return Bad("InternalExtent");}
+    Binary.write_be(out,8,4,0x69736f6d);Binary.write_be(out,12,4,512);Binary.write_be(out,16,4,0x69736f6d);Binary.write_be(out,20,4,0x69736f32);Binary.write_be(out,24,4,0x6d703431);
+    const me=Box(out,ft,out.Len(),moovSize as int64,0x6d6f6f76);if(me!=payloadStart-8){return Bad("InternalExtent");}
+    const mv=ft+8;const ve=Box(out,mv,me,108,0x6d766864);if(ve<0){return Bad("InternalExtent");}
+    Binary.write_be(out,mv+20,4,48000);Binary.write_be(out,mv+24,4,duration);Binary.write_be(out,mv+28,4,65536);Binary.write_be(out,mv+32,2,256);Identity(out,mv+44);Binary.write_be(out,mv+104,4,3);
+    const vp=new TrackPlan{Video:true,Width:width,Height:height,Channels:0,Delta:videoDeltaTicks,Duration:duration,Offset:payloadStart,Size:vSize};
+    const ap=new TrackPlan{Video:false,Width:0,Height:0,Channels:ac.Channels,Delta:1024,Duration:duration,Offset:audioStart,Size:aSize};
+    const vt=WriteTrack(out,ve,me,vp,config,vSizes);if(vt!=ve+vSize){return Bad("InternalVideoExtent");}
+    if(WriteTrack(out,vt,me,ap,asc,audioSizes)!=me){return Bad("InternalAudioExtent");}
+    if(Box(out,me,out.Len(),8+vBytes+aBytes,0x6d646174)!=out.Len()){return Bad("InternalMdatExtent");}
+    var dest=payloadStart;
+    for i in 0..count{const v=video.Get(i);const n=vSizes.Get(i) as int32;if(v.Len()!=n||!Binary.copy(out,dest,v,0,n)){return Bad("InternalVideoCopy");}dest+=n;}
+    if(dest!=audioStart){return Bad("InternalVideoCoverage");}
+    for i in 0..aCount{const n=audioSizes.Get(i) as int32;if(!Binary.copy(out,dest,aacAdts,audioOffsets.Get(i) as int32,n)){return Bad("InternalAudioCopy");}dest+=n;}
+    if(dest!=out.Len()){return Bad("InternalCoverage");}
+    return new EncodedMp4{Ok:true,Error:"",Data:out,VideoSamples:count,AudioSamples:aCount,DurationTicks:duration};
+}

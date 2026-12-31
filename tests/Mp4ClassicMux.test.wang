@@ -1,0 +1,34 @@
+import "../src/Av.wang" as Mp4;
+import "./AvcFramingFixture.wang" as H264;
+import "./Mp4ClassicFixture.wang" as Audio;
+import Binary;
+fn Config()->bytes{return Crypto.HexDecodeBytes("1188");}
+@Test fn FiniteExactTwoTrackIdrAndSilentAdts(){
+ const v0=H264.Frame0();const v1=H264.Frame2();const a=Audio.SilentMono();
+ const m=Mp4.EncodeMp4AvcAac(H264.Config(),[v0,v1],32,18,2560,Config(),a,2414);
+ Assert(m.Ok);AssertEq(m.Data.Len(),2414);AssertEq(m.VideoSamples,2);AssertEq(m.AudioSamples,5);AssertEq(m.DurationTicks,5120);
+ const d=m.Data;AssertEq(Binary.read_be(d,0,4),28);AssertEq(Binary.read_be(d,28,4),1059);
+ AssertEq(d.Slice(1091,1095).AsString(),"mdat");AssertEq(Binary.read_be(d,1087,4),1327);
+ AssertEq(Crypto.HexEncode(d.Slice(1095,2062)),Crypto.HexEncode(v0));AssertEq(Crypto.HexEncode(d.Slice(2062,2379)),Crypto.HexEncode(v1));
+ AssertEq(Crypto.HexEncode(d.Slice(2379,2398)),Crypto.HexEncode(a.Slice(7,26)));
+ for i in 0..4{AssertEq(Crypto.HexEncode(d.Slice(2398+i*4,2402+i*4)),Crypto.HexEncode(a.Slice(33+i*11,37+i*11)));}
+}
+@Test fn RejectsBeforeOutputAndNoGapOrReorderProfile(){
+ const cfg=H264.Config();const a=Audio.SilentMono();const v=[H264.Frame0(),H264.Frame2()];
+ const cap=Mp4.EncodeMp4AvcAac(cfg,v,32,18,2560,Config(),a,2413);Assert(!cap.Ok&&cap.Data.Len()==0&&cap.Error=="OutputLimit");
+ Assert(!Mp4.EncodeMp4AvcAac(cfg,v,32,18,2561,Config(),a,2414).Ok);
+ Assert(!Mp4.EncodeMp4AvcAac(cfg,[H264.Frame0(),H264.Frame1()],32,18,2560,Config(),a,2414).Ok);
+ Assert(!Mp4.EncodeMp4AvcAac(cfg,v,0,18,2560,Config(),a,2414).Ok);
+ Assert(!Mp4.EncodeMp4AvcAac(cfg,v,8192,8192,2560,Config(),a,2414).Ok);
+ Assert(!Mp4.EncodeMp4AvcAac(cfg,v,32,18,2560,Crypto.HexDecodeBytes("1208"),a,2414).Ok);
+ Assert(!Mp4.EncodeMp4AvcAac(cfg,v,32,18,2560,Config(),a.Slice(0,69),2414).Ok);
+ Assert(!Mp4.EncodeMp4AvcAac(cfg,v,32,18,2560,Config(),a,67108865).Ok);
+ const bad=cfg.Slice(0,cfg.Len());bad[0]=0;Assert(!Mp4.EncodeMp4AvcAac(bad,v,32,18,2560,Config(),a,2414).Ok);
+ const badAdts=a.Slice(0,a.Len());badAdts[1]=240;Assert(!Mp4.EncodeMp4AvcAac(cfg,v,32,18,2560,Config(),badAdts,2414).Ok);
+}
+@Test fn StereoOpaqueStructuralOneSampleNoDecodeClaim(){
+ const a=Crypto.HexDecodeBytes("fff14c80011ffcab");
+ const m=Mp4.EncodeMp4AvcAac(H264.Config(),[H264.Frame0()],32,18,1024,Crypto.HexDecodeBytes("1190"),a,2043);
+ Assert(m.Ok&&m.VideoSamples==1&&m.AudioSamples==1&&m.DurationTicks==1024);AssertEq(m.Data.Len(),2043);AssertEq(m.Data[2042],171);
+ Assert(!Mp4.EncodeMp4AvcAac(H264.Config(),[H264.Frame0()],32,18,1024,Config(),a,2043).Ok);
+}

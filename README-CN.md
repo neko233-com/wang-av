@@ -192,3 +192,8 @@ VP9/AV1/帧间编码，不验证全部熵编码。调用方必须提供真实压
 ## 根包 0.11.0 稳定版本
 
 Wang1.0.11 CWANG=0 Apple ARM64 本次实际全量验收：strict577 函数/29 模块零诊断，29 个测试文件、Source/WBC/native 各87项（261次，无失败、跳过或不支持），官方依赖锁未改变。[全量实际凭证](docs/Av0110AggregateReceipt.json)。较0.10新增四项明确范围：选定 HLS 独立 TS 分段长度和调用方 Ack 凭证；严格 AAC-LC 原始 ASC/ADTS 不透明访问单元；High4.1 AVC 配置和 AVCC4 NAL 帧范围；经典 AVC/AAC FLV 消息体及检查后的 CTS/采样时钟。不包括 FLV 外层封装、RTMP/传输、编码/解码、Steam 或直播验收。可选真实 AAC 外部差异仍保留为未通过的观察，不构成兼容证明。稳定 [v0.11.0](https://github.com/neko233-com/wang-av/releases/tag/v0.11.0)，精确提交 `3e80a9b53e60cf8a69da125154f733bb8a2046e4`；实际打标签后独立安装，strict586/32 零诊断、代表性用例各1项三种模式及 marker 全部通过，92个文件和3个干净精确 Git generation 校验。首次冷缓存缺少传递依赖、测试 HLS 未声明小数版本的拒绝均保留，分别只做一次精确修正，无产品/锁变化。[独立安装示例](examples/installed-v0110/README.md)。原 AV0.10 与独立组件标签/锁不变。
+
+
+### 开发源码：有限经典 AVC/AAC MP4 片段
+
+`Av.EncodeMp4AvcAac` 复用严格 High4.1 全 IDR AVCC4 与 AAC-LC 48k ADTS 帧检验，调用方指定尺寸，共同 48000 刻度精确等时长、固定视频 DTS==PTS。有界独立输出≤64MiB；不包括编解码、帧重排、剪裁/edit list、分片封装、流式写入、通用格式或 Steam 验收。实际受影响 9×3，通过独立 Source/native 2414B 及开发测试专用合成样本 I4201728/PCM10240 字节相等和精确时间戳校验。旧 MOV 不变。[范围和凭证](docs/Mp4ClassicMux.md)。

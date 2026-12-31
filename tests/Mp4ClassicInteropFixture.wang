@@ -1,0 +1,4 @@
+import "../src/Mp4ClassicMux.wang" as Mp4;
+import "./AvcFramingFixture.wang" as H264;
+import "./Mp4ClassicFixture.wang" as Audio;
+fn main(){const m=Mp4.EncodeMp4AvcAac(H264.Config(),[H264.Frame0(),H264.Frame2()],32,18,2560,Crypto.HexDecodeBytes("1188"),Audio.SilentMono(),2414);Assert(m.Ok&&m.Data.Len()==2414);Io.Println(Crypto.HexEncode(m.Data));}

@@ -137,3 +137,8 @@ Root AV0.11 stable actual aggregate official Wang1.0.11 Apple ARM64 CWANG=0 stri
 ## Classic explicit opaque RTMP Publisher (development)
 
 Use `Streaming.CreateRtmpClassicPublisher(endpoint,app,streamName,audioRate)` only for explicit caller-declared 44100/48000 classic mode. Pure serial kind9 AVC config then kind8 AAC config at zero, both before media, cumulative native sample-floor AAC clock, checked caller DTS/signed24 CTS and global nondecreasing clock; end only after both tracks. One shared lease/Ack/window and epoch cancel, no direct RTMP wire bypass. Existing unnegotiated constructor remains disabled even if peer sends unsolicited VP8. No AVC/AAC syntax parsing or root dependency; native receiver pending, no TLS/codec/Steam/external broadcast. Actual affected15×3 strict472/14. See streaming/docs/RtmpClassic.md.
+
+
+## Finite classic AVC/AAC MP4 (development)
+
+Use `Av.EncodeMp4AvcAac` for the explicit finite all-IDR AVCC4 + common AAC-LC48k no-CRC ADTS profile only. Caller geometry is declarative, exact duration equality in common 48k ticks, constant DTS==PTS, no trim/edit, ctts, reordering, fragmentation, runtime codec, streaming sink or general/Steam claim. Actual affected9×3 and independent own synthetic 2414B/source-native exact, developer-only full I420/PCM parity and exact PTS. See docs/Mp4ClassicMux.md. Old MOV and prior stable0.11 unchanged.
