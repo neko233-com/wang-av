@@ -1,0 +1,48 @@
+import Av;
+import "RealTsFixture.wang" as Ts;
+import "AvcFramingFixture.wang" as H264;
+fn Sha(raw:bytes)->string{return Crypto.Sha256Hex(Crypto.HexEncode(raw));}
+fn Probe(){
+    const c=Av.CreateHlsCursor("external-ts",7,42,500,0,Av.CreateHlsCursorConfig(2048,4,2,1000));
+    const t=Av.CreateHlsTsSegment(c,4096,17);
+    const playlist="#EXTM3U\n#EXT-X-VERSION:3\n#EXT-X-TARGETDURATION:2\n#EXT-X-MEDIA-SEQUENCE:42\n#EXTINF:1.5,\nopaque.ts\n#EXT-X-ENDLIST\n";
+    AssertEq(c.Offer("external-ts",playlist.AsBytes(),1),2);
+    const raw=Ts.RealTs();AssertEq(raw.Len(),1880);Assert(!t.Begin(c,1879)&&t.Begin(c,1880));
+    var off:int32=0;var spans:int32=0;var total:int32=0;var packets:int32=0;
+    while(off<raw.Len()){
+        var end=off+17;if(end>raw.Len()){end=raw.Len();}const chunk=raw.Slice(off,end);var at:int32=0;
+        while(at<chunk.Len()){
+            const e=t.Push(c,chunk,at);Assert(e.Ok&&e.Consumed>0&&e.Consumed<=chunk.Len()-at);at+=e.Consumed;
+            if(e.Kind==1){
+                const paused=t.Push(c,chunk,at);Assert(paused.Ok&&paused.Kind==1&&paused.Consumed==0);
+                if(t.PendingPesData(c)){
+                    const p=t.TakePesData(c);Assert(p.Ok&&p.HasSpan&&p.Index==packets&&p.Sequence==42&&p.Epoch==7&&p.PacketOffset==packets as int64*188);
+                    if(spans==0){Assert(p.Index==3&&p.Pts90Khz==180000&&p.Data.Len()==157);AssertEq(Sha(p.Data),"157f11d1b34e13b103296eb9bc69487200920b54edb7348561519069087dd875");}
+                    spans+=1;total+=p.Data.Len();
+                }else{const p=t.TakeMetadata(c);Assert(p.Ok&&!p.HasSpan&&p.Index==packets);}
+                packets+=1;
+            }
+        }
+        off=end;
+    }
+    Assert(packets==10&&spans==4&&total==539&&t.Offset()==1880&&t.NextSequence()==42&&t.PositionUs()==500);
+    Assert(t.PrepareFinish(c)&&!t.CommitPrepared(c)&&c.Ack(7,42,1,2)&&t.CommitPrepared(c)&&!t.CommitPrepared(c));
+    Assert(t.NextSequence()==43&&t.PositionUs()==1500500&&c.Status()==3);
+    const asc=Crypto.HexDecodeBytes("1188");const ar=Av.NewAacLcAdtsReader(asc,32,32,11,1);
+    const adts=Crypto.HexDecodeBytes("fff14c40017ffc000301ff");
+    Assert(Av.ParseAacLcConfig(asc).Ok&&!Av.ParseAacLcConfig(Bytes.New(0)).Ok);
+    Assert(ar.Push(adts,0).Consumed==7);const e=ar.Push(adts,7);Assert(e.Ok&&e.Kind==1&&e.Consumed==4);
+    const au=ar.Take();Assert(au.Ok&&au.StartSample==0&&au.Samples==1024&&ar.Finish());
+    const asq=Av.FlvAacSequenceHeader(asc,4);const ab=Av.FlvAacRaw(asc,au,6);
+    Assert(asq.Ok&&ab.Ok&&asq.Kind==8&&ab.Kind==8&&ab.Timestamp==0);
+    AssertEq(Crypto.HexEncode(asq.Data),"af001188");AssertEq(Crypto.HexEncode(ab.Data),"af01000301ff");Assert(!Av.FlvAacRaw(asc,au,5).Ok);
+    const cfg=H264.Config();const frame=H264.Frame0();
+    Assert(Av.InspectHighAvcConfig(cfg,44).Ok&&Av.InspectAvcc4AccessUnit(frame,0,0,967,2).Idr);
+    const seq=Av.FlvAvcSequenceHeader(cfg,49);const pic=Av.FlvAvcPicture(frame,0,0,972,2);
+    Assert(seq.Ok&&pic.Ok&&pic.Kind==9&&pic.Timestamp==0);
+    AssertEq(Sha(seq.Data),"1c4c486bc66587b44f1fcb50386bff6570ba6a55886dfaaac9a6c72a6fa3f9d9");
+    AssertEq(Sha(pic.Data),"98bd2c45769b7ff8b455d9dabc6f5269ab2e8cfa28bc656be92c6ecefbb5aa33");
+    Assert(!Av.FlvAvcPicture(frame,0,0,971,2).Ok);
+}
+@Test fn ExactInstalledSegmentAndClassicBodies(){Probe();}
+fn main(){Probe();Io.Println("av-v0110-exact-tag-installed-ok");}

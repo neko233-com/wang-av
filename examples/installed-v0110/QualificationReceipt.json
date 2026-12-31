@@ -1,0 +1,99 @@
+{
+  "initialColdError": "E_GIT_PACKAGE_PATH missing ByteCodec installed generation; one separately seeded exact transitive correction succeeded, no AV seed",
+  "initialColdInstallStderrSha256": "3f660029479a1f29dcbcfb9b1e89a0f83c15e15f07257e11add2a9d1bde8b89c",
+  "initialColdInstallStdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "initialFixtureError": "Source line9 HLS Offer -1: fixture used fractional EXTINF without declaring required version3; only declaration corrected, product unchanged",
+  "initialFixtureRaw": {
+    "initial-fixture-refusal/Actual.err": "cfddd52835b6157e77655d43b71839eb0780dc7a7e3c652f56b166145e96bb62",
+    "initial-fixture-refusal/Actual.out": "d17fe6bb96c5bf837bf5f6475899520ca4371a1d0baeccd51b055404c6f1f02b",
+    "initial-fixture-refusal/Main.wang": "25f0ee58bd306bc403658f20b93ee45843de8af612275a19fa8af5ba415a6ca1",
+    "initial-fixture-refusal/RunExternal.py": "53fbfed8ffe68441f3bc3eeb4111640087d357f80ca243bf4f043ea5b45f8bb7",
+    "initial-fixture-refusal/locked.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "initial-fixture-refusal/locked.out": "2b63b1eab6835a359e8e11507562e3fa7d30a69ef796d31490291efdbcbcff10",
+    "initial-fixture-refusal/source.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "initial-fixture-refusal/source.out": "ddce4c98135de245b9c5f445978b2c6958d4b0aa5b602bf84d57e570c80a05ad",
+    "initial-fixture-refusal/strict.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "initial-fixture-refusal/strict.out": "dd718a2c35331aef678269f08837af03b897b610c0507b751d9afb00f36915ae"
+  },
+  "installStderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "installStdoutSha256": "2b63b1eab6835a359e8e11507562e3fa7d30a69ef796d31490291efdbcbcff10",
+  "installedGenerations": [
+    {
+      "commit": "3e80a9b53e60cf8a69da125154f733bb8a2046e4",
+      "generation": "779078c60bf6106084eaed37d504d911cde8e91f2ee2df8f8a78e88a904371ae",
+      "tree": "ea5c4480dbe3a5ecebe32cddb1fb05c72035034c"
+    },
+    {
+      "commit": "773cb30ac82968053c8108b3193bffce6f522b84",
+      "generation": "be6779fd758a5cae20b10ac1bf16be76f93ef8eefc5ef94dae52e2e3c49a4729",
+      "tree": "72bd2e48c1b635ea05495c81d2d1c179a5a4d806"
+    },
+    {
+      "commit": "e5fda831df8bcdfb8f518cdf58fb2223ad042fce",
+      "generation": "f277c377680d3021395dd87cd313d0e9556ebfdc5920091d9980950a08d2012e",
+      "tree": "1a909979837d2c9de88f30d655c4e4b7edc52693"
+    }
+  ],
+  "installedProductFiles": 92,
+  "installedProductReadsetSha256": "fdf10c68d57ec3084729a000adee8f498459e7a17bfbc91f075da42a1b54361c",
+  "records": [
+    {
+      "exit": 0,
+      "name": "locked",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "2b63b1eab6835a359e8e11507562e3fa7d30a69ef796d31490291efdbcbcff10"
+    },
+    {
+      "exit": 0,
+      "name": "strict",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "dd718a2c35331aef678269f08837af03b897b610c0507b751d9afb00f36915ae"
+    },
+    {
+      "exit": 0,
+      "name": "source",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "405b63a34c5ac3cb173e42be8f1ebc184894d0536e3c77f7a87290563bc712b5"
+    },
+    {
+      "exit": 0,
+      "name": "wbc",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "6e145c1640dee26886f227733cbce01c67820c8c0b0dcccce4eb52d60411d659"
+    },
+    {
+      "exit": 0,
+      "name": "native",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "e2d89b26d40f51e9cc03c1157bb169a9e0999415bf03b5413dadb58b40656204"
+    },
+    {
+      "exit": 0,
+      "name": "marker",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "5d558a9fa4861aab24631b75885565bca14fee7dc9f87b1d21603bfb82ebd164"
+    }
+  ],
+  "scope": "independent exact AV0.11 immutable tag installed; selected TS extent and caller acknowledgement commit, opaque strict AAC synthetic and genuine prior synthetic AVC body hashes, no codec/transport/Steam",
+  "source": {
+    "AvcFramingFixture.wang": "27d801b35506e8f7551c81ed20d336570eef552144612faee1ddf97539a404cd",
+    "Main.wang": "187509a28f2d26325e7544e8b747c5dce43086f77a3e73f0c0dc2f048af91990",
+    "RealTsFixture.wang": "9401b3794bda18522015ff8e9672a828e30ac571cc32cf0c3af5a6f9100a3381",
+    "wang-toolchain.toml": "393ee1301547e9c5fb952f9daa9531eef91db7ae57c2796e5238b7bf45282af3",
+    "wang.lock": "66a2b5f2b0843f281bec71fa64fcafaa133e7fafd8e86db6d17934565898b52c",
+    "wang.toml": "69b18acad1c145b0c376a89d6284229f399a57cfd4ead478859b07e58ee5c764"
+  },
+  "strict": {
+    "diagnostics": [],
+    "format": "wang-check/1",
+    "functions": 586,
+    "modules": 32,
+    "ok": true,
+    "ownership": "strict"
+  },
+  "totals": {
+    "native": 1,
+    "source": 1,
+    "wbc": 1
+  }
+}
