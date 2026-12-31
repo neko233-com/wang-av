@@ -53,7 +53,9 @@ order, both rates, signed CTS/clock/cap refusals, unsolicited map disabled,
 detached lease, stale token and cancel/rebegin. See
 [RtmpClassicReceipt.json](RtmpClassicReceipt.json).
 
-This is pure reducer only. Local native receiver composition is not yet
-qualified here; no actual TLS/RTMPS change, no complete RTMP, codec/CBR/GOP,
+The pure reducer remains transport-independent. Separate [native literal-local
+composition](../examples/classic-rtmp-local/README.md) with root AV0.11 and this
+exact branch source passed eight ordered bodies and real cumulative peer ACKs,
+plus cancel before media (two native cases); no actual TLS/RTMPS change, no complete RTMP, codec/CBR/GOP,
 Steam compatibility, real account, external broadcast or physical media.
 Stable streaming0.3, secure0.4 and root AV0.11 immutable.

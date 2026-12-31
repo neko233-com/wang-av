@@ -1,0 +1,12 @@
+# Independent native classic opaque AVC/AAC RTMP localhost proof
+
+Exact root AV immutable v0.11.0 (3e80a9b53e60cf8a69da125154f733bb8a2046e4) and separate portable Streaming branch main source 52b5fca14432a2e2fd602ca936509638e345aa81 (subdir streaming). This is the actual branch selector, not a tag-installed runtime claim. The official five-row v3 lock is unchanged; exact distinct source trees, no fabricated lock. See [QualificationReceipt](QualificationReceipt.json).
+
+For isolated acquisition, use the preserved seed manifest as temporary wang.toml and install Av with `wang get . --install Av --commit 3e80a9b53e60cf8a69da125154f733bb8a2046e4`. The actual clean cache was seeded with the four previously verified exact independent generations and no Streaming generation; official acquisition generated the seed lock. Restore the exact intended manifest and use `wang get . --install Streaming --commit 52b5fca14432a2e2fd602ca936509638e345aa81 --reachable`. Preserve the final official lock bytes. Use canonical Wang1.0.11 CWANG=0, `wang get .` offline, `wang check . --ownership --json`, then `wang build . --target macos -o ABSOLUTE_FRESH_OUTPUT`. Run developer-only `python3 VerifyLocal.py ABSOLUTE_FRESH_OUTPUT/wang-av-classic-rtmp-local`. Only literal ephemeral 127.0.0.1 peers; no WAN or external service.
+
+Actual Mac ARM64 strict974 functions/43 modules, zero diagnostics, stock native build successful. The initial harness wrongly expected the output directory itself to be a binary and stopped before sockets. One reviewed runner correction reused the exact already-built non-symlink Mach-O (448496 bytes, pinned SHA), no rebuild/acquisition, exact sources/graph unchanged. Two real independent local cases passed:
+
+* Ordinary connect/createStream/publish, no VP8 capability map, eight exact kind9/8 opaque bodies at DTS 0,0,0,0,21,33,67,67 ms. Actual caller uses root FlvClassic builders and sole Streaming queue/lease; peer parsed exact body bytes and sent real cumulative wire ACKs 290/306/1297/1315/1332/1366/1702/1719, each matched by caller. Peer observed EOF.
+* Cancel after Publish.Start before media, peer observed EOF, zero media or media ACK.
+
+The AVC configuration and packets are prior own tiny synthetic High4.1 envelope fixture bytes, not decoded in this test. AAC data is opaque synthetic framing only (not qualified as decodable AAC). No runtime external codec, TLS/RTMPS, actual hard-window pressure (covered separately in pure reducer tests), Steam/CBR/GOP/resolution compliance, account, broadcast or physical media claim.
