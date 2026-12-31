@@ -1,5 +1,6 @@
 // Classic interleaved AVI 1.0: genuine complete baseline JPEG frames and
-// caller-supplied interleaved signed PCM16LE mono/stereo, no codec converter.
+// caller-supplied interleaved signed PCM16LE or explicit WAVEFORMATEXTENSIBLE
+// packed PCM24LE mono/stereo, no codec converter.
 import Binary;
 import "MjpegAvi.wang" as Mjpeg;
 pub class MjpegPcmEncoded{
@@ -21,31 +22,36 @@ fn Boundary(k:int64,step:int64,rate:int64,cap:int64)->int64{
 // Whole finite output, exact audio frames covering the full rational video
 // duration rounded down once. No synthesized padding, no dropped samples,
 // no external timestamp repair. Each 01wb immediately follows its 00dc.
-pub fn MuxAviMjpegPcm16(frames:[bytes],width:int32,height:int32,fpsNumerator:int32,fpsDenominator:int32,pcm:bytes,sampleRate:int32,channels:int32,maxOutputBytes:int32)->MjpegPcmEncoded{
+// Both explicit formats use one checked interleave and index writer.
+fn MuxAviMjpegPcm(frames:[bytes],width:int32,height:int32,fpsNumerator:int32,fpsDenominator:int32,pcm:bytes,sampleRate:int32,channels:int32,maxOutputBytes:int32,bits:int32)->MjpegPcmEncoded{
+    if(bits!=16&&bits!=24){return Bad("PcmProfile");}
+    var extra:int64=0;if(bits==24){extra=24;}
+    const fixedBytes=332+extra;
+    const moviAt=312+extra;const moviTypeAt=moviAt+8;
     if(width<1||height<1||width>32767||height>32767||(width as int64)*(height as int64)>16777216||frames.Len()<1||frames.Len()>65535){return Bad("DimensionsOrFrameCount");}
-    if(fpsNumerator<1||fpsDenominator<1||maxOutputBytes<332||maxOutputBytes>67108864||sampleRate<8000||sampleRate>192000||(channels!=1&&channels!=2)){return Bad("RateOrLimit");}
+    if(fpsNumerator<1||fpsDenominator<1||(maxOutputBytes as int64)<fixedBytes||maxOutputBytes>67108864||sampleRate<8000||sampleRate>192000||(channels!=1&&channels!=2)){return Bad("RateOrLimit");}
     const rate=fpsNumerator as int64;const scale=fpsDenominator as int64;
     if(rate>240*scale){return Bad("FrameRate");}
     const microsNumerator=1000000*scale;const micros=(microsNumerator+rate/2)/rate;if(micros<1||micros>4294967295){return Bad("FrameRate");}
-    const block=(channels as int64)*2;const avg=(sampleRate as int64)*block;const pcmBytes=pcm.Len() as int64;
-    if(pcmBytes<block||pcmBytes%block!=0||pcmBytes>maxOutputBytes as int64-332){return Bad("PcmExtent");}
+    const block=(channels as int64)*(bits as int64)/8;const avg=(sampleRate as int64)*block;const pcmBytes=pcm.Len() as int64;
+    if(pcmBytes<block||pcmBytes%block!=0||pcmBytes>maxOutputBytes as int64-fixedBytes){return Bad("PcmExtent");}
     const audioFrames=pcmBytes/block;const step=(sampleRate as int64)*scale;const count=frames.Len() as int64;
     if(Boundary(count,step,rate,audioFrames)!=audioFrames){return Bad("ExactPcmFrameCount");}
-    var previous:int64=0;var movi:int64=0;var maxVideo:int64=0;var maxAudio:int64=0;var maxChunkRate:int64=0;var total:int64=332;
+    var previous:int64=0;var movi:int64=0;var maxVideo:int64=0;var maxAudio:int64=0;var maxChunkRate:int64=0;var total:int64=fixedBytes;
     for i in 0..frames.Len(){
         const frame=frames.Get(i);const n=frame.Len() as int64;const end=Boundary((i as int64)+1,step,rate,audioFrames);
         if(end<=previous||n<1||n>16777216){return Bad("ChunkExtent");}
-        const an=(end-previous)*block;const per=48+n+n%2+an;
+        const an=(end-previous)*block;const per=48+n+n%2+an+an%2;
         if(per>maxOutputBytes as int64-total){return Bad("OutputLimit");}
         if(!Mjpeg.ValidBaselineJpeg(frame,width,height)){return Bad("JpegProfile");}
-        total+=per;movi+=16+n+n%2+an;previous=end;if(n>maxVideo){maxVideo=n;}if(an>maxAudio){maxAudio=an;}if(per>maxChunkRate){maxChunkRate=per;}
+        total+=per;movi+=16+n+n%2+an+an%2;previous=end;if(n>maxVideo){maxVideo=n;}if(an>maxAudio){maxAudio=an;}if(per>maxChunkRate){maxChunkRate=per;}
     }
     if(previous!=audioFrames){return Bad("PcmCoverage");}
     const maxRate=(maxChunkRate*rate+scale-1)/scale;if(maxRate>4294967295){return Bad("ByteRate");}
     var suggested=maxVideo;if(maxAudio>suggested){suggested=maxAudio;}
     const out=Bytes.New(total as int32);
     Binary.write_le(out,0,4,0x46464952);Binary.write_le(out,4,4,total-8);Binary.write_le(out,8,4,0x20495641);
-    Binary.write_le(out,12,4,0x5453494c);Binary.write_le(out,16,4,292);Binary.write_le(out,20,4,0x6c726468);
+    Binary.write_le(out,12,4,0x5453494c);Binary.write_le(out,16,4,292+extra);Binary.write_le(out,20,4,0x6c726468);
     Binary.write_le(out,24,4,0x68697661);Binary.write_le(out,28,4,56);Binary.write_le(out,32,4,micros);Binary.write_le(out,36,4,maxRate);
     Binary.write_le(out,44,4,272); // AVIF_HASINDEX | AVIF_ISINTERLEAVED
     Binary.write_le(out,48,4,count);Binary.write_le(out,56,4,2);Binary.write_le(out,60,4,suggested);Binary.write_le(out,64,4,width as int64);Binary.write_le(out,68,4,height as int64);
@@ -58,23 +64,41 @@ pub fn MuxAviMjpegPcm16(frames:[bytes],width:int32,height:int32,fpsNumerator:int
     Binary.write_le(out,184,2,1);Binary.write_le(out,186,2,24);Binary.write_le(out,188,4,0x47504a4d);Binary.write_le(out,192,4,maxVideo);
     // Audio strl: AVI PCM timebase is blockAlign/avgBytesPerSec (one sample
     // frame per tick); dwLength counts sample frames, not bytes/scalars.
-    Binary.write_le(out,212,4,0x5453494c);Binary.write_le(out,216,4,92);Binary.write_le(out,220,4,0x6c727473);
+    Binary.write_le(out,212,4,0x5453494c);Binary.write_le(out,216,4,92+extra);Binary.write_le(out,220,4,0x6c727473);
     Binary.write_le(out,224,4,0x68727473);Binary.write_le(out,228,4,56);Binary.write_le(out,232,4,0x73647561); // auds
     Binary.write_le(out,252,4,block);Binary.write_le(out,256,4,avg);Binary.write_le(out,264,4,audioFrames);Binary.write_le(out,268,4,maxAudio);Binary.write_le(out,272,4,4294967295);Binary.write_le(out,276,4,block);
-    Binary.write_le(out,288,4,0x66727473);Binary.write_le(out,292,4,16);Binary.write_le(out,296,2,1);Binary.write_le(out,298,2,channels as int64);
-    Binary.write_le(out,300,4,sampleRate as int64);Binary.write_le(out,304,4,avg);Binary.write_le(out,308,2,block);Binary.write_le(out,310,2,16);
-    Binary.write_le(out,312,4,0x5453494c);Binary.write_le(out,316,4,4+movi);Binary.write_le(out,320,4,0x69766f6d);
-    const indexStart=324+movi;Binary.write_le(out,indexStart as int32,4,0x31786469);Binary.write_le(out,(indexStart+4) as int32,4,count*32);
-    var cursor:int64=324;previous=0;
+    Binary.write_le(out,288,4,0x66727473);Binary.write_le(out,292,4,16+extra);
+    var tag:int64=1;if(bits==24){tag=65534;}
+    Binary.write_le(out,296,2,tag);Binary.write_le(out,298,2,channels as int64);
+    Binary.write_le(out,300,4,sampleRate as int64);Binary.write_le(out,304,4,avg);Binary.write_le(out,308,2,block);Binary.write_le(out,310,2,bits as int64);
+    if(bits==24){
+        // WAVEFORMATEXTENSIBLE: cbSize22, valid bits24, explicit mono FC
+        // or stereo FL|FR, KSDATAFORMAT_SUBTYPE_PCM serialized little-endian.
+        Binary.write_le(out,312,2,22);Binary.write_le(out,314,2,24);
+        var mask:int64=4;if(channels==2){mask=3;}Binary.write_le(out,316,4,mask);
+        Binary.write_le(out,320,4,1);Binary.write_le(out,324,2,0);Binary.write_le(out,326,2,16);
+        Binary.write_le(out,328,4,0xaa000080);Binary.write_le(out,332,4,0x719b3800);
+    }
+    Binary.write_le(out,moviAt as int32,4,0x5453494c);Binary.write_le(out,(moviAt+4) as int32,4,4+movi);Binary.write_le(out,moviTypeAt as int32,4,0x69766f6d);
+    const indexStart=moviTypeAt+4+movi;Binary.write_le(out,indexStart as int32,4,0x31786469);Binary.write_le(out,(indexStart+4) as int32,4,count*32);
+    var cursor:int64=moviTypeAt+4;previous=0;
     for i in 0..frames.Len(){const frame=frames.Get(i);const n=frame.Len() as int64;const end=Boundary((i as int64)+1,step,rate,audioFrames);const an=(end-previous)*block;
         Binary.write_le(out,cursor as int32,4,0x63643030);Binary.write_le(out,(cursor+4) as int32,4,n);
         if(!Binary.copy(out,(cursor+8) as int32,frame,0,n as int32)){return Bad("CopyInvariant");}if(n%2!=0){out[(cursor+8+n) as int32]=0;}
-        const row=indexStart+8+(i as int64)*32;Binary.write_le(out,row as int32,4,0x63643030);Binary.write_le(out,(row+4) as int32,4,16);Binary.write_le(out,(row+8) as int32,4,cursor-320);Binary.write_le(out,(row+12) as int32,4,n);cursor+=8+n+n%2;
+        const row=indexStart+8+(i as int64)*32;Binary.write_le(out,row as int32,4,0x63643030);Binary.write_le(out,(row+4) as int32,4,16);Binary.write_le(out,(row+8) as int32,4,cursor-moviTypeAt);Binary.write_le(out,(row+12) as int32,4,n);cursor+=8+n+n%2;
         Binary.write_le(out,cursor as int32,4,0x62773130); // 01wb
         Binary.write_le(out,(cursor+4) as int32,4,an);
         if(!Binary.copy(out,(cursor+8) as int32,pcm,(previous*block) as int32,an as int32)){return Bad("CopyInvariant");}
-        Binary.write_le(out,(row+16) as int32,4,0x62773130);Binary.write_le(out,(row+24) as int32,4,cursor-320);Binary.write_le(out,(row+28) as int32,4,an);cursor+=8+an;previous=end;
+        Binary.write_le(out,(row+16) as int32,4,0x62773130);Binary.write_le(out,(row+24) as int32,4,cursor-moviTypeAt);Binary.write_le(out,(row+28) as int32,4,an);if(an%2!=0){out[(cursor+8+an) as int32]=0;}cursor+=8+an+an%2;previous=end;
     }
     if(cursor!=indexStart||previous!=audioFrames){return Bad("LayoutInvariant");}
     return new MjpegPcmEncoded{Ok:true,Error:"",Data:out,Width:width,Height:height,FrameCount:frames.Len(),FpsNumerator:fpsNumerator,FpsDenominator:fpsDenominator,AudioRate:sampleRate,AudioChannels:channels,AudioFrames:audioFrames};
+}
+
+pub fn MuxAviMjpegPcm16(frames:[bytes],width:int32,height:int32,fpsNumerator:int32,fpsDenominator:int32,pcm:bytes,sampleRate:int32,channels:int32,maxOutputBytes:int32)->MjpegPcmEncoded{return MuxAviMjpegPcm(frames,width,height,fpsNumerator,fpsDenominator,pcm,sampleRate,channels,maxOutputBytes,16);
+}
+// Signed little-endian 3-byte scalar containers; no PCM conversion or
+// inferred sample precision. The caller supplies exactly the declared bytes.
+pub fn MuxAviMjpegPcm24Extensible(frames:[bytes],width:int32,height:int32,fpsNumerator:int32,fpsDenominator:int32,pcm:bytes,sampleRate:int32,channels:int32,maxOutputBytes:int32)->MjpegPcmEncoded{
+    return MuxAviMjpegPcm(frames,width,height,fpsNumerator,fpsDenominator,pcm,sampleRate,channels,maxOutputBytes,24);
 }

@@ -1,0 +1,10 @@
+{
+  "correctedRunnerSha256": "f71c8742656f4124e2cf461920711a38425994d1f841a6c8ed695d84d1bd2b7e",
+  "emptyStdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "expectedIncorrect": "98ad7b7eaa2cd6e70fa481e835e9ff994801228cb9ed1c8cfa583d88651",
+  "initialRunnerSha256": "1e138170acb14f4099de3f56a74a277160f6adbd13e0236bba42d95392c6d050",
+  "sourceAuthoritySha256": "8cfdf14ac665ca99ab7166ebc1da9d64d86bcb43aa689a0ae5190c8e96af807c",
+  "stage": "Initial toolchain target receipt SHA literal typo only; no acquisition, compiler, tests or product effects",
+  "stderrSha256": "030cbc5d569f8853704be347fc757200c9f46f9929cb248318718c014f97032b",
+  "verifiedFull": "98ad7b7eaa2cd6e70fa481e835e9ff994801228ca228cb9ed1c8cfa583d88651"
+}

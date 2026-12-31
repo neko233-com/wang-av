@@ -864,6 +864,11 @@ pub fn ValidBaselineJpeg(frame:bytes,width:int32,height:int32)->bool {
 pub fn MuxAviMjpegPcm16(frames:[bytes],width:int32,height:int32,fpsNumerator:int32,fpsDenominator:int32,pcm:bytes,sampleRate:int32,channels:int32,maxOutputBytes:int32)->MjpegPcmAvi.MjpegPcmEncoded {
     return MjpegPcmAvi.MuxAviMjpegPcm16(frames,width,height,fpsNumerator,fpsDenominator,pcm,sampleRate,channels,maxOutputBytes);
 }
+// Explicit signed packed PCM24LE audio with a WAVEFORMATEXTENSIBLE PCM
+// entry; no resampling, codec conversion or implicit bit-depth selection.
+pub fn MuxAviMjpegPcm24Extensible(frames:[bytes],width:int32,height:int32,fpsNumerator:int32,fpsDenominator:int32,pcm:bytes,sampleRate:int32,channels:int32,maxOutputBytes:int32)->MjpegPcmAvi.MjpegPcmEncoded {
+    return MjpegPcmAvi.MuxAviMjpegPcm24Extensible(frames,width,height,fpsNumerator,fpsDenominator,pcm,sampleRate,channels,maxOutputBytes);
+}
 
 // Restricted visible independent VP8 keyframe decode; same B_DC/UV_DC
 // profile and shared exact inverse reconstruction as the intra encoder.

@@ -1,0 +1,36 @@
+import "../src/Av.wang" as Avi;
+import "MjpegPcm24Fixture.wang" as Own;
+fn Le32(raw:bytes,at:int32)->int64{return (raw[at] as int64)+256*(raw[at+1] as int64)+65536*(raw[at+2] as int64)+16777216*(raw[at+3] as int64);}
+@Test fn ExactMono96Packed24OddChunk(){
+    const pcm=Own.Pcm24(803,1);const r=Avi.MuxAviMjpegPcm24Extensible([Own.J0(),Own.J1()],9,9,239,1,pcm,96000,1,4598);
+    Assert(r.Ok&&r.FrameCount==2&&r.AudioRate==96000&&r.AudioChannels==1&&r.AudioFrames==803&&r.Data.Len()==4598);
+    const raw=r.Data;AssertEq(Crypto.Sha256Hex(Crypto.HexEncode(raw)),"c90d21a629921ddfe083756c2d1d1e78e61720c2ddfbd44b9075dcd9d3ae51a0");
+    AssertEq(Le32(raw,16),316);AssertEq(Le32(raw,216),116);AssertEq(Le32(raw,292),40);
+    AssertEq(Crypto.HexEncode(raw.Slice(296,336)),"feff010000770100006504000300180016001800040000000100000000001000800000aa00389b71");
+    AssertEq(Le32(raw,252),3);AssertEq(Le32(raw,256),288000);AssertEq(Le32(raw,264),803);AssertEq(Le32(raw,276),3);
+    AssertEq(Le32(raw,1306),0x62773130);AssertEq(Le32(raw,1310),1203);AssertEq(Crypto.HexEncode(raw.Slice(1314,2517)),Crypto.HexEncode(pcm.Slice(0,1203)));
+    Assert(raw[2517]==0);AssertEq(Le32(raw,2518),0x63643030);
+    AssertEq(Le32(raw,3312),0x62773130);AssertEq(Le32(raw,3316),1206);AssertEq(Crypto.HexEncode(raw.Slice(3320,4526)),Crypto.HexEncode(pcm.Slice(1203,2409)));
+    AssertEq(Le32(raw,4526),0x31786469);AssertEq(Le32(raw,4530),64);
+}
+@Test fn ExactStereo192Packed24(){
+    const pcm=Own.Pcm24(1600,2);const r=Avi.MuxAviMjpegPcm24Extensible([Own.J0(),Own.J1()],9,9,240,1,pcm,192000,2,11788);
+    Assert(r.Ok&&r.FrameCount==2&&r.AudioRate==192000&&r.AudioChannels==2&&r.AudioFrames==1600&&r.Data.Len()==11788);
+    const raw=r.Data;AssertEq(Crypto.Sha256Hex(Crypto.HexEncode(raw)),"54f72e761604375ef3bf3b174a4153adf791ecd24d145da4195c90f961219dd5");
+    AssertEq(Crypto.HexEncode(raw.Slice(296,336)),"feff020000ee0200009411000600180016001800030000000100000000001000800000aa00389b71");
+    AssertEq(Le32(raw,252),6);AssertEq(Le32(raw,256),1152000);AssertEq(Le32(raw,264),1600);AssertEq(Le32(raw,276),6);
+    AssertEq(Crypto.HexEncode(raw.Slice(1314,6114)),Crypto.HexEncode(pcm.Slice(0,4800)));
+    AssertEq(Crypto.HexEncode(raw.Slice(6916,11716)),Crypto.HexEncode(pcm.Slice(4800,9600)));
+}
+@Test fn LegacyBytesAndExactPcm24Refusals(){
+    const legacy=Avi.MuxAviMjpegPcm16([Own.J0(),Own.J1(),Own.J2()],9,9,30000,1001,Own.LegacyPcm16(),8000,1,4438);
+    Assert(legacy.Ok&&legacy.Data.Len()==4438);AssertEq(Crypto.Sha256Hex(Crypto.HexEncode(legacy.Data)),"a97a7711ae5037efeb95a02ec6b31648e8ab539f9088c55a7d1e52ca98c10de8");
+    const pcm=Own.Pcm24(803,1);
+    const partial=Avi.MuxAviMjpegPcm24Extensible([Own.J0(),Own.J1()],9,9,239,1,pcm.Slice(0,2408),96000,1,4598);Assert(!partial.Ok&&partial.Data.Len()==0);
+    const short=Avi.MuxAviMjpegPcm24Extensible([Own.J0(),Own.J1()],9,9,239,1,pcm.Slice(0,2406),96000,1,4598);Assert(!short.Ok&&short.Data.Len()==0);
+    const extra=Avi.MuxAviMjpegPcm24Extensible([Own.J0(),Own.J1()],9,9,239,1,Own.Pcm24(804,1),96000,1,4598);Assert(!extra.Ok&&extra.Data.Len()==0);
+    const budget=Avi.MuxAviMjpegPcm24Extensible([Own.J0(),Own.J1()],9,9,239,1,pcm,96000,1,4597);Assert(!budget.Ok&&budget.Data.Len()==0);
+    const invalidRate=Avi.MuxAviMjpegPcm24Extensible([Own.J0(),Own.J1()],9,9,239,1,pcm,192001,1,4598);Assert(!invalidRate.Ok&&invalidRate.Data.Len()==0);
+    const invalidChannels=Avi.MuxAviMjpegPcm24Extensible([Own.J0(),Own.J1()],9,9,239,1,pcm,96000,3,4598);Assert(!invalidChannels.Ok&&invalidChannels.Data.Len()==0);
+    const wrong=Avi.MuxAviMjpegPcm24Extensible([Own.J0(),Own.J1()],8,9,239,1,pcm,96000,1,4598);Assert(!wrong.Ok&&wrong.Data.Len()==0);
+}

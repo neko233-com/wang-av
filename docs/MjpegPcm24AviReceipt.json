@@ -1,0 +1,479 @@
+{
+  "authority": "8cfdf14ac665ca99ab7166ebc1da9d64d86bcb43aa689a0ae5190c8e96af807c",
+  "compiler": "6d9e46b347e4f833bdf36102db3267db7957fd7df71aff0c242ab5cf8816b5e2",
+  "decoded": {
+    "legacy16": {
+      "audio_chunks": [
+        532,
+        534,
+        534
+      ],
+      "bits": 16,
+      "channels": 1,
+      "frames": 800,
+      "idx_offsets": [
+        4,
+        962,
+        1502,
+        2296,
+        2838,
+        3472
+      ],
+      "pcm_bytes": 1600,
+      "pcm_sha256": "cbe20de505443ee087cb7f9a6012994be7ab09c7fa94adc2e0f6a6d5b3c647c2",
+      "sample_rate": 8000,
+      "sha256": "a97a7711ae5037efeb95a02ec6b31648e8ab539f9088c55a7d1e52ca98c10de8",
+      "size": 4438,
+      "video_fps": [
+        30000,
+        1001
+      ],
+      "video_packets": [
+        "184145c9e481a683bf779aae419cc815b04cde1b27952823fdeb6ca8a48fb36e",
+        "196ae6070fc326b98feced9f7f3f84cbfd7fc5232641e73b393388da257db2de",
+        "d3875d6b447cea1375641bfb52612f00f60c80fe739a0cc9d465c34b23fdcb67"
+      ]
+    },
+    "mono96": {
+      "audio_chunks": [
+        1203,
+        1206
+      ],
+      "bits": 24,
+      "channels": 1,
+      "decoded_audio_sha256": "dd74416d1863ff29b735288d38c3ff467fd68b8ebed4eac25f7833e877dc16cc",
+      "decoded_rgb_sha256": "7f7964d2fa0688ba89df5e579beedce154568ab98120121658b25255c0525af4",
+      "frames": 803,
+      "idx_offsets": [
+        4,
+        962,
+        2174,
+        2968
+      ],
+      "pcm_bytes": 2409,
+      "pcm_sha256": "dd74416d1863ff29b735288d38c3ff467fd68b8ebed4eac25f7833e877dc16cc",
+      "sample_rate": 96000,
+      "sha256": "c90d21a629921ddfe083756c2d1d1e78e61720c2ddfbd44b9075dcd9d3ae51a0",
+      "size": 4598,
+      "video_fps": [
+        239,
+        1
+      ],
+      "video_packets": [
+        "184145c9e481a683bf779aae419cc815b04cde1b27952823fdeb6ca8a48fb36e",
+        "196ae6070fc326b98feced9f7f3f84cbfd7fc5232641e73b393388da257db2de"
+      ]
+    },
+    "stereo192": {
+      "audio_chunks": [
+        4800,
+        4800
+      ],
+      "bits": 24,
+      "channels": 2,
+      "decoded_audio_sha256": "4b8b100abe9a95f158aac037bcf30bdc0c553c9ce460313ee27907954b600ad7",
+      "decoded_rgb_sha256": "7f7964d2fa0688ba89df5e579beedce154568ab98120121658b25255c0525af4",
+      "frames": 1600,
+      "idx_offsets": [
+        4,
+        962,
+        5770,
+        6564
+      ],
+      "pcm_bytes": 9600,
+      "pcm_sha256": "4b8b100abe9a95f158aac037bcf30bdc0c553c9ce460313ee27907954b600ad7",
+      "sample_rate": 192000,
+      "sha256": "54f72e761604375ef3bf3b174a4153adf791ecd24d145da4195c90f961219dd5",
+      "size": 11788,
+      "video_fps": [
+        240,
+        1
+      ],
+      "video_packets": [
+        "184145c9e481a683bf779aae419cc815b04cde1b27952823fdeb6ca8a48fb36e",
+        "196ae6070fc326b98feced9f7f3f84cbfd7fc5232641e73b393388da257db2de"
+      ]
+    }
+  },
+  "emitterStrict": {
+    "diagnostics": [],
+    "format": "wang-check/1",
+    "functions": 617,
+    "modules": 34,
+    "ok": true,
+    "ownership": "strict"
+  },
+  "ffmpeg_sha256": "51ed6e2755d9e0a99607670e0783784be02bde417c933e7fc41ec5693b450983",
+  "installedGenerations": [
+    {
+      "commit": "773cb30ac82968053c8108b3193bffce6f522b84",
+      "generation": "be6779fd758a5cae20b10ac1bf16be76f93ef8eefc5ef94dae52e2e3c49a4729",
+      "tree": "72bd2e48c1b635ea05495c81d2d1c179a5a4d806"
+    },
+    {
+      "commit": "e5fda831df8bcdfb8f518cdf58fb2223ad042fce",
+      "generation": "f277c377680d3021395dd87cd313d0e9556ebfdc5920091d9980950a08d2012e",
+      "tree": "1a909979837d2c9de88f30d655c4e4b7edc52693"
+    }
+  ],
+  "media": [
+    {
+      "bytes": 4438,
+      "path": "media/legacy16.avi",
+      "sha256": "a97a7711ae5037efeb95a02ec6b31648e8ab539f9088c55a7d1e52ca98c10de8"
+    },
+    {
+      "bytes": 950,
+      "path": "media/mono96-0.jpg",
+      "sha256": "184145c9e481a683bf779aae419cc815b04cde1b27952823fdeb6ca8a48fb36e"
+    },
+    {
+      "bytes": 785,
+      "path": "media/mono96-1.jpg",
+      "sha256": "196ae6070fc326b98feced9f7f3f84cbfd7fc5232641e73b393388da257db2de"
+    },
+    {
+      "bytes": 0,
+      "path": "media/mono96-jpeg-0.err",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 2,
+      "path": "media/mono96-jpeg-0.exit",
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "bytes": 243,
+      "path": "media/mono96-jpeg-0.out",
+      "sha256": "69162547df0b62c1e3a4c24cd3a06e4d8dd45184300c969e89eaa229a589b827"
+    },
+    {
+      "bytes": 0,
+      "path": "media/mono96-jpeg-1.err",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 2,
+      "path": "media/mono96-jpeg-1.exit",
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "bytes": 243,
+      "path": "media/mono96-jpeg-1.out",
+      "sha256": "288ce63c5e0d3446cd73a4eb60f589cd756aa9e53ef69c7aa9deeb1ea6267715"
+    },
+    {
+      "bytes": 0,
+      "path": "media/mono96-pcm.err",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 2,
+      "path": "media/mono96-pcm.exit",
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "bytes": 2409,
+      "path": "media/mono96-pcm.out",
+      "sha256": "dd74416d1863ff29b735288d38c3ff467fd68b8ebed4eac25f7833e877dc16cc"
+    },
+    {
+      "bytes": 0,
+      "path": "media/mono96-video.err",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 2,
+      "path": "media/mono96-video.exit",
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "bytes": 486,
+      "path": "media/mono96-video.out",
+      "sha256": "7f7964d2fa0688ba89df5e579beedce154568ab98120121658b25255c0525af4"
+    },
+    {
+      "bytes": 4598,
+      "path": "media/mono96.avi",
+      "sha256": "c90d21a629921ddfe083756c2d1d1e78e61720c2ddfbd44b9075dcd9d3ae51a0"
+    },
+    {
+      "bytes": 950,
+      "path": "media/stereo192-0.jpg",
+      "sha256": "184145c9e481a683bf779aae419cc815b04cde1b27952823fdeb6ca8a48fb36e"
+    },
+    {
+      "bytes": 785,
+      "path": "media/stereo192-1.jpg",
+      "sha256": "196ae6070fc326b98feced9f7f3f84cbfd7fc5232641e73b393388da257db2de"
+    },
+    {
+      "bytes": 0,
+      "path": "media/stereo192-jpeg-0.err",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 2,
+      "path": "media/stereo192-jpeg-0.exit",
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "bytes": 243,
+      "path": "media/stereo192-jpeg-0.out",
+      "sha256": "69162547df0b62c1e3a4c24cd3a06e4d8dd45184300c969e89eaa229a589b827"
+    },
+    {
+      "bytes": 0,
+      "path": "media/stereo192-jpeg-1.err",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 2,
+      "path": "media/stereo192-jpeg-1.exit",
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "bytes": 243,
+      "path": "media/stereo192-jpeg-1.out",
+      "sha256": "288ce63c5e0d3446cd73a4eb60f589cd756aa9e53ef69c7aa9deeb1ea6267715"
+    },
+    {
+      "bytes": 0,
+      "path": "media/stereo192-pcm.err",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 2,
+      "path": "media/stereo192-pcm.exit",
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "bytes": 9600,
+      "path": "media/stereo192-pcm.out",
+      "sha256": "4b8b100abe9a95f158aac037bcf30bdc0c553c9ce460313ee27907954b600ad7"
+    },
+    {
+      "bytes": 0,
+      "path": "media/stereo192-video.err",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 2,
+      "path": "media/stereo192-video.exit",
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "bytes": 486,
+      "path": "media/stereo192-video.out",
+      "sha256": "7f7964d2fa0688ba89df5e579beedce154568ab98120121658b25255c0525af4"
+    },
+    {
+      "bytes": 11788,
+      "path": "media/stereo192.avi",
+      "sha256": "54f72e761604375ef3bf3b174a4153adf791ecd24d145da4195c90f961219dd5"
+    }
+  ],
+  "records": [
+    {
+      "exit": 0,
+      "name": "json-seed",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "438c4001949f94aeee4cd9a772f3fb066c33c540c582ecafa2703b53fa1a2283"
+    },
+    {
+      "exit": 0,
+      "name": "locked",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "14d6d356c41f68330d44cf43bcebcc3e179339c478528ff87b2ef968ae8c5b70"
+    },
+    {
+      "exit": 0,
+      "name": "strict",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "f6a73bfcf0a3b92a9d9460e85bab4c558632afb98e9500a5c8d6add8ac396ae3"
+    },
+    {
+      "exit": 0,
+      "name": "reference",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "706cc7421f3af83f303d4eeebab494af645470ad6e327a03f844ecf57e26c02a"
+    },
+    {
+      "exit": 0,
+      "name": "source-Av.test",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "dbd08dfc165d121dbb23ee66eedf752eb5b5f01bcab10800a12c0ffd7dda4572"
+    },
+    {
+      "exit": 0,
+      "name": "source-MjpegPcm24Avi.test",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "6a38105a2b2d274dfe42b97c0a3e2622482e527d4f06077a8e9ee7b58de5238b"
+    },
+    {
+      "exit": 0,
+      "name": "source-MjpegPcmAvi.test",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "1d01b894a7335cddf531cd57c7cd35e0b36f7f06e59d92af3e0f9c5cd04dfd42"
+    },
+    {
+      "exit": 0,
+      "name": "wbc-Av.test",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "6ca1a8c5c94d6e3458f90f20c6443c3c81960cb8cc747bdf5fed5a023903dfe0"
+    },
+    {
+      "exit": 0,
+      "name": "wbc-MjpegPcm24Avi.test",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "b228e0b1cf09718ac8013eb2694b9906f870eb095c08e3c6f250900838a23f3e"
+    },
+    {
+      "exit": 0,
+      "name": "wbc-MjpegPcmAvi.test",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "8ec04bb9e212c36842e5aabfe8fb99cd699896cd5066bcc5b2bcf8e2a2d7959c"
+    },
+    {
+      "exit": 0,
+      "name": "native-Av.test",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "1b0aab714ba77556c41983426adf1f3aa973b49820782718b743981221c1858b"
+    },
+    {
+      "exit": 0,
+      "name": "native-MjpegPcm24Avi.test",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "73fda7b7b20574b11c4871d046333b4e2c1c1faa2316d86e1b87ee41125f94f5"
+    },
+    {
+      "exit": 0,
+      "name": "native-MjpegPcmAvi.test",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "8ee4a67902ea192f18c6f38bd6e343248680f7356cd05cddf23e31b264ad0c8b"
+    },
+    {
+      "exit": 0,
+      "name": "emitter-strict",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "59d8ffa12bc77bb0b2622cb5f846557f3da94f97ec0e589b34d65b368f65544d"
+    },
+    {
+      "exit": 0,
+      "name": "emitter-source",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "0d5cf10ebc2ec064ed54920f72e48e723129b07e111f6f31f89b32dd63427ea6"
+    },
+    {
+      "exit": 0,
+      "name": "independent-actual",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "7d7ba9d4e2a6c7d30b0c4f2ae7f4954244342af6deb34243bea8e9617b3c7e51"
+    }
+  ],
+  "reference": {
+    "legacy16": {
+      "audio_chunks": [
+        532,
+        534,
+        534
+      ],
+      "bits": 16,
+      "channels": 1,
+      "frames": 800,
+      "idx_offsets": [
+        4,
+        962,
+        1502,
+        2296,
+        2838,
+        3472
+      ],
+      "pcm_bytes": 1600,
+      "pcm_sha256": "cbe20de505443ee087cb7f9a6012994be7ab09c7fa94adc2e0f6a6d5b3c647c2",
+      "sample_rate": 8000,
+      "sha256": "a97a7711ae5037efeb95a02ec6b31648e8ab539f9088c55a7d1e52ca98c10de8",
+      "size": 4438,
+      "video_fps": [
+        30000,
+        1001
+      ],
+      "video_packets": [
+        "184145c9e481a683bf779aae419cc815b04cde1b27952823fdeb6ca8a48fb36e",
+        "196ae6070fc326b98feced9f7f3f84cbfd7fc5232641e73b393388da257db2de",
+        "d3875d6b447cea1375641bfb52612f00f60c80fe739a0cc9d465c34b23fdcb67"
+      ]
+    },
+    "mono96": {
+      "audio_chunks": [
+        1203,
+        1206
+      ],
+      "bits": 24,
+      "channels": 1,
+      "frames": 803,
+      "idx_offsets": [
+        4,
+        962,
+        2174,
+        2968
+      ],
+      "pcm_bytes": 2409,
+      "pcm_sha256": "dd74416d1863ff29b735288d38c3ff467fd68b8ebed4eac25f7833e877dc16cc",
+      "sample_rate": 96000,
+      "sha256": "c90d21a629921ddfe083756c2d1d1e78e61720c2ddfbd44b9075dcd9d3ae51a0",
+      "size": 4598,
+      "video_fps": [
+        239,
+        1
+      ],
+      "video_packets": [
+        "184145c9e481a683bf779aae419cc815b04cde1b27952823fdeb6ca8a48fb36e",
+        "196ae6070fc326b98feced9f7f3f84cbfd7fc5232641e73b393388da257db2de"
+      ]
+    },
+    "stereo192": {
+      "audio_chunks": [
+        4800,
+        4800
+      ],
+      "bits": 24,
+      "channels": 2,
+      "frames": 1600,
+      "idx_offsets": [
+        4,
+        962,
+        5770,
+        6564
+      ],
+      "pcm_bytes": 9600,
+      "pcm_sha256": "4b8b100abe9a95f158aac037bcf30bdc0c553c9ce460313ee27907954b600ad7",
+      "sample_rate": 192000,
+      "sha256": "54f72e761604375ef3bf3b174a4153adf791ecd24d145da4195c90f961219dd5",
+      "size": 11788,
+      "video_fps": [
+        240,
+        1
+      ],
+      "video_packets": [
+        "184145c9e481a683bf779aae419cc815b04cde1b27952823fdeb6ca8a48fb36e",
+        "196ae6070fc326b98feced9f7f3f84cbfd7fc5232641e73b393388da257db2de"
+      ]
+    }
+  },
+  "scope": "Linux x86_64 stock1.0.11 explicit finite AVI PCM24LE extensible mono/stereo 96/192k, old byte-identical PCM16, affected11 each Source/WBC/native and separate exact emitted complete RIFF/PCM + independent developer decoder; no runtime codec/device/live",
+  "strict": {
+    "diagnostics": [],
+    "format": "wang-check/1",
+    "functions": 611,
+    "modules": 32,
+    "ok": true,
+    "ownership": "strict"
+  },
+  "targetReceipt": "98ad7b7eaa2cd6e70fa481e835e9ff994801228ca228cb9ed1c8cfa583d88651",
+  "totals": {
+    "native": 11,
+    "source": 11,
+    "wbc": 11
+  }
+}

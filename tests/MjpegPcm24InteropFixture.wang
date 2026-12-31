@@ -1,0 +1,8 @@
+import "../src/Av.wang" as Avi;
+import "MjpegPcm24Fixture.wang" as Own;
+fn main(){
+    const a=Avi.MuxAviMjpegPcm16([Own.J0(),Own.J1(),Own.J2()],9,9,30000,1001,Own.LegacyPcm16(),8000,1,4438);
+    const b=Avi.MuxAviMjpegPcm24Extensible([Own.J0(),Own.J1()],9,9,239,1,Own.Pcm24(803,1),96000,1,4598);
+    const c=Avi.MuxAviMjpegPcm24Extensible([Own.J0(),Own.J1()],9,9,240,1,Own.Pcm24(1600,2),192000,2,11788);
+    Assert(a.Ok&&b.Ok&&c.Ok);Io.Println("legacy16|"+Crypto.HexEncode(a.Data));Io.Println("mono96|"+Crypto.HexEncode(b.Data));Io.Println("stereo192|"+Crypto.HexEncode(c.Data));
+}

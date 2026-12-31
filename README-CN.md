@@ -220,3 +220,8 @@ Wang1.0.11 CWANG=0 Apple ARM64 本次实际全量验收：strict577 函数/29 �
 ## 根包 AV0.14 稳定版
 
 官方 Wang1.0.11 CWANG=0 Apple ARM64 strict608/32 零诊断，32 文件96项各 Source/WBC/native，288 次首次实测全部通过，原根依赖锁不变。仅新增现有有限 MP4 写入格式检查，分离 AVC config/ASC 与有界逐样本偏移、长度、48k 时钟，复用原 IDR/ASC 校验，每轨单 chunk、连续 mdat 精确覆盖。原自有2414/3281/3351字节样本逐项结构与 payload SHA 对照通过，拒绝一般外部 MP4 格式，不保留原媒体或声称通用解码。受影响16×3及修正公开接口3×3，初次所有权拒绝保留，原写入器及解码参考未重复。[聚合凭证](docs/Av0140AggregateReceipt.json)。稳定 [v0.14.0](https://github.com/neko233-com/wang-av/releases/tag/v0.14.0) 精确提交 `0b0f2676575aa2a7f0dd9ba2adfd247a2aa75f8a`；独立官方 canonical v3 首次标签安装实测 strict626/34 零诊断，代表项三模式各1及 marker 通过，107 个精确文件与3个干净 generation。[独立安装示例](examples/installed-v0140/README.md)。原根包与可选组件标签不变。
+
+
+### 显式 PCM24LE AVI 音轨（开发中）
+
+`Av.MuxAviMjpegPcm24Extensible` 复用已有有限 AVI 写入器，保留 PCM16 字节完全一致，新增调用方提供的有符号紧凑 PCM24LE 单/双声道 8–192kHz，WAVEFORMATEXTENSIBLE valid24 及显式声道掩码。Linux 实测11×3，独立完整 RIFF、96k 单声道奇数块与192k 双声道 PCM/RGB 对照一致。无运行时外部编解码、设备采集、隐含位深推断或直播能力。[范围与凭证](docs/MjpegPcm24Avi.md)。根包0.14稳定标签不变。
