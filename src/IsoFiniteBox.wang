@@ -1,0 +1,12 @@
+// Checked ordinary finite box header view only; no payload retention or generic BMFF support.
+pub fn U32(b:bytes,at:int32)->int64{
+    if(at<0||at>b.Len()-4){return -1;}
+    return 16777216*(b[at] as int64)+65536*(b[at+1] as int64)+256*(b[at+2] as int64)+(b[at+3] as int64);
+}
+pub class BoxView{readonly Ok:bool;readonly Start:int32;readonly End:int32;readonly Type:int64;}
+pub fn BadBox()->BoxView{return new BoxView{Ok:false,Start:0,End:0,Type:0};}
+pub fn ReadBox(b:bytes,at:int32,limit:int32)->BoxView{
+    if(at<0||limit<at||limit>b.Len()||limit-at<8){return BadBox();}
+    const size=U32(b,at);if(size<8||size>(limit-at) as int64){return BadBox();}
+    return new BoxView{Ok:true,Start:at,End:at+(size as int32),Type:U32(b,at+4)};
+}

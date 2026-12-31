@@ -1,0 +1,52 @@
+import "../src/Av.wang" as Inspect;
+import "../src/Mp4ClassicInspect.wang" as InspectTypes;
+import "./ClassicInspectFixture.wang" as Gold;
+import Binary;
+fn Open(raw:bytes)->InspectTypes.ClassicPlan{return Inspect.InspectClassicMp4(raw,raw.Len(),1024,16777216);}
+fn Check(raw:bytes,packed:bytes,hashes:bytes,p:InspectTypes.ClassicPlan){
+    Assert(p.Ok&&p.InputBytes==raw.Len()&&p.MdatEnd==raw.Len()&&p.Width==32&&p.Height==18&&p.Channels==1&&p.Timescale==48000);
+    const total=p.VideoSamples+p.AudioSamples;AssertEq(packed.Len(),total*20);AssertEq(hashes.Len(),total*32);
+    var cursor=p.MdatOffset;
+    for i in 0..total{
+        var track:int32=1;var index=i as int32;if(i>=p.VideoSamples){track=2;index-=p.VideoSamples;}
+        const q=p.SampleAt(track,index);const at=(i as int32)*20;const hh=(i as int32)*32;
+        Assert(q.Ok&&q.Track==track&&q.Index==index&&q.Offset==cursor&&q.Idr==(track==1));
+        AssertEq(q.Offset as int64,Binary.read_be(packed,at,4));AssertEq(q.Bytes as int64,Binary.read_be(packed,at+4,4));
+        AssertEq(q.MediaDtsTicks,Binary.read_be(packed,at+8,4));AssertEq(q.PresentationTicks+1024,Binary.read_be(packed,at+12,4));AssertEq(q.DurationTicks,Binary.read_be(packed,at+16,4));
+        AssertEq(Crypto.Sha256Hex(Crypto.HexEncode(raw.Slice(q.Offset,q.Offset+q.Bytes))),Crypto.HexEncode(hashes.Slice(hh,hh+32)));
+        cursor+=q.Bytes;
+    }
+    AssertEq(cursor,raw.Len());
+    Assert(!p.SampleAt(0,0).Ok&&!p.SampleAt(1,-1).Ok&&!p.SampleAt(1,p.VideoSamples).Ok&&!p.SampleAt(2,p.AudioSamples).Ok);
+}
+@Test fn ExactNoTrimEveryOpaqueSampleExtentAndDetachedConfig(){
+    const raw=Gold.Zero();const p=Open(raw);
+    Assert(p.Ok&&p.VideoSamples==2&&p.AudioSamples==5&&p.VideoDeltaTicks==2560&&p.DurationTicks==5120&&p.AudioMediaDurationTicks==5120&&p.PrimingSamples==0&&p.TailSamples==0&&p.MdatOffset==1095);
+    Check(raw,Gold.ZeroRows(),Gold.ZeroHashes(),p);
+    AssertEq(Crypto.HexEncode(p.AvcConfig),Crypto.HexEncode(Gold.ZeroConfig()));AssertEq(Crypto.HexEncode(p.Asc),Crypto.HexEncode(Gold.ZeroAsc()));
+    raw[499]=0;AssertEq(Crypto.HexEncode(p.AvcConfig),Crypto.HexEncode(Gold.ZeroConfig()));Assert(!Open(raw).Ok);
+}
+@Test fn ExactTrimmedBothCasesAllSampleRowsAndClock(){
+    const raw=Gold.T30();const a=Open(raw);
+    Assert(a.Ok&&a.VideoSamples==30&&a.AudioSamples==48&&a.VideoDeltaTicks==1600&&a.DurationTicks==48000&&a.AudioMediaDurationTicks==49024&&a.PrimingSamples==1024&&a.TailSamples==128&&a.MdatOffset==1419);
+    Check(raw,Gold.T30Rows(),Gold.T30Hashes(),a);AssertEq(Crypto.HexEncode(a.AvcConfig),Crypto.HexEncode(Gold.T30Config()));AssertEq(Crypto.HexEncode(a.Asc),Crypto.HexEncode(Gold.T30Asc()));
+    Assert(a.SampleAt(2,0).PresentationTicks==-1024&&a.SampleAt(2,47).PresentationTicks==47104&&a.SampleAt(2,47).DurationTicks==896);
+    const other=Gold.T32();const b=Open(other);
+    Assert(b.Ok&&b.VideoSamples==32&&b.AudioSamples==51&&b.VideoDeltaTicks==1600&&b.DurationTicks==51200&&b.AudioMediaDurationTicks==52224&&b.PrimingSamples==1024&&b.TailSamples==0&&b.MdatOffset==1431);
+    Check(other,Gold.T32Rows(),Gold.T32Hashes(),b);AssertEq(Crypto.HexEncode(b.AvcConfig),Crypto.HexEncode(Gold.T32Config()));AssertEq(Crypto.HexEncode(b.Asc),Crypto.HexEncode(Gold.T32Asc()));
+    Assert(b.SampleAt(2,50).PresentationTicks==50176&&b.SampleAt(2,50).DurationTicks==1024);
+}
+fn Empty(p:InspectTypes.ClassicPlan){Assert(!p.Ok&&p.InputBytes==0&&p.VideoSamples==0&&p.AudioSamples==0&&p.AvcConfig.Len()==0&&p.Asc.Len()==0&&!p.SampleAt(1,0).Ok&&!p.SampleAt(2,0).Ok);}
+fn Corrupt(at:int32,value:int64)->bytes{const b=Gold.T30();Binary.write_be(b,at,4,value);return b;}
+@Test fn RefuseUnknownOverlapTimingMalformedAndExternalProfile(){
+    const r=Gold.T30();Empty(Inspect.InspectClassicMp4(r,r.Len()-1,1024,16777216));Empty(Inspect.InspectClassicMp4(r,r.Len(),29,16777216));Empty(Inspect.InspectClassicMp4(r,r.Len(),1024,16));
+    Empty(Open(r.Slice(0,r.Len()-1)));Empty(Open(Corrupt(0,1)));Empty(Open(Corrupt(567,0x66726565))); // unknown table box
+    Empty(Open(Corrupt(747,1420)));Empty(Open(Corrupt(1407,1419))); // wrong video chunk, overlap audio
+    Empty(Open(Corrupt(611,4294967295)));Empty(Open(Corrupt(1199,0))); // bad sample extents
+    Empty(Open(Corrupt(559,1601)));Empty(Open(Corrupt(1147,895)));Empty(Open(Corrupt(879,1023))); // clock/edit
+    const nonIdr=Gold.T30();nonIdr[2032]=65;Empty(Open(nonIdr));
+    const extra=Bytes.New(r.Len()+8);Assert(Binary.copy(extra,0,r,0,r.Len()));Binary.write_be(extra,r.Len(),4,8);Binary.write_be(extra,r.Len()+4,4,0x66726565);Empty(Open(extra));
+    // Prior actual independently generated own reference MP4 uses extra free,
+    // different order and general tables. This profile must not pretend to open it.
+    Empty(Open(Gold.External()));
+}

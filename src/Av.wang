@@ -1,4 +1,5 @@
 import "Mp4ClassicMux.wang" as ClassicMp4;
+import "Mp4ClassicInspect.wang" as ClassicInspect;
 import "AacFraming.wang" as AacCodec;
 import "AvcFraming.wang" as AvcWire;
 import "FlvClassic.wang" as FlvWire;
@@ -813,6 +814,12 @@ pub fn CreateMp4TrimOptions(width:int32,height:int32,videoDeltaTicks:int64,maxOu
 }
 pub fn EncodeMp4AvcAacTrimmed(config:bytes,video:[bytes],asc:bytes,aacAdts:bytes,options:ClassicMp4.Mp4TrimOptions)->ClassicMp4.EncodedMp4 {
     return ClassicMp4.EncodeMp4AvcAacTrimmed(config,video,asc,aacAdts,options);
+}
+
+// Exact finite classic writer-profile inspection only; detached config and
+// sample metadata offsets, no generic MP4 or decoder claim.
+pub fn InspectClassicMp4(raw:bytes,maxBytes:int32,maxSamples:int32,maxSampleBytes:int32)->ClassicInspect.ClassicPlan{
+    return ClassicInspect.InspectClassicMp4(raw,maxBytes,maxSamples,maxSampleBytes);
 }
 
 // Actual visible VP8 intra packets only. No encoder or raw pixel admission.

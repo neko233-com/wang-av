@@ -1,0 +1,126 @@
+{
+  "External": {
+    "bytes": 4107,
+    "sha256": "c19f5ec337ea5ebef04979c372c1a9f123f1171c57584cd03b589d44ffe5865a",
+    "top": [
+      "ftyp",
+      "free",
+      "mdat",
+      "moov"
+    ]
+  },
+  "T30": {
+    "ascSha256": "cc03fc678ee0f27c779bd58ce6d310cc6c441436b52bd1c9cacc1494a26d8beb",
+    "bytes": 3281,
+    "configSha256": "dff0ffd4b7624598a6a38a20d765c22d3f5f0b697124362576f2153475b88e09",
+    "duration": 48000,
+    "hashesSha256": "4f8f62d49e2bb97ad89f09ca51814e055d186de20be5f88e0aff205b585f5a05",
+    "mdatOffset": 1419,
+    "mutations": {
+      "audioEdit": 879,
+      "audioStco": 1407,
+      "audioStsz": 1199,
+      "audioStts": 1139,
+      "audioTail": 1147,
+      "firstIdr": 2032,
+      "videoConfig": 499,
+      "videoStco": 747,
+      "videoStsz": 611,
+      "videoStts": 559,
+      "videoUnknown": 567
+    },
+    "rowsSha256": "e35450eb0b8cc1a1557852ecf736bbe6ac6696cdd45f27ad2c1ee0452607aca7",
+    "sha256": "de678c0769cbe44a70cffb47e4b9fe388624f7ec476557156e82406e7c126d56",
+    "tracks": [
+      {
+        "count": 30,
+        "delta": 1600,
+        "final": 1600,
+        "media": 48000,
+        "priming": 0
+      },
+      {
+        "count": 48,
+        "delta": 1024,
+        "final": 896,
+        "media": 49024,
+        "priming": 1024
+      }
+    ]
+  },
+  "T32": {
+    "ascSha256": "cc03fc678ee0f27c779bd58ce6d310cc6c441436b52bd1c9cacc1494a26d8beb",
+    "bytes": 3351,
+    "configSha256": "dff0ffd4b7624598a6a38a20d765c22d3f5f0b697124362576f2153475b88e09",
+    "duration": 51200,
+    "hashesSha256": "7adbfdd5b0dff0f9ac918f7810e2c543d7c2d4256882008d925dfe400c4694c4",
+    "mdatOffset": 1431,
+    "mutations": {
+      "audioEdit": 887,
+      "audioStco": 1419,
+      "audioStsz": 1199,
+      "audioStts": 1147,
+      "firstIdr": 2044,
+      "videoConfig": 499,
+      "videoStco": 755,
+      "videoStsz": 611,
+      "videoStts": 559,
+      "videoUnknown": 567
+    },
+    "rowsSha256": "ee1b3bb21d9e7f3f726e9f34a5d9c392e9c42ebcaa86e5f69f5fcc06ba1f7453",
+    "sha256": "9e92b7f57708cfc1e3bd666a5e1f2b6ce66eece38a6199698e44815b51829fb0",
+    "tracks": [
+      {
+        "count": 32,
+        "delta": 1600,
+        "final": 1600,
+        "media": 51200,
+        "priming": 0
+      },
+      {
+        "count": 51,
+        "delta": 1024,
+        "final": 1024,
+        "media": 52224,
+        "priming": 1024
+      }
+    ]
+  },
+  "Zero": {
+    "ascSha256": "cc03fc678ee0f27c779bd58ce6d310cc6c441436b52bd1c9cacc1494a26d8beb",
+    "bytes": 2414,
+    "configSha256": "1db276adcc647e25e9530f04b9632b1228632fcdc09994f7b1453a0fcf1b92af",
+    "duration": 5120,
+    "hashesSha256": "3a7a12445d3c87c3b9679a6466ff49aeec3847848f0ebb8b6e2ea95bdd3a6b8b",
+    "mdatOffset": 1095,
+    "mutations": {
+      "audioStco": 1083,
+      "audioStsz": 1047,
+      "audioStts": 995,
+      "firstIdr": 1723,
+      "videoConfig": 499,
+      "videoStco": 639,
+      "videoStsz": 615,
+      "videoStts": 563,
+      "videoUnknown": 571
+    },
+    "rowsSha256": "eb90eb47d9f3a7834746077ee00d531f5e96d7c1200d5753bf5697906e7d7b66",
+    "sha256": "7e0873a68f30ef3a1fe4da7d6cffad3591eedfee797993a8997c031db940a844",
+    "tracks": [
+      {
+        "count": 2,
+        "delta": 2560,
+        "final": 2560,
+        "media": 5120,
+        "priming": 0
+      },
+      {
+        "count": 5,
+        "delta": 1024,
+        "final": 1024,
+        "media": 5120,
+        "priming": 0
+      }
+    ]
+  }
+}

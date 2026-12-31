@@ -212,3 +212,7 @@ Wang1.0.11 CWANG=0 Apple ARM64 本次实际全量验收：strict577 函数/29 �
 ## 根包 AV0.13 稳定版
 
 官方 Wang1.0.11 CWANG=0 Apple ARM64 实际 strict591/30 零诊断，31 文件93项，Source/WBC/native 共279次全部通过，无失败、跳过或不支持；根依赖锁不变。仅新增调用方显式 AAC priming1024、tail0..1023，有限 MP4 单音轨 edit 及最终 stts、可听与视频精确等时长。先前自有同源30/32帧3281/3351B Source/native 相同，独立开发工具完整 I420/PCM 参考与事件/时间戳一致，旧无裁剪字节不变；不宣称通用 priming/gapless/编解码或 Steam。[聚合凭证](docs/Av0130AggregateReceipt.json)。稳定 [v0.13.0](https://github.com/neko233-com/wang-av/releases/tag/v0.13.0) 精确提交 `2a78ec65a96edbffe20f1e4563595e44f9be6944`；独立官方 canonical v3 首次安装实际 strict599/32 零诊断，代表性各1项三种模式及 marker 全绿，101 个精确文件及3个干净 generation。[独立安装示例](examples/installed-v0130/README.md)。原0.12、AVMux/Streaming/Secure 标签不变。
+
+### 有限经典 MP4 已有写入格式检查（开发中）
+
+`Av.InspectClassicMp4` 仅检查现有有限 MP4 无裁剪和显式 AAC 裁剪写入格式，返回分离配置与有界样本偏移、长度、48k 时钟，不保留原始媒体。每轨单 chunk、连续 mdat 精确覆盖，复用已有 IDR/ASC 检查；拒绝未知盒和一般 MP4。受影响16×3及修正后的公开接口3×3实测通过，保留初次所有权拒绝证据，未重复写入器或解码器验证。[范围与证据](docs/Mp4ClassicInspect.md)。
