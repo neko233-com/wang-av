@@ -20,3 +20,5 @@ Native RTMPS binds expected name/endpoint/CA before RTMP wire bytes, one owner a
 Native secure0.4 candidate: official exact stable portable0.3 dependency lock9fc35bef, native source unchanged, actual scoped local HTTPS9 and RTMPS5 on official1.0.11; independent installed gate pending. Prior secure0.3 immutable; no old/new alias mix in one graph. No external broadcast or portable WBC.
 
 Development native classic mode: explicit CreateRtmpsClassicPublisher with expectedName/CA and declared rate; same verified native pipe/serial named reducer. Classic close only VideoEnded plus exact peer cumulative ACK==sent and reciprocal close_notify; wrong mode refuse; cancel not clean. Exact portable0.5 repin actual old14/new3 local only, no codec/Steam/external/physical or WBC. Prior secure0.4 pin untouched.
+
+Native secure0.5 candidate: version/description only, explicit classic actual prior17, exact stable portable0.5 pin; fresh independent native classic3 gate pending. No repeat old14, no external/Steam/codec.

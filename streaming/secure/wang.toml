@@ -1,8 +1,8 @@
 [package]
 name = "wang-av-secure"
-version = "0.4.0"
+version = "0.5.0"
 entry = "src/Secure.wang"
-description = "Independent native stock TLS1.3, fixed HTTPS and serial negotiated RTMPS VP8 transport; no plaintext fallback or external runtime"
+description = "Independent native stock TLS1.3, fixed HTTPS and serial negotiated RTMPS VP8 and explicit classic opaque body transport; no plaintext fallback or external runtime"
 
 [dependencies]
 Streaming = { git_package = { origin = "https://github.com/neko233-com/wang-av", tag = "streaming-v0.5.0", subdir = "streaming" } }
