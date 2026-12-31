@@ -19,4 +19,4 @@ Portable0.4 stable exact38e36114: explicit plain `CreateRtmpClassicPublisher(end
 
 Development pure secure classic identity: explicitly select `CreateRtmpSecureClassicPublisher` with expectedName and 44100/48000 declared rate; same existing handle and only direct ClassicPublished/QueueClassicBody. Native owner must independently verify TLS/endpoint and simple handshake; pure identity is not authentication. Prior plain and VP8/legacy modes unchanged, actual affected18x3. No native RTMPS/codec/Steam scope yet.
 
-Portable0.5 version candidate: same pure secure classic explicit factory and direct existing handle authority, actual aggregate27x3 strict476/14, exact installed tag gate pending. No native transport/TLS, codec, Steam or fallback claim; do not repin secure0.4.
+Portable0.5 stable exact4760dfd: same pure secure classic explicit factory and direct existing handle authority, actual aggregate27x3 strict476/14, exact independent installed strict481/15 and1x3 + marker. No native transport/TLS, codec, Steam or fallback claim; do not repin secure0.4.

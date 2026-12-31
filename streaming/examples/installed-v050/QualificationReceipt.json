@@ -1,0 +1,78 @@
+{
+  "acquisition": {
+    "install.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "install.out": "a61bb51b2c7220ce2107362d6d32bd5c20271f3894e8be80716173a098eed11b"
+  },
+  "installedGenerations": [
+    {
+      "commit": "4760dfd57ed0ef9cf6864b5fcb63c3fe3f907160",
+      "generation": "20925b5f2c6ad7aa9dd2ef781037c22c235a782e425ab1e96b442e4043749c4b",
+      "tree": "d4b8c9b6985573065d7e18fdf5538533696f2029"
+    },
+    {
+      "commit": "355ef18753aa647e4a623146bc1db74b7fb8802c",
+      "generation": "c916ae20e999c2b24976a78a834281eb2fd34700e5bb053208c477f5354e3c9d",
+      "tree": "aecbab9affdde004b2266aa032bfc6ebe71f79ad"
+    }
+  ],
+  "installedProductFiles": 22,
+  "installedProductReadsetSha256": "84035b35ea95a93bdc377cc792ae086cd3627c84a0f0d8f09d570c10e661b1ad",
+  "records": [
+    {
+      "exit": 0,
+      "name": "locked",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "a61bb51b2c7220ce2107362d6d32bd5c20271f3894e8be80716173a098eed11b"
+    },
+    {
+      "exit": 0,
+      "name": "strict",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "d60b4afb2422c30e43c0ee722cbe5f8e17f636802aeee14392f1805bc5c7de8c"
+    },
+    {
+      "exit": 0,
+      "name": "source",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "574fe415ff1b5500339e7e37e904073d455571d874d74b9571f9e40d1e4db581"
+    },
+    {
+      "exit": 0,
+      "name": "wbc",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "1cc828389c469f9aaea40c6a020fba300d0867de0d1beb8eec4683adf825dd4d"
+    },
+    {
+      "exit": 0,
+      "name": "native",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "4afe5011b9ad9d127801baaddf109e0517bb70bf0b60f8910c1b1ec048690b38"
+    },
+    {
+      "exit": 0,
+      "name": "marker",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "96d4ececb3fe33bc47ec20fb71f838ca8fdb8bfa411b87224540583c8e09c3b3"
+    }
+  ],
+  "scope": "independent exact portable Streaming0.5 immutable tag installed; pure explicit secure classic command identity, opaque body order, 48 kHz declared floor clock, detached lease, cumulative ACK and cancel, no sockets/TLS/codec/Steam/broadcast",
+  "source": {
+    "Main.wang": "979b75d17c1a8340c0f14364da17b86c6098895b99b97ed631013fd87568d3f5",
+    "wang-toolchain.toml": "393ee1301547e9c5fb952f9daa9531eef91db7ae57c2796e5238b7bf45282af3",
+    "wang.lock": "550de154d34eaf31744c9efc13863ccb4e3a14495fc9720160773b1ac37a5c46",
+    "wang.toml": "ba19addcd28fc58318d22ca2107401b582710a3bd1116862c9ad4ae7fef0cd9c"
+  },
+  "strict": {
+    "diagnostics": [],
+    "format": "wang-check/1",
+    "functions": 481,
+    "modules": 15,
+    "ok": true,
+    "ownership": "strict"
+  },
+  "totals": {
+    "native": 1,
+    "source": 1,
+    "wbc": 1
+  }
+}
