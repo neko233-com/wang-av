@@ -1,0 +1,7 @@
+# Independent exact portable Streaming0.4 installed proof
+
+Actual official Wang1.0.11 CWANG=0 Mac ARM64, immutable tag streaming-v0.4.0 exact commit 38e36114aafb1a66c6bbdb39e64c15056c240841/tree 09f44733f72492e982397befbfe344c0135ed7ce. Fresh isolated cache seeded only previously verified exact clean WangHttp generation; no Streaming generation seed. Official `wang get . --install Streaming --commit 38e36114aafb1a66c6bbdb39e64c15056c240841` generated exact v3 lock. Preserve lock bytes. Actual offline `wang get .`, `wang check . --ownership --json` strict477 functions/15 modules zero diagnostics; `wang test Main.wang --strict -j1` in Source/WBC/native each1, plus `wang run .` marker. Two clean exact generations and all21 tested product/source/lock bytes rehashed before/after.
+
+One pure reducer fixture originally omitted required hard peer window negotiation and correctly failed final ACK; prior raw SHA retained in QualificationReceipt. Only the exact hard8192 type6 and exact type5 response/AckSend prerequisite inserted after connect; all initial body/order/clock/lease assertions, product tag and lock unchanged, no reacquisition. Corrected independent1x3 and marker passed.
+
+This is a pure opaque body/lease/clock test, no sockets. Actual native localhost2 prior branch-source composition is documented separately in ../classic-rtmp-local/README.md (not repeated on this tag). No codec/TLS/Steam/account/external broadcast or physical media qualification.

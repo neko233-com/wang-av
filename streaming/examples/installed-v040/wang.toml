@@ -1,0 +1,6 @@
+[package]
+name="streaming-v040-installed"
+version="0.1.0"
+entry="Main.wang"
+[dependencies]
+Streaming={git_package={origin="https://github.com/neko233-com/wang-av",tag="streaming-v0.4.0",subdir="streaming"}}

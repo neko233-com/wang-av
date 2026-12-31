@@ -1,0 +1,91 @@
+{
+  "acquisition": {
+    "install.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "install.out": "0641f7c9a4f619dc6a87b135cc7f55eb5c0b2d4c5b7e6b7f0cf8907d787f3321"
+  },
+  "initialFixtureError": "Source final ACK assertion refused: fixture omitted hard type6 peer-window negotiation; exact type6 hard8192 plus type5 response/AckSend inserted, all prior assertions and product/lock unchanged",
+  "initialRaw": {
+    "initial-fixture-refusal/Actual.err": "b21e6d8ab764420b9859a65942564b13e63900d6874dc6f2a90bf194ad2cfd94",
+    "initial-fixture-refusal/Actual.out": "bbe15f1aab5de9d0fd676fc18f4d0b3cb813d851c89455b00725869ce33e6b70",
+    "initial-fixture-refusal/Main.wang": "b8bf229d7a680d24a7462881203b37b2be5776d3adea16e0308486071fa2a1c2",
+    "initial-fixture-refusal/RunExternal.py": "1246f7c6e55a46c98651f061dd03ab3ce40c073e1c41612f9c7abc8a7eecfdc0",
+    "initial-fixture-refusal/logs/locked.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "initial-fixture-refusal/logs/locked.out": "0641f7c9a4f619dc6a87b135cc7f55eb5c0b2d4c5b7e6b7f0cf8907d787f3321",
+    "initial-fixture-refusal/logs/source.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "initial-fixture-refusal/logs/source.out": "01996dacfaba01a09aa4d1400ca36174febea550bf80080592c40134ac0d7630",
+    "initial-fixture-refusal/logs/strict.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "initial-fixture-refusal/logs/strict.out": "335dc6405a5ae335425b50111f7a64dc7f41b3f55bf7593fa12b4efc26444be3"
+  },
+  "installedGenerations": [
+    {
+      "commit": "355ef18753aa647e4a623146bc1db74b7fb8802c",
+      "generation": "c916ae20e999c2b24976a78a834281eb2fd34700e5bb053208c477f5354e3c9d",
+      "tree": "aecbab9affdde004b2266aa032bfc6ebe71f79ad"
+    },
+    {
+      "commit": "38e36114aafb1a66c6bbdb39e64c15056c240841",
+      "generation": "e7c79ea050c3923874b310158bc2b30f4f9b945bf4863048571a4d4157d690d1",
+      "tree": "09f44733f72492e982397befbfe344c0135ed7ce"
+    }
+  ],
+  "installedProductFiles": 21,
+  "installedProductReadsetSha256": "22d2c54d09d4f9d89ee306eb78b9e6630ab00796d6eb5d53a280d8d8d256f1b4",
+  "records": [
+    {
+      "exit": 0,
+      "name": "locked",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "0641f7c9a4f619dc6a87b135cc7f55eb5c0b2d4c5b7e6b7f0cf8907d787f3321"
+    },
+    {
+      "exit": 0,
+      "name": "strict",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "335dc6405a5ae335425b50111f7a64dc7f41b3f55bf7593fa12b4efc26444be3"
+    },
+    {
+      "exit": 0,
+      "name": "source",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "c38d28f69c2f14cdee63d3d837c695551cb38d79bd85d35468e79b796a1bcfb0"
+    },
+    {
+      "exit": 0,
+      "name": "wbc",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "240c7637bb0054c5656176cedc6c169576de7db07ff8703d85c0d364c97c1ddf"
+    },
+    {
+      "exit": 0,
+      "name": "native",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "dd52141481c3509e07d6de8f9490a6de6a00f18642ef33a6258e7c48683013fa"
+    },
+    {
+      "exit": 0,
+      "name": "marker",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "6cb315866f850a375dd91e1e74470df1a8713afb0ff71ab1784816783cfd3328"
+    }
+  ],
+  "scope": "independent exact portable Streaming0.4 immutable tag installed; pure classic opaque body order, 44.1 kHz declared floor clock, detached lease, cumulative ACK and cancel, no sockets/TLS/codec/Steam/broadcast",
+  "source": {
+    "Main.wang": "31887d93597795cfb7d69dd6cba0627507d5797f73ab467bfd5e8b405c30bea5",
+    "wang-toolchain.toml": "393ee1301547e9c5fb952f9daa9531eef91db7ae57c2796e5238b7bf45282af3",
+    "wang.lock": "56e1538a943c180db38d0586f1b2435c4b79042c7091544f7a65044e8900b17c",
+    "wang.toml": "827e9f699f038ed1b4f37fdfa17fbbc7815c547b3425a74edcc44fa38bbc2ba2"
+  },
+  "strict": {
+    "diagnostics": [],
+    "format": "wang-check/1",
+    "functions": 477,
+    "modules": 15,
+    "ok": true,
+    "ownership": "strict"
+  },
+  "totals": {
+    "native": 1,
+    "source": 1,
+    "wbc": 1
+  }
+}
