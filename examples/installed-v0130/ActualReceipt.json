@@ -1,0 +1,85 @@
+{
+  "installRaw": {
+    "install.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "install.out": "bc1f21f6d2880dc70a6bda035e9792aac333fb01d28f4ae91c51dbeab32ea870"
+  },
+  "installedGenerations": [
+    {
+      "commit": "2a78ec65a96edbffe20f1e4563595e44f9be6944",
+      "generation": "69ccbce2c42c0176cc07d70740ba12d12f03a0522db943e996a38649e7dbdeec",
+      "tree": "dbca7a8819c1c8225f6c291f93faf9fa67763db5"
+    },
+    {
+      "commit": "773cb30ac82968053c8108b3193bffce6f522b84",
+      "generation": "be6779fd758a5cae20b10ac1bf16be76f93ef8eefc5ef94dae52e2e3c49a4729",
+      "tree": "72bd2e48c1b635ea05495c81d2d1c179a5a4d806"
+    },
+    {
+      "commit": "e5fda831df8bcdfb8f518cdf58fb2223ad042fce",
+      "generation": "f277c377680d3021395dd87cd313d0e9556ebfdc5920091d9980950a08d2012e",
+      "tree": "1a909979837d2c9de88f30d655c4e4b7edc52693"
+    }
+  ],
+  "installedProductFiles": 101,
+  "installedProductReadsetSha256": "b35fac14b34107f59f0f24092f9f7c6837dd2898d5557c772421ff340c053643",
+  "records": [
+    {
+      "exit": 0,
+      "name": "locked",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "bc1f21f6d2880dc70a6bda035e9792aac333fb01d28f4ae91c51dbeab32ea870"
+    },
+    {
+      "exit": 0,
+      "name": "strict",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "c7ca4120da11111a0e9a11f529aba168b878d288b48a58ca58972d19f1da4eda"
+    },
+    {
+      "exit": 0,
+      "name": "source",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "306be1ebbc7fb880b66fbc30d8c9a234f79a5d0f8eaf89ef44e7d3ffb9fa555a"
+    },
+    {
+      "exit": 0,
+      "name": "wbc",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "272a685698ffd620259698d9e8abf54f0088999269dc061562c93e473499f23d"
+    },
+    {
+      "exit": 0,
+      "name": "native",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "fbccc0c1d9ef0739896e8216fbe023cf9087ea2c01ed6b4183df0bc15c0b5a86"
+    },
+    {
+      "exit": 0,
+      "name": "marker",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "77c429b9bb87b06d7e31eaf550c5b60c4d01eb944bb0220290b3f82e90e2574d"
+    }
+  ],
+  "scope": "Independent AV0.13 exact canonical immutable tag first-run, explicit caller one-unit AAC trim and bounded tail finite MP4 prior own same-source exact outputs/negative marker; no decoder repeat, no generalized gapless/runtime codec/device/Steam",
+  "source": {
+    "Main.wang": "e1c02f3e95345ef79c7b4a05a074ff2a23aea8dfe621d268159546af27c35788",
+    "Mp4TrimFixture.wang": "0eb02886cd7f41a8c09cc8925617125c939b2c2defd566d4ee050ec931728ef9",
+    "SeedAuthority.json": "c1e0bf9efc67888ddbed58215d845efd98ee5578b9e29f5dcf1f50c9179f7e50",
+    "wang-toolchain.toml": "393ee1301547e9c5fb952f9daa9531eef91db7ae57c2796e5238b7bf45282af3",
+    "wang.lock": "9958916cc3f52d54bc73fcf8f8daa4d6af8f935a0fb7f1e8cecb69d0bc5656d2",
+    "wang.toml": "f1d819e384c04a678ae5daef6921672d66392ad39801a95c78743c1fb99dede7"
+  },
+  "strict": {
+    "diagnostics": [],
+    "format": "wang-check/1",
+    "functions": 599,
+    "modules": 32,
+    "ok": true,
+    "ownership": "strict"
+  },
+  "totals": {
+    "native": 1,
+    "source": 1,
+    "wbc": 1
+  }
+}

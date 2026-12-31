@@ -1,0 +1,19 @@
+import Av;
+import "Mp4TrimFixture.wang" as SameSource;
+fn Probe(){
+    const cfg=SameSource.Config();const asc=Crypto.HexDecodeBytes("1188");const v30=SameSource.Video30();const a30=SameSource.Adts30();
+    const a=Av.EncodeMp4AvcAacTrimmed(cfg,v30,asc,a30,Av.CreateMp4TrimOptions(32,18,1600,3281,1024,128));
+    Assert(a.Ok&&a.Data.Len()==3281&&a.VideoSamples==30&&a.AudioSamples==48&&a.DurationTicks==48000);
+    AssertEq(Crypto.Sha256Hex(Crypto.HexEncode(a.Data)),"de678c0769cbe44a70cffb47e4b9fe388624f7ec476557156e82406e7c126d56");
+    const b=Av.EncodeMp4AvcAacTrimmed(cfg,SameSource.Video32(),asc,SameSource.Adts32(),Av.CreateMp4TrimOptions(32,18,1600,3351,1024,0));
+    Assert(b.Ok&&b.Data.Len()==3351&&b.VideoSamples==32&&b.AudioSamples==51&&b.DurationTicks==51200);
+    AssertEq(Crypto.Sha256Hex(Crypto.HexEncode(b.Data)),"9e92b7f57708cfc1e3bd666a5e1f2b6ce66eece38a6199698e44815b51829fb0");
+    const wrong=Av.EncodeMp4AvcAacTrimmed(cfg,v30,asc,a30,Av.CreateMp4TrimOptions(32,18,1600,3281,1024,127));
+    Assert(!wrong.Ok&&wrong.Error=="TrackDurationMismatch"&&wrong.Data.Len()==0);
+    const cap=Av.EncodeMp4AvcAacTrimmed(cfg,v30,asc,a30,Av.CreateMp4TrimOptions(32,18,1600,3280,1024,128));
+    Assert(!cap.Ok&&cap.Error=="OutputLimit"&&cap.Data.Len()==0);
+    const legacy=Av.EncodeMp4AvcAac(cfg,v30,32,18,1600,asc,a30,3281);
+    Assert(!legacy.Ok&&legacy.Error=="TrackDurationMismatch"&&legacy.Data.Len()==0);
+}
+@Test fn ExactInstalledExplicitAacTrim(){Probe();}
+fn main(){Probe();Io.Println("av-v0130-exact-tag-installed-ok");}
