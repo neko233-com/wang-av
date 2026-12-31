@@ -1,0 +1,21 @@
+import Av;
+import "ClassicInspectFixture.wang" as Gold;
+import Binary;
+@Test fn ExactInstalledFiniteTrimmedInspection(){
+    const raw=Gold.T30();const p=Av.InspectClassicMp4(raw,raw.Len(),1024,16777216);
+    Assert(p.Ok&&p.InputBytes==3281&&p.MdatOffset==1419&&p.MdatEnd==3281&&p.Width==32&&p.Height==18&&p.Channels==1&&p.Timescale==48000);
+    Assert(p.VideoSamples==30&&p.AudioSamples==48&&p.DurationTicks==48000&&p.VideoDeltaTicks==1600&&p.AudioMediaDurationTicks==49024&&p.PrimingSamples==1024&&p.TailSamples==128);
+    AssertEq(Crypto.HexEncode(p.AvcConfig),Crypto.HexEncode(Gold.T30Config()));AssertEq(Crypto.HexEncode(p.Asc),Crypto.HexEncode(Gold.T30Asc()));
+    const rows=Gold.T30Rows();const hashes=Gold.T30Hashes();var cursor:int32=1419;
+    for i in 0..78{
+        var track:int32=1;var index=i as int32;if(i>=30){track=2;index-=30;}
+        const q=p.SampleAt(track,index);const at=(i as int32)*20;const hh=(i as int32)*32;
+        Assert(q.Ok&&q.Track==track&&q.Index==index&&q.Offset==cursor&&q.Idr==(track==1));
+        AssertEq(q.Offset as int64,Binary.read_be(rows,at,4));AssertEq(q.Bytes as int64,Binary.read_be(rows,at+4,4));AssertEq(q.MediaDtsTicks,Binary.read_be(rows,at+8,4));AssertEq(q.PresentationTicks+1024,Binary.read_be(rows,at+12,4));AssertEq(q.DurationTicks,Binary.read_be(rows,at+16,4));
+        AssertEq(Crypto.Sha256Hex(Crypto.HexEncode(raw.Slice(q.Offset,q.Offset+q.Bytes))),Crypto.HexEncode(hashes.Slice(hh,hh+32)));cursor+=q.Bytes;
+    }
+    AssertEq(cursor,raw.Len());Assert(p.SampleAt(2,0).PresentationTicks==-1024&&p.SampleAt(2,47).DurationTicks==896&&!p.SampleAt(2,48).Ok);
+    raw[499]=0;AssertEq(Crypto.HexEncode(p.AvcConfig),Crypto.HexEncode(Gold.T30Config()));Assert(!Av.InspectClassicMp4(raw,raw.Len(),1024,16777216).Ok);
+    const bad=Gold.External();Assert(!Av.InspectClassicMp4(bad,bad.Len(),1024,16777216).Ok);
+}
+fn main(){Io.Println("wang-av-v0140-exact-tag-installed-ok");}
