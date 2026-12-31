@@ -1,0 +1,73 @@
+{
+  "records": [
+    {
+      "exit": 0,
+      "name": "locked",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "60bb3f3b75075b2dcbb7b1ad7c499e7b2130550c23c93fb2caaea8d2a53ad72a"
+    },
+    {
+      "exit": 0,
+      "name": "strict",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "957a3917354c32da95da4e805c9cbbe05f96252bd561327f36ec871ae463b1e5"
+    },
+    {
+      "exit": 0,
+      "name": "source",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "0cca0e04caf0864488c1e2bd52349c348d26048e627747e85822e8fb5fe87b38"
+    },
+    {
+      "exit": 0,
+      "name": "wbc",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "33de0fff0cd373335ff3ff2012d617a2fc4591ae16a4255f17d036bd1b90da22"
+    },
+    {
+      "exit": 0,
+      "name": "native",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "31f22d68d046e99cbbc4afee189b79662d685905910ac55658fdb355ee0f93eb"
+    }
+  ],
+  "scope": "portable Streaming0.5.0 exact aggregate; explicit pure secure classic identity plus prior portable cases, no TLS/codec/Steam/external broadcast",
+  "source": {
+    "src/LivePacketQueue.wang": "2d10bee765d2ddb1dd73ab541f9c8c068548c204fc1af0bb70704248c7534277",
+    "src/RtmpCommands.wang": "5e51fc6663340bc86996437136e1f1bc1d328daee426506e781b6f0847f06475",
+    "src/RtmpControls.wang": "047149c528bea88cbab36ab5184d905b17ca98471d56f95ca903ae288522baf1",
+    "src/RtmpFraming.wang": "edbf5638d7c04330bb4b3b11b57be55a96c158bf8760ff0e61f9aac2bc40f774",
+    "src/RtmpPublishSession.wang": "f15b41eda8e91bd896583638b5aa69abf4e31f8b1b8219ec5ce3604a41f4d6d0",
+    "src/RtmpVp8.wang": "0bc9d977f14cc401e1321652eefd0bb4a71bdac7c009a0f4be60663d66a7325a",
+    "src/SegmentFetch.wang": "9fa0c899be677e9d8d3ae58c642004370f661a3b4e7900ef9e32650cec3ef27d",
+    "tests/HttpsPrepare.test.wang": "c600f338665a1305db0d47469242214d2f27d1f79630e1ea9ea3fc511cef5417",
+    "tests/LivePacketQueue.test.wang": "ec0863422f98e7fe82c39f6032bb981978843dc303d63037cec9ec56d0e8030d",
+    "tests/LiveQueueHandle.test.wang": "ed28a03d30ad3bd5f5798aed49ab0d19a59a3a8b4475bf78f1941c513fb41b2e",
+    "tests/RtmpClassicPublish.test.wang": "ae2dbbea6ae0bfdb530ef30029378fe690525b5bbeb62221b64b4dbbfc3280f4",
+    "tests/RtmpCommands.test.wang": "c3af4f23feccfbab881f0842d176fd827b4f137ae848d735f4fb6f6b9f5a7533",
+    "tests/RtmpControls.test.wang": "a10cd074e5350645d4a9523854c323f43c70971277229d8cdd326c3e8216c971",
+    "tests/RtmpFraming.test.wang": "6c00b67263de40f39c7a8d5ee6e33333d667e35c292118bc897c2ea68d6fff68",
+    "tests/RtmpPublishSession.test.wang": "51d0f3be24851355325c182bbe40b0bab1e002186fab16748907746bc162b235",
+    "tests/RtmpSecureClassic.test.wang": "8d767b1e7299cde59a831d8ea67fbdce67685e84a4e9124da783221aef5ea2b0",
+    "tests/RtmpVp8.test.wang": "c304f1789cb9d14b9a3976c3b7cc9407ca09c815a0f9d229ef1684345de87e98",
+    "tests/SegmentFetch.test.wang": "c9356634a23d697756db31c7176575707d6f5b3a8a085e9205b3fe7051c31933",
+    "tests/resources/AmfCases.json": "0b4c606d198ffc80c9ba4dd2e062baaff310d30f986fbcadc5e44c7de14468e9",
+    "wang-toolchain.toml": "393ee1301547e9c5fb952f9daa9531eef91db7ae57c2796e5238b7bf45282af3",
+    "wang.lock": "3b3c629bb4ac89518c70f2250dc4915f2c752394250b2343e48e67945cecadf9",
+    "wang.toml": "9c0024aefafebeccfbfc00d7d5b4c9178844fe90b240502ff632bc89cd2134ff"
+  },
+  "strict": {
+    "diagnostics": [],
+    "format": "wang-check/1",
+    "functions": 476,
+    "modules": 14,
+    "ok": true,
+    "ownership": "strict"
+  },
+  "totals": {
+    "files": 11,
+    "native": 27,
+    "source": 27,
+    "wbc": 27
+  }
+}
