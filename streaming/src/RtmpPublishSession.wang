@@ -15,11 +15,13 @@ pub class Publisher{
     private PeerAck:int64;private PeerWindow:int64;private PeerMode:int32;
     private NextToken:int64;private LeaseToken:int64;private First:bytes;private Second:bytes;
     private VideoState:int32;private VideoWidth:int32;private VideoHeight:int32;private LastVideoTime:int64;
+    private ClassicRate:int32;private ClassicAudioConfig:bool;private ClassicAudioCount:int64;private ClassicLastTime:int64;
     pub fn Ready()->bool{return self.Valid;}pub fn Epoch()->int64{return self.Generation;}
-    pub fn Published()->bool{return self.Phase==4;}pub fn StreamId()->int64{return self.Stream;}pub fn Vp8Negotiated()->bool{return self.Published()&&self.Vp8;}
+    pub fn Published()->bool{return self.Phase==4;}pub fn StreamId()->int64{return self.Stream;}pub fn Vp8Negotiated()->bool{return self.Published()&&self.NeedVp8&&self.Vp8;}
+    pub fn ClassicPublished()->bool{return self.Published()&&self.ClassicRate>0;}
     pub fn Error()->string{return self.Why;}pub fn InboundChunkBytes()->int32{return self.InChunk;}
     pub fn Pending()->bool{return self.First.Len()>0;}pub fn VideoEnded()->bool{return self.Published()&&self.VideoState==3&&self.First.Len()==0&&self.Second.Len()==0&&self.LeaseToken==0;}pub fn ReceivedWireBytes()->int64{return self.Received;}pub fn SentWireBytes()->int64{return self.Sent;}pub fn PeerAcknowledgedBytes()->int64{return self.PeerAck;}
-    fn Reset(){self.First=Bytes.New(0);self.Second=Bytes.New(0);self.LeaseToken=0;self.NextToken=1;self.Stream=0;self.Vp8=false;self.Received=0;self.Sent=0;self.LastAck=0;self.PeerAck=0;self.PeerWindow=0;self.PeerMode= -1;self.AckWindow=0;self.InChunk=128;self.VideoState=0;self.VideoWidth=0;self.VideoHeight=0;self.LastVideoTime=0;}
+    fn Reset(){self.First=Bytes.New(0);self.Second=Bytes.New(0);self.LeaseToken=0;self.NextToken=1;self.Stream=0;self.Vp8=false;self.Received=0;self.Sent=0;self.LastAck=0;self.PeerAck=0;self.PeerWindow=0;self.PeerMode= -1;self.AckWindow=0;self.InChunk=128;self.VideoState=0;self.VideoWidth=0;self.VideoHeight=0;self.LastVideoTime=0;self.ClassicAudioConfig=false;self.ClassicAudioCount=0;self.ClassicLastTime=0;}
     fn Fail(e:string)->bool{self.First=Bytes.New(0);self.Second=Bytes.New(0);self.LeaseToken=0;self.Phase=5;self.Why=e;return false;}
     fn QueueAt(csid:int32,kind:int32,stream:int64,timestamp:int64,body:bytes)->bool{
         if(self.Second.Len()>0){return self.Fail("OutputInvariant");}
@@ -50,6 +52,45 @@ pub class Publisher{
         if(!self.CanVideo(epoch)||self.VideoState!=2||timestamp<=self.LastVideoTime||timestamp>4294967295){return false;}
         const v=Vp8Wire.Vp8SequenceEnd();if(!v.Ok){return false;}
         if(!self.QueueAt(6,9,self.Stream,timestamp,v.Data)){return false;}self.VideoState=3;return true;
+    }
+    // Explicit classic profile only: caller-provided opaque FLV message bodies.
+    // Transport validates ordinary tag prefixes/order/declared clocks, not
+    // AVC configuration, NAL or AAC syntax. No implicit media negotiation.
+    fn CanClassic(epoch:int64)->bool{return epoch==self.Generation&&self.ClassicPublished()&&self.First.Len()==0&&self.Second.Len()==0&&self.LeaseToken==0;}
+    pub fn QueueClassicBody(epoch:int64,kind:int32,timestamp:int64,body:bytes)->bool{
+        if(!self.CanClassic(epoch)||body.Len()<2||body.Len()>4096||timestamp<self.ClassicLastTime||timestamp>4294967295||self.VideoState==3){return false;}
+        if(self.VideoState==0){
+            // Video config first at zero. Only the five-byte ordinary prefix
+            // is interpreted; the nonempty tail is entirely caller-owned.
+            if(kind!=9||timestamp!=0||body.Len()<6||body[0]!=23||body[1]!=0||body[2]!=0||body[3]!=0||body[4]!=0){return false;}
+            if(!self.QueueAt(6,9,self.Stream,0,body)){return false;}self.VideoState=1;return true;
+        }
+        if(!self.ClassicAudioConfig){
+            if(kind!=8||timestamp!=0||body.Len()!=4||body[0]!=175||body[1]!=0){return false;}
+            if(!self.QueueAt(4,8,self.Stream,0,body)){return false;}self.ClassicAudioConfig=true;return true;
+        }
+        if(kind==8){
+            if(body.Len()<3||body[0]!=175||body[1]!=1||self.ClassicAudioCount>=1000000){return false;}
+            // Declared rate only (no ASC interpretation). Cumulative floor
+            // from zero, not repeated duration rounding.
+            const expected=(self.ClassicAudioCount*1024*1000)/(self.ClassicRate as int64);
+            if(timestamp!=expected){return false;}
+            if(!self.QueueAt(4,8,self.Stream,timestamp,body)){return false;}
+            self.ClassicAudioCount+=1;self.ClassicLastTime=timestamp;return true;
+        }
+        if(kind!=9||body.Len()<5){return false;}
+        if(body[1]==1){
+            if(body.Len()<6||(body[0]!=23&&body[0]!=39)||(self.VideoState==1&&body[0]!=23)||(self.VideoState==2&&timestamp<=self.LastVideoTime)){return false;}
+            var cts:int64=(body[2] as int64)*65536+(body[3] as int64)*256+(body[4] as int64);
+            if(cts>=8388608){cts-=16777216;}const pts=timestamp+cts;
+            if(pts<0||pts>4294967295){return false;}
+            if(!self.QueueAt(6,9,self.Stream,timestamp,body)){return false;}
+            self.VideoState=2;self.LastVideoTime=timestamp;self.ClassicLastTime=timestamp;return true;
+        }
+        // Explicit AVC end only after both media tracks have admitted data.
+        if(body[1]!=2||body[0]!=23||body.Len()!=5||body[2]!=0||body[3]!=0||body[4]!=0||self.VideoState!=2||self.ClassicAudioCount==0){return false;}
+        if(!self.QueueAt(6,9,self.Stream,timestamp,body)){return false;}
+        self.VideoState=3;self.ClassicLastTime=timestamp;return true;
     }
     // The caller must supply fresh handshake authority externally. Epoch
     // monotonic means old transport/leases cannot advance this new session.
@@ -123,18 +164,25 @@ pub class Publisher{
         return 1;
     }
 }
-fn CreateWithIdentity(endpoint:string,secureName:string,app:string,streamName:string,requireVp8:bool)->Publisher{
+fn CreateWithIdentity(endpoint:string,secureName:string,app:string,streamName:string,requireVp8:bool,classicRate:int32)->Publisher{
     var valid=false;const p=Commands.Publish(streamName);
     if(secureName!=""){const c=Commands.ConnectSecure(endpoint,secureName,app,requireVp8);valid=c.Ok&&p.Ok;}
     else{const c=Commands.Connect(endpoint,app,requireVp8);valid=c.Ok&&p.Ok;}
-    return new Publisher{Valid:valid,Endpoint:endpoint,App:app,Name:streamName,NeedVp8:requireVp8,SecureName:secureName,Generation:0,Phase:0,Why:"",Stream:0,Vp8:false,InChunk:128,Received:0,Sent:0,LastAck:0,AckWindow:0,PeerAck:0,PeerWindow:0,PeerMode:-1,NextToken:1,LeaseToken:0,First:Bytes.New(0),Second:Bytes.New(0),VideoState:0,VideoWidth:0,VideoHeight:0,LastVideoTime:0};
+    if(classicRate!=0&&((classicRate!=44100&&classicRate!=48000)||requireVp8||secureName!="")){valid=false;}
+    return new Publisher{Valid:valid,ClassicRate:classicRate,ClassicAudioConfig:false,ClassicAudioCount:0,ClassicLastTime:0,Endpoint:endpoint,App:app,Name:streamName,NeedVp8:requireVp8,SecureName:secureName,Generation:0,Phase:0,Why:"",Stream:0,Vp8:false,InChunk:128,Received:0,Sent:0,LastAck:0,AckWindow:0,PeerAck:0,PeerWindow:0,PeerMode:-1,NextToken:1,LeaseToken:0,First:Bytes.New(0),Second:Bytes.New(0),VideoState:0,VideoWidth:0,VideoHeight:0,LastVideoTime:0};
 }
 pub fn CreatePublisher(endpoint:string,app:string,streamName:string,requireVp8:bool)->Publisher{
-    return CreateWithIdentity(endpoint,"",app,streamName,requireVp8);
+    return CreateWithIdentity(endpoint,"",app,streamName,requireVp8,0);
 }
 // Pure command reducer only. Native secure owner must confirm the exact
 // TLS host/endpoint and simple handshake before Begin, not merely this flag.
 pub fn CreateSecurePublisher(endpoint:string,expectedName:string,app:string,streamName:string,requireVp8:bool)->Publisher{
-    if(expectedName==""){return CreateWithIdentity("invalid","",app,streamName,requireVp8);}
-    return CreateWithIdentity(endpoint,expectedName,app,streamName,requireVp8);
+    if(expectedName==""){return CreateWithIdentity("invalid","",app,streamName,requireVp8,0);}
+    return CreateWithIdentity(endpoint,expectedName,app,streamName,requireVp8,0);
+}
+
+// Pure classic opaque body transport, no native socket/TLS authority.
+pub fn CreateClassicPublisher(endpoint:string,app:string,streamName:string,audioRate:int32)->Publisher{
+    if(audioRate!=44100&&audioRate!=48000){return CreateWithIdentity("invalid","",app,streamName,false,0);}
+    return CreateWithIdentity(endpoint,"",app,streamName,false,audioRate);
 }

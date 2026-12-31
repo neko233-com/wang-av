@@ -201,6 +201,7 @@ pub fn RtmpVp8SequenceStart(chromaSiting:int32,fullRange:bool,primaries:int32,tr
 pub fn RtmpVp8CodedKeyframe(packet:bytes,width:int32,height:int32,maxPayloadBytes:int32)->RtmpVp8.EnhancedVideo{return RtmpVp8.Vp8CodedKeyframe(packet,width,height,maxPayloadBytes);}
 pub fn RtmpVp8SequenceEnd()->RtmpVp8.EnhancedVideo{return RtmpVp8.Vp8SequenceEnd();}
 pub fn CreateRtmpPublisher(endpoint:string,app:string,streamName:string,requireVp8:bool)->RtmpPublishSession.Publisher{return RtmpPublishSession.CreatePublisher(endpoint,app,streamName,requireVp8);}
+pub fn CreateRtmpClassicPublisher(endpoint:string,app:string,streamName:string,audioRate:int32)->RtmpPublishSession.Publisher{return RtmpPublishSession.CreateClassicPublisher(endpoint,app,streamName,audioRate);}
 
 
 // Pure secure command identity and media-accounting reducer; no TLS transport

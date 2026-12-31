@@ -1,0 +1,161 @@
+{
+  "records": [
+    {
+      "exit": 0,
+      "name": "locked",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "60bb3f3b75075b2dcbb7b1ad7c499e7b2130550c23c93fb2caaea8d2a53ad72a"
+    },
+    {
+      "exit": 0,
+      "name": "strict",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "1c99db715de07deec0343c2cdd310e1246f00a9bd2fdb1e902fcbbd8d9ed6251"
+    },
+    {
+      "exit": 0,
+      "name": "RtmpClassicPublish-source",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "80372466a3555e7a6a49427512a553185abeb6609bfd228fb59296831f86c6eb"
+    },
+    {
+      "exit": 0,
+      "name": "RtmpClassicPublish-wbc",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "77842547f320bf19c90694bca5cda5096a7cff34094b0a009d8dcbdb06746a0f"
+    },
+    {
+      "exit": 0,
+      "name": "RtmpClassicPublish-native",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "50ac97c106d33e9c106fb6d17c4e1d3de4b587e063413f84dd8a3bf6eb851704"
+    },
+    {
+      "exit": 0,
+      "name": "RtmpPublishSession-source",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "12bed2f4388e496ecd23d333dfa1a9a0d867cd2ad10baa42586d14bab11b81d6"
+    },
+    {
+      "exit": 0,
+      "name": "RtmpPublishSession-wbc",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "288cfc5434f51cb8e2983ed2a8e21d43204059557f98d9f1a240c9cb9df3e1c8"
+    },
+    {
+      "exit": 0,
+      "name": "RtmpPublishSession-native",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "5eba81c1ae8275c29053678178482f5488dc61fea0b82b45e8a80c7074cbf4c4"
+    },
+    {
+      "exit": 0,
+      "name": "RtmpCommands-source",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "fc1ccf4c2bea48e7efc16c7637cacf08ae10cde51ece0ca42c162cdbf30769a8"
+    },
+    {
+      "exit": 0,
+      "name": "RtmpCommands-wbc",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "ddd1759072dc6b20359fdb7556f111a3cf5eba3b5147470a7104a952a7b82e78"
+    },
+    {
+      "exit": 0,
+      "name": "RtmpCommands-native",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "274a0fb9b55ac2e754092da1c61649a51322f1417b46fdccb9ad65d2d830e61b"
+    },
+    {
+      "exit": 0,
+      "name": "RtmpControls-source",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "40db8ea01bb7c8920d4476354d59a12e5946cfef2db52e064ef4b5685a3ae970"
+    },
+    {
+      "exit": 0,
+      "name": "RtmpControls-wbc",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "aa0b08eade8968661e787350b24ec0028e6f4b07850731d2ff1d388c2e97437f"
+    },
+    {
+      "exit": 0,
+      "name": "RtmpControls-native",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "5d288140d5b4c50e8e6d0a5a6303c95b970909249b3336d38fcb504437eb859a"
+    },
+    {
+      "exit": 0,
+      "name": "RtmpFraming-source",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "7da0564ee16f6dcdd8e74f74986682752798726279a907af3d9af6ff162a28a7"
+    },
+    {
+      "exit": 0,
+      "name": "RtmpFraming-wbc",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "bd124b72b2bc341b6a871c92a6dd59e2c7273e3bd3dfd68bff8aa4c762e8393d"
+    },
+    {
+      "exit": 0,
+      "name": "RtmpFraming-native",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "842bd09f839a15d00e5c9746caca62d4148c60775e75c777ace382cd8aef7742"
+    },
+    {
+      "exit": 0,
+      "name": "RtmpVp8-source",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "123bf633675d1fb9dd49b9649a59dd13dc7d80c405b4450f64f0d1b37eb46dd8"
+    },
+    {
+      "exit": 0,
+      "name": "RtmpVp8-wbc",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "c9bfceabdb6d2aed69a4546c8a2f2e8ac8a6f8fc79971b5f0d0b63f6d78e4205"
+    },
+    {
+      "exit": 0,
+      "name": "RtmpVp8-native",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "6a9ebb0bb2d0febcaa1ac68ebd4b49c1d8dfe6c95a92489ab6b470f0b340873a"
+    }
+  ],
+  "scope": "pure classic opaque AVC/AAC RTMP Publisher lease/control/order/timing profile, original 12 affected cases plus new3; no codec/network/TLS/Steam",
+  "source": {
+    "src/LivePacketQueue.wang": "2d10bee765d2ddb1dd73ab541f9c8c068548c204fc1af0bb70704248c7534277",
+    "src/RtmpCommands.wang": "5e51fc6663340bc86996437136e1f1bc1d328daee426506e781b6f0847f06475",
+    "src/RtmpControls.wang": "047149c528bea88cbab36ab5184d905b17ca98471d56f95ca903ae288522baf1",
+    "src/RtmpFraming.wang": "edbf5638d7c04330bb4b3b11b57be55a96c158bf8760ff0e61f9aac2bc40f774",
+    "src/RtmpPublishSession.wang": "dab7d033fe9e9889190590f0dd2e2525f2e44ea0e50283d17f05e302ce78df13",
+    "src/RtmpVp8.wang": "0bc9d977f14cc401e1321652eefd0bb4a71bdac7c009a0f4be60663d66a7325a",
+    "src/SegmentFetch.wang": "d34766067852cd01a9cf43e3f15e151439261b9c3476a340174e11711d039d70",
+    "tests/HttpsPrepare.test.wang": "c600f338665a1305db0d47469242214d2f27d1f79630e1ea9ea3fc511cef5417",
+    "tests/LivePacketQueue.test.wang": "ec0863422f98e7fe82c39f6032bb981978843dc303d63037cec9ec56d0e8030d",
+    "tests/LiveQueueHandle.test.wang": "ed28a03d30ad3bd5f5798aed49ab0d19a59a3a8b4475bf78f1941c513fb41b2e",
+    "tests/RtmpClassicPublish.test.wang": "ae2dbbea6ae0bfdb530ef30029378fe690525b5bbeb62221b64b4dbbfc3280f4",
+    "tests/RtmpCommands.test.wang": "c3af4f23feccfbab881f0842d176fd827b4f137ae848d735f4fb6f6b9f5a7533",
+    "tests/RtmpControls.test.wang": "a10cd074e5350645d4a9523854c323f43c70971277229d8cdd326c3e8216c971",
+    "tests/RtmpFraming.test.wang": "6c00b67263de40f39c7a8d5ee6e33333d667e35c292118bc897c2ea68d6fff68",
+    "tests/RtmpPublishSession.test.wang": "51d0f3be24851355325c182bbe40b0bab1e002186fab16748907746bc162b235",
+    "tests/RtmpVp8.test.wang": "c304f1789cb9d14b9a3976c3b7cc9407ca09c815a0f9d229ef1684345de87e98",
+    "tests/SegmentFetch.test.wang": "c9356634a23d697756db31c7176575707d6f5b3a8a085e9205b3fe7051c31933",
+    "tests/resources/AmfCases.json": "0b4c606d198ffc80c9ba4dd2e062baaff310d30f986fbcadc5e44c7de14468e9",
+    "wang-toolchain.toml": "393ee1301547e9c5fb952f9daa9531eef91db7ae57c2796e5238b7bf45282af3",
+    "wang.lock": "3b3c629bb4ac89518c70f2250dc4915f2c752394250b2343e48e67945cecadf9",
+    "wang.toml": "5a3d4c3b6670de9fd9e108a2b25a991b2cc5aef4a34b239a6da6e2b76b233122"
+  },
+  "strict": {
+    "diagnostics": [],
+    "format": "wang-check/1",
+    "functions": 472,
+    "modules": 14,
+    "ok": true,
+    "ownership": "strict"
+  },
+  "totals": {
+    "native": 15,
+    "source": 15,
+    "wbc": 15
+  }
+}

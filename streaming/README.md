@@ -46,3 +46,7 @@ No native RTMPS or external broadcast qualification is implied.
 ## Portable streaming0.3.0 stable
 
 [Named LiveQueueHandle/LiveLease](docs/LiveQueueHandle.md) provides an external typed owner around the sole existing bounded queue, same detached lease fields and explicit pressure/epoch/Ack semantics. Actual full portable strict467/14 and 21×3, zero unsupported/skipped. Independent installed strict475/15 and1×3 passed; [stable streaming-v0.3.0](https://github.com/neko233-com/wang-av/releases/tag/streaming-v0.3.0) exact da79c4bdcea3ed22999e594fc2a26e563e0700cd, runtime executed on same branch source before tag; no posttag repeat. Existing native secure-v0.3.0 remains exact pinned portable0.2, no runtime repin or external transport claim.
+
+### Explicit classic opaque FLV body Publisher (development)
+
+`CreateRtmpClassicPublisher(endpoint,app,streamName,audioRate)` uses the single existing pure Publisher and shared bounded wire/lease/Ack/window. Exact dual opaque AVC/AAC config prefix order, declared cumulative AAC sample-floor clock (44100/48000), video DTS/CTS range, global serial clocks, explicit end after both data kinds and epoch cancellation. The old unnegotiated mode remains media-disabled even with unsolicited VP8 map. No AV parser dependency, codec/Steam, native socket/TLS or broadcast claim. Actual affected15×3, independent local receiver pending; stable portable0.3 and secure0.4 unchanged. [Scope and receipt](docs/RtmpClassic.md).

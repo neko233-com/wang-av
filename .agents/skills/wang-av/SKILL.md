@@ -133,3 +133,7 @@ Root0.10 stable exact immutable tag independent actual strict508/27 and represen
 - Existing synthetic independent AVC-body and opaque AAC vectors; held optional external AAC observation is not qualification and must not broaden strict ASC/clock admission. See `docs/FlvClassic.md`.
 
 Root AV0.11 stable actual aggregate official Wang1.0.11 Apple ARM64 CWANG=0 strict577/29 zero, 29 files87 each Source/WBC/native (261). Four narrow HLS TS/strict AAC/strict AVC/classic body labels only, lock unchanged. Stable exact v0.11.0 source3e80a9b, independent actual after immutable tag installed strict586/32 and1×3+marker; clean 3 generations and92 exact files, one cold transitive seed correction and one fixture-only HLS version declaration correction retained. No outer mux/transport/encoder/decoder/Steam or broadcast.
+
+## Classic explicit opaque RTMP Publisher (development)
+
+Use `Streaming.CreateRtmpClassicPublisher(endpoint,app,streamName,audioRate)` only for explicit caller-declared 44100/48000 classic mode. Pure serial kind9 AVC config then kind8 AAC config at zero, both before media, cumulative native sample-floor AAC clock, checked caller DTS/signed24 CTS and global nondecreasing clock; end only after both tracks. One shared lease/Ack/window and epoch cancel, no direct RTMP wire bypass. Existing unnegotiated constructor remains disabled even if peer sends unsolicited VP8. No AVC/AAC syntax parsing or root dependency; native receiver pending, no TLS/codec/Steam/external broadcast. Actual affected15×3 strict472/14. See streaming/docs/RtmpClassic.md.
