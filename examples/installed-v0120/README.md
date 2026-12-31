@@ -1,0 +1,7 @@
+# Independent exact AV0.12 tag consumer
+
+Wang1.0.11, CWANG=0, Apple ARM64. Source tag `v0.12.0` exact `86b5a8c6a21f07311cf01b2c6931386cd70cdb9c`, tree `84f503701bac875d7d4fc84a8da1af83e697e901`. Actual official canonical named installation `wang get . --install Av --commit 86b5a8c6a21f07311cf01b2c6931386cd70cdb9c` generated exact v3 lock; fresh isolated cache with two independently verified unchanged transitive clean generations only, no AV seed. Plain get first refused missing typed Git cache, legacy --update incorrectly produced v2 exact pins and was explicitly unqualified (no tests), then canonical isolated install succeeded; both prior raw hashes retained in actual receipt, no manual lock changes or fallback.
+
+Offline `wang get .`, `wang check . --ownership --json`, `wang test Main.wang --strict -j1`, repeat with `--wbc` and `--native -v`, `wang run .`. Actual strict595/33 zero and 1×3 + marker all green; all97 installed source/test/manifest/lock/reference files, three clean immutable generations verified before/after. Marker asserts exact 2414-byte finite MP4 hash, two all-IDR supplied video packets, five supplied mono silence AAC-LC ADTS units, exact 5120 common clock ticks, exact payload and cap/non-IDR/duration mismatch refusals. No external decoder/encoder was run for this installed marker; prior branch-only developer decode parity separately in main receipt. No general codec/Steam/physical or source content provenance claim.
+
+[Actual receipt](ActualReceipt.json).

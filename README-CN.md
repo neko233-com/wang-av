@@ -199,6 +199,6 @@ Wang1.0.11 CWANG=0 Apple ARM64 本次实际全量验收：strict577 函数/29 �
 `Av.EncodeMp4AvcAac` 复用严格 High4.1 全 IDR AVCC4 与 AAC-LC 48k ADTS 帧检验，调用方指定尺寸，共同 48000 刻度精确等时长、固定视频 DTS==PTS。有界独立输出≤64MiB；不包括编解码、帧重排、剪裁/edit list、分片封装、流式写入、通用格式或 Steam 验收。实际受影响 9×3，通过独立 Source/native 2414B 及开发测试专用合成样本 I4201728/PCM10240 字节相等和精确时间戳校验。旧 MOV 不变。[范围和凭证](docs/Mp4ClassicMux.md)。
 
 
-## 根包 AV0.12 源码验收
+## 根包 AV0.12 稳定版
 
-官方 Wang1.0.11 CWANG=0 Apple ARM64 实际 strict587/30 零诊断，30 文件90项，Source/WBC/native 共270次全部通过，无失败、跳过或不支持；根依赖锁不变。仅新增有限自包含、调用方提供全 IDR AVC AVCC4 与 AAC-LC48k MP4，精确共同刻度时长，不支持重排/剪裁。先前独立合成样本2414B Source/native 相同及开发工具专用完整 I420/PCM 字节校验，不代表运行时编解码、通用 MP4 或 Steam。[聚合凭证](docs/Av0120AggregateReceipt.json)。独立不可变标签安装代表性验证通过后才发布 Latest；原0.11、Streaming/Secure 和 AVMux 标签不变。
+官方 Wang1.0.11 CWANG=0 Apple ARM64 实际 strict587/30 零诊断，30 文件90项，Source/WBC/native 共270次全部通过，无失败、跳过或不支持；根依赖锁不变。仅新增有限自包含、调用方提供全 IDR AVC AVCC4 与 AAC-LC48k MP4，精确共同刻度时长，不支持重排/剪裁。先前独立合成样本2414B Source/native 相同及开发工具专用完整 I420/PCM 字节校验，不代表运行时编解码、通用 MP4 或 Steam。[聚合凭证](docs/Av0120AggregateReceipt.json)。稳定 [v0.12.0](https://github.com/neko233-com/wang-av/releases/tag/v0.12.0) 精确提交 `86b5a8c6a21f07311cf01b2c6931386cd70cdb9c`；独立官方 canonical v3 标签安装实际 strict595/33、各1项三种模式及 marker 全绿，97 个精确文件、3 个干净 generation。首次普通 get 拒绝及误用 legacy v2 安装均保留且不作验收，后续独立精确 v3 安装成功。[独立安装示例](examples/installed-v0120/README.md)。原0.11、Streaming/Secure 和 AVMux 标签不变。

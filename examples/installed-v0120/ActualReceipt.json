@@ -1,0 +1,92 @@
+{
+  "initialRefusal": "plain get missing typed Git cache; legacy --update produced v2 exact pins, explicitly unqualified; actual canonical named --install Av --commit exact tag in separate fresh verified two-transitive-only cache produced v3; no AV seed, no local lock edits",
+  "installRaw": {
+    "initial-install.err": "c769af734e433a888267d1f792c77d0e7e934a3576fbbe78910181d674b74d4b",
+    "initial-install.out": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "install.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "install.out": "eaa4e847711fa1c7f4a0188e459d06d0c63536e013191de6ca5b1be85d13fd52",
+    "legacy-v2-refusal/install.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "legacy-v2-refusal/install.out": "f51e9fc7f15edb96083fe407185a71f60a20bafb995585e4e1fedf28e8ac45af",
+    "legacy-v2-refusal/wang.lock": "29f899d2854296b6b0ef51e306bfcc58a72743d18ac88f05a6dcbcb268e3d661"
+  },
+  "installedGenerations": [
+    {
+      "commit": "86b5a8c6a21f07311cf01b2c6931386cd70cdb9c",
+      "generation": "82d0b0ba30c69c5af4e991348b1b51f520eb319b059d301c31320660ec743343",
+      "tree": "84f503701bac875d7d4fc84a8da1af83e697e901"
+    },
+    {
+      "commit": "773cb30ac82968053c8108b3193bffce6f522b84",
+      "generation": "be6779fd758a5cae20b10ac1bf16be76f93ef8eefc5ef94dae52e2e3c49a4729",
+      "tree": "72bd2e48c1b635ea05495c81d2d1c179a5a4d806"
+    },
+    {
+      "commit": "e5fda831df8bcdfb8f518cdf58fb2223ad042fce",
+      "generation": "f277c377680d3021395dd87cd313d0e9556ebfdc5920091d9980950a08d2012e",
+      "tree": "1a909979837d2c9de88f30d655c4e4b7edc52693"
+    }
+  ],
+  "installedProductFiles": 97,
+  "installedProductReadsetSha256": "5d9a9aa4e85ab1ae8446385c22886086dd276b04866ab22e851ed4c4991452ed",
+  "records": [
+    {
+      "exit": 0,
+      "name": "locked",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "eaa4e847711fa1c7f4a0188e459d06d0c63536e013191de6ca5b1be85d13fd52"
+    },
+    {
+      "exit": 0,
+      "name": "strict",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "ad87d8a57a925d3fed11fdaa328e1ddf9ef6943ed7c6ce9a8783686d8079cd51"
+    },
+    {
+      "exit": 0,
+      "name": "source",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "44a2091dff54669ec46363c65ec59ae0c640fa5f1d00b43269a4e9294c2a8fdd"
+    },
+    {
+      "exit": 0,
+      "name": "wbc",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "2985c3597e9f0d130f3361defb1561006cf2bad36ccf36df67c58982ec9c040b"
+    },
+    {
+      "exit": 0,
+      "name": "native",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "9c49e0ad7b4f822c93190738250d6b7c1fd6d3cd68d5c7768f5afe74dfbed8a8"
+    },
+    {
+      "exit": 0,
+      "name": "marker",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "5c3607189168df981e017c367e2b3f17ce258817768f473b3e2354aa7f4b4f80"
+    }
+  ],
+  "scope": "Independent AV0.12 exact tag, finite all-IDR AVC plus AAC-LC48k MP4 prior own synthetic exact byte/duration marker, no decoder repeat or codec/transport/Steam claim",
+  "source": {
+    "AvcFramingFixture.wang": "27d801b35506e8f7551c81ed20d336570eef552144612faee1ddf97539a404cd",
+    "Main.wang": "5e9d96b3d2223c172bddef8521b7bd4635f54e4ce6d30a9d3308e88a08a9bfa8",
+    "Mp4ClassicFixture.wang": "63342021e40c243723bb229943fe17caabbee5d17f6d1d9b7532265cd9b9593e",
+    "SeedAuthority.json": "218b72fddba458942fc2da8a667f1351f3f8897c0274a589bcb5651024344ef0",
+    "wang-toolchain.toml": "393ee1301547e9c5fb952f9daa9531eef91db7ae57c2796e5238b7bf45282af3",
+    "wang.lock": "6b3aaf27ef38552a8a0bcd748b6cdf2034079ad8ab1acb9367f94cdd3d117852",
+    "wang.toml": "97e5277534a4f72ac9b0cee907ff45a40f341c8393f7d853eaf9559d6293ef1c"
+  },
+  "strict": {
+    "diagnostics": [],
+    "format": "wang-check/1",
+    "functions": 595,
+    "modules": 33,
+    "ok": true,
+    "ownership": "strict"
+  },
+  "totals": {
+    "native": 1,
+    "source": 1,
+    "wbc": 1
+  }
+}

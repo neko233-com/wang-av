@@ -1,0 +1,2 @@
+// Prior own synthetic silent AAC-LC ADTS exact bytes; not runtime encoding.
+pub fn SilentMono()->bytes{return Crypto.HexDecodeBytes("fff14c40035ffcdc004c61766336332e312e313030000230400efff14c40017ffc01182007fff14c40017ffc01182007fff14c40017ffc01182007fff14c40017ffc01182007");}

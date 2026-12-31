@@ -1,0 +1,16 @@
+import Av;
+import "AvcFramingFixture.wang" as H264;
+import "Mp4ClassicFixture.wang" as Audio;
+fn Probe(){
+    const v0=H264.Frame0();const v1=H264.Frame2();const a=Audio.SilentMono();const asc=Crypto.HexDecodeBytes("1188");
+    const m=Av.EncodeMp4AvcAac(H264.Config(),[v0,v1],32,18,2560,asc,a,2414);
+    Assert(m.Ok&&m.VideoSamples==2&&m.AudioSamples==5&&m.DurationTicks==5120&&m.Data.Len()==2414);
+    AssertEq(Crypto.Sha256Hex(Crypto.HexEncode(m.Data)),"7e0873a68f30ef3a1fe4da7d6cffad3591eedfee797993a8997c031db940a844");
+    AssertEq(Crypto.HexEncode(m.Data.Slice(1095,2062)),Crypto.HexEncode(v0));
+    AssertEq(Crypto.HexEncode(m.Data.Slice(2062,2379)),Crypto.HexEncode(v1));
+    Assert(!Av.EncodeMp4AvcAac(H264.Config(),[v0,v1],32,18,2560,asc,a,2413).Ok);
+    Assert(!Av.EncodeMp4AvcAac(H264.Config(),[v0,H264.Frame1()],32,18,2560,asc,a,2414).Ok);
+    Assert(!Av.EncodeMp4AvcAac(H264.Config(),[v0,v1],32,18,2561,asc,a,2414).Ok);
+}
+@Test fn ExactInstalledFiniteClassicMp4(){Probe();}
+fn main(){Probe();Io.Println("av-v0120-exact-tag-installed-ok");}
