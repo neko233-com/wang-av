@@ -245,3 +245,7 @@ Official Wang1.0.11 CWANG=0 Apple ARM64 actual strict591/30 zero, 31 test files 
 ### Exact finite classic MP4 writer-profile inspection (development)
 
 `Av.InspectClassicMp4` recovers detached config and bounded scalar sample offsets/lengths/48k clocks only for the existing exact finite no-trim/explicit trim writer profile; caller retains unchanged input. Strict one chunk per track/exact contiguous mdat and existing IDR/ASC framing, unknown/general MP4 refused. Prior affected16×3 plus corrected direct facade3×3 actual; initial root ownership refusal retained, writer/decoder unchanged. [Scope and receipts](docs/Mp4ClassicInspect.md).
+
+## Root AV0.14 source candidate
+
+Official Wang1.0.11 CWANG=0 Apple ARM64 strict608/32 zero, exact 32 test files/96 cases each Source/WBC/native (288 actual first run); unchanged verified root dependency lock. Adds only exact finite classic writer-profile MP4 inspection, detached AVC config/ASC and bounded scalar per-sample offsets/lengths/48k media and presentation clocks, same sole AVC/ASC checks and complete single-chunk-per-track contiguous mdat. Prior 2414/3281/3351 own diagnostic files matched every independent sample row/payload SHA; general external MP4 refused, no raw media retention or general decoder. Affected16×3 then corrected direct facade3×3, initial ownership refusal preserved, writer/decoder unchanged. [Aggregate receipt](docs/Av0140AggregateReceipt.json). Independent immutable tag-installed marker still separate, stable release not yet claimed. Prior root and optional component tags unchanged.
