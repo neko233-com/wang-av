@@ -1,8 +1,8 @@
 [package]
 name = "wang-av-streaming"
-version = "0.3.0"
+version = "0.4.0"
 entry = "src/SegmentFetch.wang"
-description = "Bounded nonblocking HTTP segment transport, encoded live queue with public typed owner/lease and narrow serial RTMP publish-command primitives; no external runtime fallback"
+description = "Bounded nonblocking HTTP segment transport, encoded live queue with public typed owner/lease and narrow serial RTMP publish-command and explicit classic opaque AVC/AAC body profile; no external runtime fallback"
 
 [dependencies]
 WangHttp = { git = "https://github.com/neko233-com/wang-http", branch = "main" }
