@@ -226,3 +226,8 @@ Official Wang1.0.11 CWANG=0 Apple ARM64 actual aggregate: strict577 functions/29
 ### Finite classic AVC/AAC MP4 clip (development)
 
 `Av.EncodeMp4AvcAac` uses existing strict High4.1 all-IDR AVCC4 and AAC-LC 48k ADTS framing, explicit caller geometry, exact common 48000 tick duration and constant video DTS==PTS. Detached finite output ≤64MiB, no encoder, decoder, reorder, trim/edit, fragmented mux, streaming sink or general codec/Steam claim. Actual affected9×3, independent source/native 2414B and own synthetic developer-only I4201728/PCM10240 byte parity and exact PTS. Legacy MOV unchanged. [Scope and exact receipts](docs/Mp4ClassicMux.md).
+
+
+## Root AV0.12 source qualification
+
+Official Wang1.0.11 CWANG=0 Apple ARM64 actual strict587/30 zero, 30 test files and 90 cases each Source/WBC/native (270; no failed/skipped/unsupported), unchanged exact root lock. One narrow addition over root0.11: finite self-contained caller-supplied all-IDR AVC AVCC4 + AAC-LC48k MP4, exact common tick duration and no reorder/trim. Prior independent own synthetic 2414B file/source-native identical/complete developer-only I420 and PCM parity; not runtime codec or general MP4/Steam. [Aggregate receipt](docs/Av0120AggregateReceipt.json). Exact immutable-tag installed representative pending before Latest; prior root0.11, optional Streaming/Secure and AVMux tags unchanged.

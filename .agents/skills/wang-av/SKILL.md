@@ -142,3 +142,6 @@ Use `Streaming.CreateRtmpClassicPublisher(endpoint,app,streamName,audioRate)` on
 ## Finite classic AVC/AAC MP4 (development)
 
 Use `Av.EncodeMp4AvcAac` for the explicit finite all-IDR AVCC4 + common AAC-LC48k no-CRC ADTS profile only. Caller geometry is declarative, exact duration equality in common 48k ticks, constant DTS==PTS, no trim/edit, ctts, reordering, fragmentation, runtime codec, streaming sink or general/Steam claim. Actual affected9×3 and independent own synthetic 2414B/source-native exact, developer-only full I420/PCM parity and exact PTS. See docs/Mp4ClassicMux.md. Old MOV and prior stable0.11 unchanged.
+
+
+Root AV0.12 source qualification: strict587/30 zero, 30 files90 each Source/WBC/native (270), exact old lock. Adds only finite self-contained all-IDR AVC/AAC-LC48k MP4 with exact common tick duration, no reordered/trimmed samples or generic/runtime codec. Prior developer-only synthetic exact 2414B parity retained; independent immutable tag installed representative pending before Latest. See docs/Av0120AggregateReceipt.json.
