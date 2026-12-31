@@ -145,3 +145,8 @@ Use `Av.EncodeMp4AvcAac` for the explicit finite all-IDR AVCC4 + common AAC-LC48
 
 
 Root AV0.12 stable: strict587/30 zero, 30 files90 each Source/WBC/native (270), exact old lock. Adds only finite self-contained all-IDR AVC/AAC-LC48k MP4 with exact common tick duration, no reordered/trimmed samples or generic/runtime codec. Prior developer-only synthetic exact 2414B parity retained; independent exact v0.12.0 source86b5a8c canonical v3 tag-installed strict595/33 and representative1×3+marker, 97 exact files/three clean generations. Prior plain get refusal and legacy v2 explicitly unqualified; no decoder repeat. See docs/Av0120AggregateReceipt.json.
+
+
+## Explicit finite MP4 audio trim (development)
+
+Use inferred `Av.CreateMp4TrimOptions(...,1024,tail)` (tail0..1023) then sole `Av.EncodeMp4AvcAacTrimmed`. Caller explicitly declares this profile; never infer delay/trim or content provenance. Exact coded−priming−tail=video; audio one rate1 edit and only explicit final stts delta. Old no-trim exact 2414 unchanged. Actual affected12×3; same-source developer-only complete reference decode/time/flash/transient parity 30/32, separate immutable AV0.12 direct no-output mismatch. See docs/Mp4Trim.md. No universal gapless/encoder/decoder/runtime external/device/Steam.

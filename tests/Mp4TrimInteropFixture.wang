@@ -1,0 +1,9 @@
+import "../src/Mp4ClassicMux.wang" as Mp4;
+import "./Mp4TrimFixture.wang" as SameSource;
+fn Emit(n:int32,video:[bytes],adts:bytes,tail:int32,cap:int32){
+    const o=new Mp4.Mp4TrimOptions{Width:32,Height:18,VideoDeltaTicks:1600,MaxOutputBytes:cap,PrimingSamples:1024,TailSamples:tail};
+    const m=Mp4.EncodeMp4AvcAacTrimmed(SameSource.Config(),video,Crypto.HexDecodeBytes("1188"),adts,o);
+    Assert(m.Ok&&m.Data.Len()==cap&&m.VideoSamples==n);
+    Io.Println(ToString(n)+"|"+Crypto.HexEncode(m.Data));
+}
+fn main(){Emit(30,SameSource.Video30(),SameSource.Adts30(),128,3281);Emit(32,SameSource.Video32(),SameSource.Adts32(),0,3351);}

@@ -6,6 +6,11 @@ import "./AacFraming.wang" as Aac;
 const Limit:int32=67108864;
 const MaxAudio:int32=1048576;
 const MaxSamples:int32=1024;
+// Explicit caller-declared AAC trim; not inferred from bitstream or encoder.
+pub class Mp4TrimOptions{
+    readonly Width:int32;readonly Height:int32;readonly VideoDeltaTicks:int64;readonly MaxOutputBytes:int32;
+    readonly PrimingSamples:int32;readonly TailSamples:int32;
+}
 pub class EncodedMp4 {
     readonly Ok:bool;readonly Error:string;readonly Data:bytes;
     readonly VideoSamples:int32;readonly AudioSamples:int32;readonly DurationTicks:int64;
@@ -20,10 +25,12 @@ fn Box(out:bytes,at:int32,parentEnd:int32,size:int64,tag:int64)->int32{
 fn Identity(out:bytes,at:int32){Binary.write_be(out,at,4,65536);Binary.write_be(out,at+16,4,65536);Binary.write_be(out,at+32,4,1073741824);}
 class TrackPlan{
     readonly Video:bool;readonly Width:int32;readonly Height:int32;readonly Channels:int32;
-    readonly Delta:int64;readonly Duration:int64;readonly Offset:int32;readonly Size:int32;
+    readonly Delta:int64;readonly Duration:int64;readonly MediaDuration:int64;readonly Offset:int32;readonly Size:int32;
+    readonly Priming:int32;readonly Tail:int32;
 }
-fn TrackSize(video:bool,configBytes:int32,count:int32)->int32{
-    if(video){return 447+configBytes+count*4;}return 424+count*4;
+fn TrackSize(video:bool,configBytes:int32,count:int32,priming:int32,tail:int32)->int32{
+    if(video){return 447+configBytes+count*4;}
+    var extra:int32=0;if(priming>0){extra+=36;}if(tail>0){extra+=8;}return 424+count*4+extra;
 }
 fn VideoEntry(out:bytes,at:int32,limit:int32,config:bytes,width:int32,height:int32)->int32{
     const end=Box(out,at,limit,(94+config.Len()) as int64,0x61766331);if(end<0){return -1;}
@@ -48,13 +55,20 @@ fn AudioEntry(out:bytes,at:int32,limit:int32,asc:bytes,channels:int32)->int32{
 }
 fn WriteTable(out:bytes,at:int32,end:int32,plan:TrackPlan,config:bytes,sizes:List<int64>)->int32{
     const count=sizes.Len();var desc:int32=91;if(plan.Video){desc=110+config.Len();}
-    const table=Box(out,at,end,(8+desc+24+28+20+count*4+20) as int64,0x7374626c);if(table!=end){return -1;}
+    var timeSize:int32=24;if(plan.Tail>0){timeSize=32;}
+    const table=Box(out,at,end,(8+desc+timeSize+28+20+count*4+20) as int64,0x7374626c);if(table!=end){return -1;}
     var pos=at+8;
     const de=Box(out,pos,table,desc as int64,0x73747364);if(de<0){return -1;}Binary.write_be(out,pos+12,4,1);
     var entry:int32= -1;if(plan.Video){entry=VideoEntry(out,pos+16,de,config,plan.Width,plan.Height);}
     else{entry=AudioEntry(out,pos+16,de,config,plan.Channels);}if(entry!=de){return -1;}pos=de;
-    const ts=Box(out,pos,table,24,0x73747473);if(ts<0){return -1;}
-    Binary.write_be(out,pos+12,4,1);Binary.write_be(out,pos+16,4,count as int64);Binary.write_be(out,pos+20,4,plan.Delta);pos=ts;
+    const ts=Box(out,pos,table,timeSize as int64,0x73747473);if(ts<0){return -1;}
+    if(plan.Tail>0){
+        if(plan.Video||count<2||plan.Delta!=1024||plan.Tail>=1024){return -1;}
+        Binary.write_be(out,pos+12,4,2);Binary.write_be(out,pos+16,4,(count-1) as int64);Binary.write_be(out,pos+20,4,1024);
+        Binary.write_be(out,pos+24,4,1);Binary.write_be(out,pos+28,4,(1024-plan.Tail) as int64);
+    }else{
+        Binary.write_be(out,pos+12,4,1);Binary.write_be(out,pos+16,4,count as int64);Binary.write_be(out,pos+20,4,plan.Delta);
+    }pos=ts;
     const sc=Box(out,pos,table,28,0x73747363);if(sc<0){return -1;}
     Binary.write_be(out,pos+12,4,1);Binary.write_be(out,pos+16,4,1);Binary.write_be(out,pos+20,4,count as int64);Binary.write_be(out,pos+24,4,1);pos=sc;
     const sz=Box(out,pos,table,(20+count*4) as int64,0x7374737a);if(sz<0){return -1;}
@@ -70,9 +84,19 @@ fn WriteTrack(out:bytes,at:int32,limit:int32,plan:TrackPlan,config:bytes,sizes:L
     Binary.write_be(out,tk+8,4,7);var id:int64=2;if(plan.Video){id=1;}Binary.write_be(out,tk+20,4,id);Binary.write_be(out,tk+28,4,plan.Duration);Identity(out,tk+48);
     if(plan.Video){Binary.write_be(out,tk+84,4,(plan.Width as int64)*65536);Binary.write_be(out,tk+88,4,(plan.Height as int64)*65536);}
     else{Binary.write_be(out,tk+44,2,256);}
-    const md=te;const me=Box(out,md,end,plan.Size as int64-100,0x6d646961);if(me!=end){return -1;}
+    var md=te;
+    if(plan.Priming>0){
+        if(plan.Video||plan.Priming!=1024||plan.MediaDuration!=plan.Duration+(plan.Priming as int64)){return -1;}
+        const ed=Box(out,md,end,36,0x65647473);if(ed<0){return -1;}
+        const el=md+8;if(Box(out,el,ed,28,0x656c7374)!=ed){return -1;}
+        // v0 flags zero, one edit; movie duration and media start both 48k.
+        Binary.write_be(out,el+12,4,1);Binary.write_be(out,el+16,4,plan.Duration);
+        Binary.write_be(out,el+20,4,plan.Priming as int64);Binary.write_be(out,el+24,2,1);
+        md=ed;
+    }
+    const me=Box(out,md,end,(end-md) as int64,0x6d646961);if(me!=end){return -1;}
     const mh=md+8;const mhe=Box(out,mh,me,32,0x6d646864);if(mhe<0){return -1;}
-    Binary.write_be(out,mh+20,4,48000);Binary.write_be(out,mh+24,4,plan.Duration);Binary.write_be(out,mh+28,2,0x55c4);
+    Binary.write_be(out,mh+20,4,48000);Binary.write_be(out,mh+24,4,plan.MediaDuration);Binary.write_be(out,mh+28,2,0x55c4);
     const hd=mhe;const hde=Box(out,hd,me,33,0x68646c72);if(hde<0){return -1;}
     var handler:int64=0x736f756e;if(plan.Video){handler=0x76696465;}Binary.write_be(out,hd+16,4,handler);
     const mi=hde;const mie=Box(out,mi,me,(me-mi) as int64,0x6d696e66);if(mie!=me){return -1;}
@@ -84,6 +108,18 @@ fn WriteTrack(out:bytes,at:int32,limit:int32,plan:TrackPlan,config:bytes,sizes:L
     if(WriteTable(out,die,mie,plan,config,sizes)!=mie){return -1;}return end;
 }
 pub fn EncodeMp4AvcAac(config:bytes,video:[bytes],width:int32,height:int32,videoDeltaTicks:int64,asc:bytes,aacAdts:bytes,maxOutputBytes:int32)->EncodedMp4{
+    return EncodeCore(config,video,asc,aacAdts,new Mp4TrimOptions{Width:width,Height:height,VideoDeltaTicks:videoDeltaTicks,MaxOutputBytes:maxOutputBytes,PrimingSamples:0,TailSamples:0},false);
+}
+// Explicit one AAC access-unit priming and bounded final remainder only.
+// AudioSamples is coded access-unit count; DurationTicks is audible/movie.
+pub fn EncodeMp4AvcAacTrimmed(config:bytes,video:[bytes],asc:bytes,aacAdts:bytes,options:Mp4TrimOptions)->EncodedMp4{
+    return EncodeCore(config,video,asc,aacAdts,options,true);
+}
+fn EncodeCore(config:bytes,video:[bytes],asc:bytes,aacAdts:bytes,options:Mp4TrimOptions,trimmed:bool)->EncodedMp4{
+    const width=options.Width;const height=options.Height;const videoDeltaTicks=options.VideoDeltaTicks;const maxOutputBytes=options.MaxOutputBytes;
+    const priming=options.PrimingSamples;const tail=options.TailSamples;
+    if(trimmed){if(priming!=1024||tail<0||tail>=1024){return Bad("AudioTrim");}}
+    else{if(priming!=0||tail!=0){return Bad("AudioTrim");}}
     const count=video.Len();const pixels=(width as int64)*(height as int64);
     if(width<1||width>8192||height<1||height>8192||pixels>4194304||count<1||count>MaxSamples){return Bad("VideoGeometryOrCount");}
     if(maxOutputBytes<1||maxOutputBytes>Limit||videoDeltaTicks<1||videoDeltaTicks>1048576/(count as int64)){return Bad("DurationOrBudget");}
@@ -112,8 +148,11 @@ pub fn EncodeMp4AvcAac(config:bytes,video:[bytes],width:int32,height:int32,video
         }
     }
     const aCount=audioSizes.Len();if(!reader.Finish()||aCount<1||aCount>MaxSamples||last!=aacAdts.Len() as int64||reader.Frames()!=aCount as int64){return Bad("AdtsFinish");}
-    const duration=(count as int64)*videoDeltaTicks;if(duration!=(aCount as int64)*1024){return Bad("TrackDurationMismatch");}
-    const vSize=TrackSize(true,config.Len(),count);const aSize=TrackSize(false,2,aCount);
+    const duration=(count as int64)*videoDeltaTicks;const coded=(aCount as int64)*1024;
+    if(trimmed&&aCount<2){return Bad("AudioTrim");}
+    const audioMediaDuration=coded-(tail as int64);
+    if(audioMediaDuration<=(priming as int64)||duration!=audioMediaDuration-(priming as int64)){return Bad("TrackDurationMismatch");}
+    const vSize=TrackSize(true,config.Len(),count,0,0);const aSize=TrackSize(false,2,aCount,priming,tail);
     const moovSize=8+108+vSize+aSize;const payloadStart=28+moovSize+8;
     if(payloadStart as int64>(maxOutputBytes as int64)-vBytes-aBytes){return Bad("OutputLimit");}
     const total=payloadStart as int64+vBytes+aBytes;const audioStart=payloadStart+(vBytes as int32);
@@ -123,8 +162,8 @@ pub fn EncodeMp4AvcAac(config:bytes,video:[bytes],width:int32,height:int32,video
     const me=Box(out,ft,out.Len(),moovSize as int64,0x6d6f6f76);if(me!=payloadStart-8){return Bad("InternalExtent");}
     const mv=ft+8;const ve=Box(out,mv,me,108,0x6d766864);if(ve<0){return Bad("InternalExtent");}
     Binary.write_be(out,mv+20,4,48000);Binary.write_be(out,mv+24,4,duration);Binary.write_be(out,mv+28,4,65536);Binary.write_be(out,mv+32,2,256);Identity(out,mv+44);Binary.write_be(out,mv+104,4,3);
-    const vp=new TrackPlan{Video:true,Width:width,Height:height,Channels:0,Delta:videoDeltaTicks,Duration:duration,Offset:payloadStart,Size:vSize};
-    const ap=new TrackPlan{Video:false,Width:0,Height:0,Channels:ac.Channels,Delta:1024,Duration:duration,Offset:audioStart,Size:aSize};
+    const vp=new TrackPlan{Video:true,Width:width,Height:height,Channels:0,Delta:videoDeltaTicks,Duration:duration,MediaDuration:duration,Offset:payloadStart,Size:vSize,Priming:0,Tail:0};
+    const ap=new TrackPlan{Video:false,Width:0,Height:0,Channels:ac.Channels,Delta:1024,Duration:duration,MediaDuration:audioMediaDuration,Offset:audioStart,Size:aSize,Priming:priming,Tail:tail};
     const vt=WriteTrack(out,ve,me,vp,config,vSizes);if(vt!=ve+vSize){return Bad("InternalVideoExtent");}
     if(WriteTrack(out,vt,me,ap,asc,audioSizes)!=me){return Bad("InternalAudioExtent");}
     if(Box(out,me,out.Len(),8+vBytes+aBytes,0x6d646174)!=out.Len()){return Bad("InternalMdatExtent");}

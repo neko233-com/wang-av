@@ -202,3 +202,8 @@ Wang1.0.11 CWANG=0 Apple ARM64 本次实际全量验收：strict577 函数/29 �
 ## 根包 AV0.12 稳定版
 
 官方 Wang1.0.11 CWANG=0 Apple ARM64 实际 strict587/30 零诊断，30 文件90项，Source/WBC/native 共270次全部通过，无失败、跳过或不支持；根依赖锁不变。仅新增有限自包含、调用方提供全 IDR AVC AVCC4 与 AAC-LC48k MP4，精确共同刻度时长，不支持重排/剪裁。先前独立合成样本2414B Source/native 相同及开发工具专用完整 I420/PCM 字节校验，不代表运行时编解码、通用 MP4 或 Steam。[聚合凭证](docs/Av0120AggregateReceipt.json)。稳定 [v0.12.0](https://github.com/neko233-com/wang-av/releases/tag/v0.12.0) 精确提交 `86b5a8c6a21f07311cf01b2c6931386cd70cdb9c`；独立官方 canonical v3 标签安装实际 strict595/33、各1项三种模式及 marker 全绿，97 个精确文件、3 个干净 generation。首次普通 get 拒绝及误用 legacy v2 安装均保留且不作验收，后续独立精确 v3 安装成功。[独立安装示例](examples/installed-v0120/README.md)。原0.11、Streaming/Secure 和 AVMux 标签不变。
+
+
+### 开发源码：显式 MP4 AAC 预填充与末尾余量
+
+`Av.CreateMp4TrimOptions`、`Av.EncodeMp4AvcAacTrimmed` 仅允许调用方显式声明 1024 个 AAC priming 样本与 0..1023 个末尾样本，精确可听/视频等时长、单音轨单位速率 edit 及显式末尾 stts。旧无裁剪输出字节不变。自有同源合成30/32帧实际 Source/native 3281/3351B，开发测试专用独立完整 I420/PCM 与参考逐字节相同，闪光15、瞬态起点24000、峰值24001；旧不可变0.12 不等长无输出实测保留。受影响12×3。不宣称通用延迟/gapless、运行时编解码、设备或 Steam。[范围/凭证](docs/Mp4Trim.md)。

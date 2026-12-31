@@ -1,0 +1,74 @@
+{
+  "installedGenerations": [
+    {
+      "commit": "86b5a8c6a21f07311cf01b2c6931386cd70cdb9c",
+      "generation": "82d0b0ba30c69c5af4e991348b1b51f520eb319b059d301c31320660ec743343",
+      "tree": "84f503701bac875d7d4fc84a8da1af83e697e901"
+    },
+    {
+      "commit": "773cb30ac82968053c8108b3193bffce6f522b84",
+      "generation": "be6779fd758a5cae20b10ac1bf16be76f93ef8eefc5ef94dae52e2e3c49a4729",
+      "tree": "72bd2e48c1b635ea05495c81d2d1c179a5a4d806"
+    },
+    {
+      "commit": "e5fda831df8bcdfb8f518cdf58fb2223ad042fce",
+      "generation": "f277c377680d3021395dd87cd313d0e9556ebfdc5920091d9980950a08d2012e",
+      "tree": "1a909979837d2c9de88f30d655c4e4b7edc52693"
+    }
+  ],
+  "observationSha256": "d09cb0aafb5287c71c141ebb343b91db1ec49ebe41cbbd5f90c7cfc83f23fca8",
+  "priorInstalledReceiptSha256": "dbf29c01a7aec82ce8718eac5f07a8f8ad7901d5dae7478b175c5d114e3e92b6",
+  "records": [
+    {
+      "exit": 0,
+      "name": "locked",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "eaa4e847711fa1c7f4a0188e459d06d0c63536e013191de6ca5b1be85d13fd52"
+    },
+    {
+      "exit": 0,
+      "name": "strict",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "259a883864888378cb27883d84e81e82ba7bad9da138451dcb1996185c90cb5c"
+    },
+    {
+      "exit": 0,
+      "name": "source",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "4cc0c14cb986e33ae1b4d05bc3b3c8a6f177b0c9e1c94379412da37c339644bd"
+    },
+    {
+      "exit": 0,
+      "name": "wbc",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "17d00a8854c3db836d3cc925a80de26e513904ccb7f55025c0759a4d81d8a528"
+    },
+    {
+      "exit": 0,
+      "name": "native",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "8cd0df46e990ff15967aeba3138c955e20b084ea6419cada4ff73f876b9b1b86"
+    }
+  ],
+  "scope": "exact immutable AV0.12 same-source generated AVC/AAC admitted framing but unequal coded durations, actual direct mux TrackDurationMismatch no output; prior developer-only flash/pulse observation no codec runtime, no trim or retiming product changes",
+  "source": {
+    "Main.wang": "c9d07f750e6d2d7808442ab43521e7a892df2a6b50bbbe8aef0f6fdbb52f82d3",
+    "Vectors.wang": "0eb02886cd7f41a8c09cc8925617125c939b2c2defd566d4ee050ec931728ef9",
+    "wang-toolchain.toml": "393ee1301547e9c5fb952f9daa9531eef91db7ae57c2796e5238b7bf45282af3",
+    "wang.lock": "6b3aaf27ef38552a8a0bcd748b6cdf2034079ad8ab1acb9367f94cdd3d117852",
+    "wang.toml": "97e5277534a4f72ac9b0cee907ff45a40f341c8393f7d853eaf9559d6293ef1c"
+  },
+  "strict": {
+    "diagnostics": [],
+    "format": "wang-check/1",
+    "functions": 596,
+    "modules": 32,
+    "ok": true,
+    "ownership": "strict"
+  },
+  "totals": {
+    "native": 2,
+    "source": 2,
+    "wbc": 2
+  }
+}

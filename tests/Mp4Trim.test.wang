@@ -1,0 +1,38 @@
+import "../src/Av.wang" as Mp4;
+import "../src/Mp4ClassicMux.wang" as Mp4Types;
+import "./Mp4TrimFixture.wang" as SameSource;
+import "./AvcFramingFixture.wang" as H264;
+import "./Mp4ClassicFixture.wang" as Audio;
+import Binary;
+fn Opt(priming:int32,tail:int32,cap:int32)->Mp4Types.Mp4TrimOptions{
+    return Mp4.CreateMp4TrimOptions(32,18,1600,cap,priming,tail);
+}
+fn Asc()->bytes{return Crypto.HexDecodeBytes("1188");}
+@Test fn ExplicitOneSecondPrimingAndTail(){
+    const m=Mp4.EncodeMp4AvcAacTrimmed(SameSource.Config(),SameSource.Video30(),Asc(),SameSource.Adts30(),Opt(1024,128,3281));
+    Assert(m.Ok&&m.Data.Len()==3281&&m.VideoSamples==30&&m.AudioSamples==48&&m.DurationTicks==48000);
+    const d=m.Data;AssertEq(Binary.read_be(d,0,4),28);AssertEq(Binary.read_be(d,28,4),1383);
+    AssertEq(d.Slice(1415,1419).AsString(),"mdat");AssertEq(Binary.read_be(d,1411,4),1870);
+    const v=SameSource.Video30();const first=v.Get(0);AssertEq(Crypto.HexEncode(d.Slice(1419,1419+first.Len())),Crypto.HexEncode(first));
+}
+@Test fn ExplicitThirtyTwoFramesPrimingNoTail(){
+    const m=Mp4.EncodeMp4AvcAacTrimmed(SameSource.Config(),SameSource.Video32(),Asc(),SameSource.Adts32(),Opt(1024,0,3351));
+    Assert(m.Ok&&m.Data.Len()==3351&&m.VideoSamples==32&&m.AudioSamples==51&&m.DurationTicks==51200);
+    const d=m.Data;AssertEq(Binary.read_be(d,0,4),28);AssertEq(Binary.read_be(d,28,4),1395);
+    AssertEq(d.Slice(1427,1431).AsString(),"mdat");AssertEq(Binary.read_be(d,1423,4),1928);
+    const v=SameSource.Video32();const first=v.Get(0);AssertEq(Crypto.HexEncode(d.Slice(1431,1431+first.Len())),Crypto.HexEncode(first));
+}
+@Test fn DeclaredTrimAndOldProfileFailClosedOrExact(){
+    const cfg=SameSource.Config();const v=SameSource.Video30();const a=SameSource.Adts30();
+    const no=Mp4.EncodeMp4AvcAac(cfg,v,32,18,1600,Asc(),a,3281);Assert(!no.Ok&&no.Error=="TrackDurationMismatch"&&no.Data.Len()==0);
+    const wrong=Mp4.EncodeMp4AvcAacTrimmed(cfg,v,Asc(),a,Opt(1024,127,3281));Assert(!wrong.Ok&&wrong.Error=="TrackDurationMismatch"&&wrong.Data.Len()==0);
+    const cap=Mp4.EncodeMp4AvcAacTrimmed(cfg,v,Asc(),a,Opt(1024,128,3280));Assert(!cap.Ok&&cap.Error=="OutputLimit"&&cap.Data.Len()==0);
+    const p=Mp4.EncodeMp4AvcAacTrimmed(cfg,v,Asc(),a,Opt(0,128,3281));Assert(!p.Ok&&p.Error=="AudioTrim"&&p.Data.Len()==0);
+    Assert(!Mp4.EncodeMp4AvcAacTrimmed(cfg,v,Asc(),a,Opt(1025,128,3281)).Ok);
+    Assert(!Mp4.EncodeMp4AvcAacTrimmed(cfg,v,Asc(),a,Opt(1024,-1,3281)).Ok);
+    Assert(!Mp4.EncodeMp4AvcAacTrimmed(cfg,v,Asc(),a,Opt(1024,1024,3281)).Ok);
+    Assert(!Mp4.EncodeMp4AvcAacTrimmed(cfg,v,Asc(),a.Slice(0,a.Len()-1),Opt(1024,128,3281)).Ok);
+    const old=Mp4.EncodeMp4AvcAac(H264.Config(),[H264.Frame0(),H264.Frame2()],32,18,2560,Asc(),Audio.SilentMono(),2414);
+    Assert(old.Ok&&old.Data.Len()==2414&&old.DurationTicks==5120);
+    AssertEq(Crypto.Sha256Hex(Crypto.HexEncode(old.Data)),"7e0873a68f30ef3a1fe4da7d6cffad3591eedfee797993a8997c031db940a844");
+}

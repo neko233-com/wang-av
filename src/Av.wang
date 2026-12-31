@@ -806,6 +806,15 @@ pub fn EncodeMp4AvcAac(config:bytes,video:[bytes],width:int32,height:int32,video
     return ClassicMp4.EncodeMp4AvcAac(config,video,width,height,videoDeltaTicks,asc,aacAdts,maxOutputBytes);
 }
 
+// Explicit caller-declared one AAC unit priming and bounded final remainder.
+// Carrier factory is construction only; the sole mux validates every field.
+pub fn CreateMp4TrimOptions(width:int32,height:int32,videoDeltaTicks:int64,maxOutputBytes:int32,primingSamples:int32,tailSamples:int32)->ClassicMp4.Mp4TrimOptions {
+    return new ClassicMp4.Mp4TrimOptions{Width:width,Height:height,VideoDeltaTicks:videoDeltaTicks,MaxOutputBytes:maxOutputBytes,PrimingSamples:primingSamples,TailSamples:tailSamples};
+}
+pub fn EncodeMp4AvcAacTrimmed(config:bytes,video:[bytes],asc:bytes,aacAdts:bytes,options:ClassicMp4.Mp4TrimOptions)->ClassicMp4.EncodedMp4 {
+    return ClassicMp4.EncodeMp4AvcAacTrimmed(config,video,asc,aacAdts,options);
+}
+
 // Actual visible VP8 intra packets only. No encoder or raw pixel admission.
 pub fn MuxWebmVp8Intra(packets:[bytes],width:int32,height:int32,fpsNumerator:int32,fpsDenominator:int32,maxOutputBytes:int32,maxClusterBytes:int32)->Webm.WebmMuxed {
     return Webm.MuxWebmVp8Intra(packets,width,height,fpsNumerator,fpsDenominator,maxOutputBytes,maxClusterBytes);
