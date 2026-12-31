@@ -217,3 +217,7 @@ Stable [v0.10.0](https://github.com/neko233-com/wang-av/releases/tag/v0.10.0) ex
 ### Classic AVC/AAC FLV message bodies (development)
 
 `Av.FlvAvcSequenceHeader/Picture/SequenceEnd` and `Av.FlvAacSequenceHeader/Raw` construct detached bounded classic kind9/kind8 bodies via existing strict framing, exact caller video DTS/CTS and cumulative AAC floor clock. No outer tags/file/mux, session/queue/transport, codec or Steam compatibility. Optional genuine AAC external observation was held (empty ASC and differing rounding), with no product widening or decode claim. [Scope and receipts](docs/FlvClassic.md).
+
+## Root package 0.11.0 candidate
+
+Official Wang1.0.11 CWANG=0 Apple ARM64 actual aggregate: strict577 functions/29 modules with zero diagnostics, all 29 test files and 87 cases each Source/WBC/native (261; no failures, skips or unsupported). Exact locked dependency resolution unchanged. [Actual aggregate receipt](docs/Av0110AggregateReceipt.json). Four narrow additions over root0.10: selected HLS independent TS body extent/explicit cursor-ACK receipt; strict raw AAC-LC ASC/ADTS opaque access units; strict High4.1 AVC configuration/AVCC4 NAL envelope; detached classic AVC/AAC FLV bodies with checked CTS/native sample-floor clock. No outer FLV mux, RTMP/transport, codec decode/encode, Steam or broadcast acceptance. The optional genuine AAC external observation remains held, not qualification. Independent immutable-tag installation is required before promoting Latest; prior AV0.10 and optional component pins remain immutable.

@@ -188,3 +188,7 @@ VP9/AV1/帧间编码，不验证全部熵编码。调用方必须提供真实压
 ### 严格原始 AAC-LC 分帧（开发版）
 
 `Av.ParseAacLcConfig` 与 `Av.NewAacLcAdtsReader` 新增严格两字节 AAC-LC ASC、44.1/48 kHz 索引采样率、单/双声道、GA flags0、MPEG-4 无 CRC 单 raw block ADTS；有限单帧等待及脱离的 opaque access unit，准确 1024 样本时钟。共用旧版采样率/头部解析，原有 hex 的扩展对象类型、显式采样率及多 raw block 语义保留。独立4×3，根包旧6+新5三种模式实际全绿；稳定 AV0.10 不变。不宣称重同步、PCM 编解码、传输或直播。[范围与回执](docs/AacLcFraming.md)。
+
+## 根包 0.11.0 候选
+
+Wang1.0.11 CWANG=0 Apple ARM64 本次实际全量验收：strict577 函数/29 模块零诊断，29 个测试文件、Source/WBC/native 各87项（261次，无失败、跳过或不支持），官方依赖锁未改变。[全量实际凭证](docs/Av0110AggregateReceipt.json)。较0.10新增四项明确范围：选定 HLS 独立 TS 分段长度和调用方 Ack 凭证；严格 AAC-LC 原始 ASC/ADTS 不透明访问单元；High4.1 AVC 配置和 AVCC4 NAL 帧范围；经典 AVC/AAC FLV 消息体及检查后的 CTS/采样时钟。不包括 FLV 外层封装、RTMP/传输、编码/解码、Steam 或直播验收。可选真实 AAC 外部差异仍保留为未通过的观察，不构成兼容证明。提升 Latest 之前须通过独立不可变标签安装验收，原 AV0.10 及独立组件标签/锁不变。

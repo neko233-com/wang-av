@@ -1,8 +1,8 @@
 [package]
 name = "wang-av"
-version = "0.10.0"
+version = "0.11.0"
 entry = "src/Av.wang"
-description = "Audio/video bitstreams, PCM16 WAV, ISOBMFF, AAC/H.264 parsing, raw and MJPEG/PCM AVI, raw MOV, visible VP8 keyframes and WebM mux, bounded HLS/fMP4 metadata and streamed samples, restricted VP8 keyframe decode, finite WebM samples and explicit RGBA8/I420 conversion, inverse nearest RGBA, finite timed restricted VP8 playback and checked finite EBML writing, pure selected HLS snapshot cursor and finite single-track fMP4 init metadata/exact sequential track clock, strict aligned188 MPEG-TS single-program metadata and detached declared PES packet payload spans"
+description = "Audio/video bitstreams, PCM16 WAV, ISOBMFF, AAC/H.264 parsing, raw and MJPEG/PCM AVI, raw MOV, visible VP8 keyframes and WebM mux, bounded HLS/fMP4 metadata and streamed samples, restricted VP8 keyframe decode, finite WebM samples and explicit RGBA8/I420 conversion, inverse nearest RGBA, finite timed restricted VP8 playback and checked finite EBML writing, pure selected HLS snapshot cursor and finite single-track fMP4 init metadata/exact sequential track clock, strict aligned188 MPEG-TS single-program metadata and detached declared PES packet payload spans, selected HLS TS segment extent, strict AAC-LC and AVC envelope framing, bounded classic AVC/AAC FLV bodies"
 authors = ["Neko"]
 
 [dependencies]
