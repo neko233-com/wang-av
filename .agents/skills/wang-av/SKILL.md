@@ -150,3 +150,6 @@ Root AV0.12 stable: strict587/30 zero, 30 files90 each Source/WBC/native (270), 
 ## Explicit finite MP4 audio trim (development)
 
 Use inferred `Av.CreateMp4TrimOptions(...,1024,tail)` (tail0..1023) then sole `Av.EncodeMp4AvcAacTrimmed`. Caller explicitly declares this profile; never infer delay/trim or content provenance. Exact coded−priming−tail=video; audio one rate1 edit and only explicit final stts delta. Old no-trim exact 2414 unchanged. Actual affected12×3; same-source developer-only complete reference decode/time/flash/transient parity 30/32, separate immutable AV0.12 direct no-output mismatch. See docs/Mp4Trim.md. No universal gapless/encoder/decoder/runtime external/device/Steam.
+
+
+Root AV0.13 source qualification: strict591/30 zero,31 files93 each Source/WBC/native (279), exact old lock. Adds only explicit caller AAC priming1024/tail0..1023 finite single audio edit/final stts and exact audible/video duration; no universal gapless/runtime codec. Prior own same-source full decoded reference and exact event/time actual retained, old no-trim unchanged. Independent immutable tag installed representative pending before Latest. See docs/Av0130AggregateReceipt.json.

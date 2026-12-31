@@ -207,3 +207,8 @@ Wang1.0.11 CWANG=0 Apple ARM64 本次实际全量验收：strict577 函数/29 �
 ### 开发源码：显式 MP4 AAC 预填充与末尾余量
 
 `Av.CreateMp4TrimOptions`、`Av.EncodeMp4AvcAacTrimmed` 仅允许调用方显式声明 1024 个 AAC priming 样本与 0..1023 个末尾样本，精确可听/视频等时长、单音轨单位速率 edit 及显式末尾 stts。旧无裁剪输出字节不变。自有同源合成30/32帧实际 Source/native 3281/3351B，开发测试专用独立完整 I420/PCM 与参考逐字节相同，闪光15、瞬态起点24000、峰值24001；旧不可变0.12 不等长无输出实测保留。受影响12×3。不宣称通用延迟/gapless、运行时编解码、设备或 Steam。[范围/凭证](docs/Mp4Trim.md)。
+
+
+## 根包 AV0.13 源码验收
+
+官方 Wang1.0.11 CWANG=0 Apple ARM64 实际 strict591/30 零诊断，31 文件93项，Source/WBC/native 共279次全部通过，无失败、跳过或不支持；根依赖锁不变。仅新增调用方显式 AAC priming1024、tail0..1023，有限 MP4 单音轨 edit 及最终 stts、可听与视频精确等时长。先前自有同源30/32帧3281/3351B Source/native 相同，独立开发工具完整 I420/PCM 参考与事件/时间戳一致，旧无裁剪字节不变；不宣称通用 priming/gapless/编解码或 Steam。[聚合凭证](docs/Av0130AggregateReceipt.json)。独立不可变标签安装代表性验证通过后才发布 Latest，原0.12、AVMux/Streaming/Secure 标签不变。
