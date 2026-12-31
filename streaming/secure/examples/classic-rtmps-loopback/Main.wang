@@ -1,0 +1,41 @@
+import "../../src/Secure.wang" as Secure;
+import Av;
+import "AvcFramingFixture.wang" as H264;
+fn Clock()->int64{const r=Sys.OsMonotonicMs();Assert(Json.AsBool(Json.Get(r,"ok")));return Json.AsI64(Json.Get(r,"value"));}
+fn EndpointOk(endpoint:string)->bool{
+ if(!endpoint.StartsWith("127.0.0.1:")||endpoint.Len()<11||endpoint.Len()>15){return false;}const raw=endpoint.AsBytes();var port=0;for i in 10..raw.Len(){const b=raw[i];if(b<48||b>57){return false;}port=port*10+b-48;}return port>0&&port<=65535;
+}
+fn main(){
+    const args=Os.Args();AssertEq(args.Len(),3);const endpoint=args.Get(0);const mode=args.Get(1);Assert(EndpointOk(endpoint)&&(mode=="publish"||mode=="cancel"||mode=="bad-ca"));
+    const ca=Crypto.HexDecodeBytes(args.Get(2));const p=Secure.CreateRtmpsClassicPublisher(endpoint,"localhost","live","classic",5000,48000);Assert(p.Ready());
+    Assert(!Secure.CreateRtmpsClassicPublisher(endpoint,"localhost","live","classic",5000,0).Ready());
+    const random=Bytes.New(1528);for i in 0..1528{random[i]=(i*17+3)%256;}
+    Assert(p.Start(1,Clock(),ca,123,789,random));
+    for i in 0..6000{if(p.ClassicPublished()){break;}if(p.Step(Clock())<0){break;}Time.SleepMs(1);}
+    if(mode=="bad-ca"){Assert(!p.Published()&&p.PollHandle()<0&&p.Error()!=""&&p.SentWireBytes()==0);Io.Println("classic-bad-ca-no-rtmp-ok");return;}
+    Assert(p.Published()&&p.ClassicPublished()&&p.Epoch()==1&&p.SetDeadline(Clock(),5000)&&!p.QueueVp8Sequence(1,false,6,6,6));
+    if(mode=="cancel"){Assert(p.Cancel()&&p.PollHandle()<0);Io.Println("classic-rtmps-cancel-before-media-ok");return;}
+    const asc=Crypto.HexDecodeBytes("1188");const wire=Crypto.HexDecodeBytes("fff14c40017ffc000301fffff14c40015ffcaa5501");
+    const r=Av.NewAacLcAdtsReader(asc,32,32,21,2);Assert(r.Ready()&&r.Push(wire,0).Consumed==7);const q1=r.Push(wire,7);Assert(q1.Ok&&q1.Kind==1&&q1.Consumed==4);const a=r.Take();
+    Assert(a.Ok&&r.Push(wire,11).Consumed==7);const q2=r.Push(wire,18);Assert(q2.Ok&&q2.Kind==1&&q2.Consumed==3);const b=r.Take();Assert(b.Ok&&r.Finish());
+    const vs=Av.FlvAvcSequenceHeader(H264.Config(),4096);const aseq=Av.FlvAacSequenceHeader(asc,4096);
+    const v0=Av.FlvAvcPicture(H264.Frame0(),0,0,4096,8);const a0=Av.FlvAacRaw(asc,a,4096);const a1=Av.FlvAacRaw(asc,b,4096);
+    const v1=Av.FlvAvcPicture(H264.Frame1(),33,33,4096,8);const v2=Av.FlvAvcPicture(H264.Frame2(),67,67,4096,8);const end=Av.FlvAvcSequenceEnd(67,4096);
+    Assert(vs.Ok&&aseq.Ok&&v0.Ok&&a0.Ok&&a1.Ok&&v1.Ok&&v2.Ok&&end.Ok);
+    const kinds:[int32]=[vs.Kind,aseq.Kind,v0.Kind,a0.Kind,a1.Kind,v1.Kind,v2.Kind,end.Kind];
+    const times:[int64]=[vs.Timestamp,aseq.Timestamp,v0.Timestamp,a0.Timestamp,a1.Timestamp,v1.Timestamp,v2.Timestamp,end.Timestamp];
+    const bodies:[bytes]=[vs.Data.Slice(0,vs.Data.Len()),aseq.Data.Slice(0,aseq.Data.Len()),v0.Data.Slice(0,v0.Data.Len()),a0.Data.Slice(0,a0.Data.Len()),a1.Data.Slice(0,a1.Data.Len()),v1.Data.Slice(0,v1.Data.Len()),v2.Data.Slice(0,v2.Data.Len()),end.Data.Slice(0,end.Data.Len())];
+    for i in 0..8{
+        const body=bodies.Get(i);Assert(p.QueueClassicBody(kinds.Get(i),times.Get(i),body));
+        const before=p.SentWireBytes();
+        for j in 0..5000{if(p.SentWireBytes()>before){break;}Assert(p.Step(Clock())>=0);Time.SleepMs(1);}
+        Assert(p.SentWireBytes()>before);
+        if(i==7){Assert(p.VideoEnded()&&p.PeerAcknowledgedBytes()<p.SentWireBytes()&&!p.BeginClose(Clock()));}
+        for j in 0..5000{if(p.PeerAcknowledgedBytes()==p.SentWireBytes()){break;}Assert(p.Step(Clock())>=0);Time.SleepMs(1);}
+        Assert(p.PeerAcknowledgedBytes()==p.SentWireBytes());
+        Io.Println("body|"+ToString(kinds.Get(i))+"|"+ToString(times.Get(i))+"|"+Crypto.Sha256Hex(Crypto.HexEncode(body))+"|"+ToString(p.PeerAcknowledgedBytes()));
+    }
+    Assert(p.VideoEnded()&&!p.QueueClassicBody(8,42,a1.Data)&&p.BeginClose(Clock()));
+    for i in 0..5000{if(p.Done()){break;}Assert(p.Step(Clock())>=0);Time.SleepMs(1);}
+    Assert(p.Done()&&p.PollHandle()<0);Io.Println("classic-rtmps-local-ok");
+}

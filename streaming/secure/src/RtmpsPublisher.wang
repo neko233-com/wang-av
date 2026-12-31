@@ -5,12 +5,14 @@ import Streaming;
 import "./SecurePipe.wang" as SecurePipe;
 const MaxWire:int32=8192;
 pub class RtmpsPublisher{
-    private Valid:bool;private Pipe:SecurePipe.Pipe;private Session:Streaming.RtmpPublisherHandle;
+    private Valid:bool;private Classic:bool;private Pipe:SecurePipe.Pipe;private Session:Streaming.RtmpPublisherHandle;
     private Phase:int32;private Why:string;private EpochValue:int64;private ReadTime:int64;
     private Hello:bytes;private Out:bytes;private OutAt:int32;private OutCount:int32;private Lease:int64;
     private In:bytes;private InUsed:int32;private InWant:int32;private HeaderDone:bool;
     pub fn Ready()->bool{return self.Valid;}
-    pub fn Published()->bool{return self.Phase==6&&self.Session.Vp8Negotiated();}
+    fn ModePublished()->bool{if(self.Classic){return self.Session.ClassicPublished();}return self.Session.Vp8Negotiated();}
+    pub fn Published()->bool{return self.Phase==6&&self.ModePublished();}
+    pub fn ClassicPublished()->bool{return self.Classic&&self.Published();}
     pub fn Done()->bool{return self.Phase==8;}
     pub fn Error()->string{return self.Why;}
     pub fn Epoch()->int64{return self.EpochValue;}
@@ -104,32 +106,46 @@ pub class RtmpsPublisher{
             const accepted=self.Session.AcceptWire(self.EpochValue,self.In.Slice(0,self.InWant));
             if(accepted<0){return self.Fail(self.Session.Error());}if(accepted==0){return self.Fail("UnsupportedBlockedInterleave");}
             self.ResetInput(12);
-            if(self.Session.Vp8Negotiated()){self.Phase=6;}
+            if(self.ModePublished()){self.Phase=6;}
         }
         if(self.Phase==6){return 1;}return 0;
     }
     fn CanQueue()->bool{return self.Published()&&self.OutCount==0&&self.InUsed==0&&!self.Session.Pending();}
     pub fn QueueVp8Sequence(chromaSiting:int32,fullRange:bool,primaries:int32,transfer:int32,matrix:int32)->bool{
-        if(!self.CanQueue()){return false;}return self.Session.QueueVp8Sequence(self.EpochValue,chromaSiting,fullRange,primaries,transfer,matrix);
+        if(self.Classic||!self.CanQueue()){return false;}return self.Session.QueueVp8Sequence(self.EpochValue,chromaSiting,fullRange,primaries,transfer,matrix);
     }
     pub fn QueueVp8Keyframe(packet:bytes,width:int32,height:int32,timestamp:int64)->bool{
-        if(!self.CanQueue()){return false;}return self.Session.QueueVp8Keyframe(self.EpochValue,packet,width,height,timestamp);
+        if(self.Classic||!self.CanQueue()){return false;}return self.Session.QueueVp8Keyframe(self.EpochValue,packet,width,height,timestamp);
     }
     pub fn QueueVp8End(timestamp:int64)->bool{
-        if(!self.CanQueue()){return false;}return self.Session.QueueVp8End(self.EpochValue,timestamp);
+        if(self.Classic||!self.CanQueue()){return false;}return self.Session.QueueVp8End(self.EpochValue,timestamp);
+    }
+    pub fn QueueClassicBody(kind:int32,timestamp:int64,body:bytes)->bool{
+        if(!self.Classic||!self.CanQueue()){return false;}return self.Session.QueueClassicBody(self.EpochValue,kind,timestamp,body);
     }
     pub fn SetDeadline(now:int64,timeoutMs:int32)->bool{
         if(!self.Published()){return false;}if(!self.Pipe.SetDeadline(now,timeoutMs)){if(self.Pipe.Error()!=""){self.Fail(self.Pipe.Error());}return false;}return true;
     }
     pub fn BeginClose(now:int64)->bool{
-        if(!self.VideoEnded()||self.InUsed!=0){return false;}
+        if(!self.VideoEnded()||self.InUsed!=0||(self.Classic&&self.Session.PeerAcknowledgedBytes()!=self.Session.SentWireBytes())){return false;}
         if(!self.Pipe.BeginClose(now)){self.Fail(self.Pipe.Error());return false;}self.Phase=7;return true;
     }
     pub fn Cancel()->bool{if(self.Phase==0||self.Phase==8||self.Phase==9){return false;}self.Fail("Cancelled");return true;}
 }
-pub fn CreateRtmpsPublisher(endpoint:string,expectedName:string,app:string,streamName:string,timeoutMs:int32)->RtmpsPublisher{
+fn SelectedSession(endpoint:string,expectedName:string,app:string,streamName:string,classic:bool,audioRate:int32)->Streaming.RtmpPublisherHandle{
+    if(classic){return Streaming.CreateRtmpSecureClassicPublisher(endpoint,expectedName,app,streamName,audioRate);}
+    return Streaming.CreateRtmpSecurePublisher(endpoint,expectedName,app,streamName,true);
+}
+fn CreateWithMode(endpoint:string,expectedName:string,app:string,streamName:string,timeoutMs:int32,classic:bool,audioRate:int32)->RtmpsPublisher{
     const pipe=SecurePipe.CreateSecurePipe(endpoint,expectedName,SecurePipe.RawNoAlpn,timeoutMs);
-    const session=Streaming.CreateRtmpSecurePublisher(endpoint,expectedName,app,streamName,true);
+    const session=SelectedSession(endpoint,expectedName,app,streamName,classic,audioRate);
     const valid=pipe.Ready()&&session.Ready();var cap:int32=0;var why="Options";if(valid){cap=MaxWire;why="";}
-    return new RtmpsPublisher{Valid:valid,Pipe:pipe,Session:session,Phase:0,Why:why,EpochValue:0,ReadTime:0,Hello:Bytes.New(0),Out:Bytes.New(cap),OutAt:0,OutCount:0,Lease:0,In:Bytes.New(cap),InUsed:0,InWant:0,HeaderDone:false};
+    return new RtmpsPublisher{Valid:valid,Classic:classic,Pipe:pipe,Session:session,Phase:0,Why:why,EpochValue:0,ReadTime:0,Hello:Bytes.New(0),Out:Bytes.New(cap),OutAt:0,OutCount:0,Lease:0,In:Bytes.New(cap),InUsed:0,InWant:0,HeaderDone:false};
+}
+
+pub fn CreateRtmpsPublisher(endpoint:string,expectedName:string,app:string,streamName:string,timeoutMs:int32)->RtmpsPublisher{
+    return CreateWithMode(endpoint,expectedName,app,streamName,timeoutMs,false,0);
+}
+pub fn CreateRtmpsClassicPublisher(endpoint:string,expectedName:string,app:string,streamName:string,timeoutMs:int32,audioRate:int32)->RtmpsPublisher{
+    return CreateWithMode(endpoint,expectedName,app,streamName,timeoutMs,true,audioRate);
 }

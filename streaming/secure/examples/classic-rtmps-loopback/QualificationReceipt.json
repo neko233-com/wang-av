@@ -1,0 +1,449 @@
+{
+  "binaries": {
+    "classic": {
+      "bytes": 7269456,
+      "sha256": "9e95a2ef9fde2cc6f8b3bf9da5dbeff36646ae924b49b776c2992fbc301f6a82"
+    },
+    "https": {
+      "bytes": 7269456,
+      "sha256": "be3750d642336f708e5637b59a68b1b22f98d37df91a91e44cc103c8999ce942"
+    },
+    "rtmps": {
+      "bytes": 7219920,
+      "sha256": "00024d0863f8ce5d987e53f3393ab1dccdedd5527d283b0ad6660268bdb3eb38"
+    }
+  },
+  "classic": {
+    "cases": [
+      {
+        "acks": [
+          291,
+          307,
+          1298,
+          1316,
+          1333,
+          1367,
+          1703,
+          1720
+        ],
+        "cleanClose": true,
+        "commandsWireBytes": 230,
+        "finalWireBytes": 1720,
+        "media": [
+          {
+            "bodyBytes": 49,
+            "bodySha256": "1c4c486bc66587b44f1fcb50386bff6570ba6a55886dfaaac9a6c72a6fa3f9d9",
+            "csid": 6,
+            "dtsMs": 0,
+            "kind": 9,
+            "stream": 1,
+            "wireBytes": 61
+          },
+          {
+            "bodyBytes": 4,
+            "bodySha256": "b87ef5e5c6381c5771082618d72e6d4fe15524517578922112b7dbb3226badb3",
+            "csid": 4,
+            "dtsMs": 0,
+            "kind": 8,
+            "stream": 1,
+            "wireBytes": 16
+          },
+          {
+            "bodyBytes": 972,
+            "bodySha256": "98bd2c45769b7ff8b455d9dabc6f5269ab2e8cfa28bc656be92c6ecefbb5aa33",
+            "csid": 6,
+            "dtsMs": 0,
+            "kind": 9,
+            "stream": 1,
+            "wireBytes": 991
+          },
+          {
+            "bodyBytes": 6,
+            "bodySha256": "56520bc2d49e3c3272906974eb1773cd622a47a0a72215ebd7446096357d841a",
+            "csid": 4,
+            "dtsMs": 0,
+            "kind": 8,
+            "stream": 1,
+            "wireBytes": 18
+          },
+          {
+            "bodyBytes": 5,
+            "bodySha256": "f3d9b0d91e1f7738f4bdce76101f00a9284aa47f9264361643f85100fd9d0505",
+            "csid": 4,
+            "dtsMs": 21,
+            "kind": 8,
+            "stream": 1,
+            "wireBytes": 17
+          },
+          {
+            "bodyBytes": 22,
+            "bodySha256": "8815d47e3bee788f1e4ea49407d32df54dcb8cbe7aa23fdfc87c078a2d13b44f",
+            "csid": 6,
+            "dtsMs": 33,
+            "kind": 9,
+            "stream": 1,
+            "wireBytes": 34
+          },
+          {
+            "bodyBytes": 322,
+            "bodySha256": "da9cfca0f23cd9b8d3f25453e7b403e3c65c5c9bb04f76ca02145475ccd33371",
+            "csid": 6,
+            "dtsMs": 67,
+            "kind": 9,
+            "stream": 1,
+            "wireBytes": 336
+          },
+          {
+            "bodyBytes": 5,
+            "bodySha256": "c55aa507882b692cd51a4685cba4cf0f01e99451cf6edbc30facf76a72f00a60",
+            "csid": 6,
+            "dtsMs": 67,
+            "kind": 9,
+            "stream": 1,
+            "wireBytes": 17
+          }
+        ],
+        "mode": "publish",
+        "output": [
+          "body|9|0|1c4c486bc66587b44f1fcb50386bff6570ba6a55886dfaaac9a6c72a6fa3f9d9|291",
+          "body|8|0|b87ef5e5c6381c5771082618d72e6d4fe15524517578922112b7dbb3226badb3|307",
+          "body|9|0|98bd2c45769b7ff8b455d9dabc6f5269ab2e8cfa28bc656be92c6ecefbb5aa33|1298",
+          "body|8|0|56520bc2d49e3c3272906974eb1773cd622a47a0a72215ebd7446096357d841a|1316",
+          "body|8|21|f3d9b0d91e1f7738f4bdce76101f00a9284aa47f9264361643f85100fd9d0505|1333",
+          "body|9|33|8815d47e3bee788f1e4ea49407d32df54dcb8cbe7aa23fdfc87c078a2d13b44f|1367",
+          "body|9|67|da9cfca0f23cd9b8d3f25453e7b403e3c65c5c9bb04f76ca02145475ccd33371|1703",
+          "body|9|67|c55aa507882b692cd51a4685cba4cf0f01e99451cf6edbc30facf76a72f00a60|1720",
+          "classic-rtmps-local-ok"
+        ],
+        "peerObservedClose": true,
+        "tlsVersion": "TLSv1.3"
+      },
+      {
+        "acks": [],
+        "cleanClose": false,
+        "commandsWireBytes": 230,
+        "media": [],
+        "mode": "cancel",
+        "output": [
+          "classic-rtmps-cancel-before-media-ok"
+        ],
+        "peerObservedClose": true,
+        "tlsVersion": "TLSv1.3"
+      },
+      {
+        "acks": [],
+        "media": [],
+        "mode": "bad-ca",
+        "output": [
+          "classic-bad-ca-no-rtmp-ok"
+        ],
+        "tlsApplicationBytes": 0
+      }
+    ],
+    "scope": "actual literal-local native TLS1.3 classic opaque RTMP body peer, independent command/body/ACK and reciprocal clean close, cancel and bad CA zero application; no codec/Steam/account/external broadcast"
+  },
+  "compiler_sha256": "da1e03b7ec26f5a51114ba8cb23aaad987791f16a361fcdc2c4cd2a0422f9f9b",
+  "developer_ffmpeg_sha256": "591260c945d0eef150e3bf82b0ef988bd36a9cecc18ff05d6679617159f0a95e",
+  "fixtureManifests": {
+    "https": "6f168796ef9628357f0830866fc1eff3af55a2a001922ac3b2d9bd277f9ff6dd",
+    "rtmps": "4b94831bd14298803c610659a4792d0738c629f6e8fbc37707aa8ecf0f393cc1"
+  },
+  "https": {
+    "cases": [
+      {
+        "closeNotify": true,
+        "delivered": 32769,
+        "error": "",
+        "mode": "full",
+        "requestBytes": 104
+      },
+      {
+        "closeNotify": true,
+        "delivered": 8193,
+        "error": "",
+        "mode": "range",
+        "requestBytes": 127
+      },
+      {
+        "delivered": 0,
+        "error": "TlsFeed",
+        "mode": "name",
+        "requestBytes": 0
+      },
+      {
+        "delivered": 0,
+        "error": "TlsFeed",
+        "mode": "ca",
+        "requestBytes": 0
+      },
+      {
+        "delivered": 0,
+        "error": "TlsFeed",
+        "mode": "alpn",
+        "requestBytes": 0
+      },
+      {
+        "delivered": 28679,
+        "error": "TruncatedTls",
+        "mode": "truncated",
+        "requestBytes": 104
+      },
+      {
+        "delivered": 28679,
+        "error": "ContentLengthMismatch",
+        "mode": "extra",
+        "requestBytes": 104
+      },
+      {
+        "delivered": 0,
+        "error": "InvalidContentRange",
+        "mode": "bad-range",
+        "requestBytes": 127
+      },
+      {
+        "delivered": 0,
+        "error": "HttpHeaderRefused",
+        "mode": "redirect",
+        "requestBytes": 104
+      }
+    ],
+    "externalRuntime": false,
+    "scope": "synthetic localhost TLS1.3 HTTP1 fixed-length range and authenticated final chunk"
+  },
+  "initialHarnessError": "direct example check E_GIT_PACKAGE_SCOPE; exact prior product strict574/19 retained; only isolated fixture manifest entry changed, no reacquire",
+  "initialRaw": {
+    "initial-entry-refusal/Actual.err": "0fd0847f6fbc78b2c5f369dd305afb40cd8ff033f1f60afc4daf77e81ab7fd0c",
+    "initial-entry-refusal/Actual.out": "cfbab764716779dba49380970a77ec2b9b0971a5c0f8a6384a3326b2c70551a9",
+    "initial-entry-refusal/RunActual.py": "924f17fd13e0afbf6d328da7ce01c2dfbd30d076fc5aaf8c25e40c361b2602d9",
+    "initial-entry-refusal/logs/https-strict.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "initial-entry-refusal/logs/https-strict.out": "41c49d1ec1d19da3d91864db4767e5a5d76086f3fd2b46b4faeb2a26ee309bb8",
+    "initial-entry-refusal/logs/locked-product.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "initial-entry-refusal/logs/locked-product.out": "30db11eaaecf2fe85febc612dff43a06f3b1bfa474a51a53b521aa0225f23d33",
+    "initial-entry-refusal/logs/strict-product.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "initial-entry-refusal/logs/strict-product.out": "d46de83a3bdbfae756299414054d9214a4d27db1cc31d69146faa33bed6609af"
+  },
+  "installedGenerations": {
+    "developer": [
+      {
+        "commit": "4760dfd57ed0ef9cf6864b5fcb63c3fe3f907160",
+        "generation": "20925b5f2c6ad7aa9dd2ef781037c22c235a782e425ab1e96b442e4043749c4b",
+        "tree": "d4b8c9b6985573065d7e18fdf5538533696f2029"
+      },
+      {
+        "commit": "3e80a9b53e60cf8a69da125154f733bb8a2046e4",
+        "generation": "779078c60bf6106084eaed37d504d911cde8e91f2ee2df8f8a78e88a904371ae",
+        "tree": "ea5c4480dbe3a5ecebe32cddb1fb05c72035034c"
+      },
+      {
+        "commit": "773cb30ac82968053c8108b3193bffce6f522b84",
+        "generation": "be6779fd758a5cae20b10ac1bf16be76f93ef8eefc5ef94dae52e2e3c49a4729",
+        "tree": "72bd2e48c1b635ea05495c81d2d1c179a5a4d806"
+      },
+      {
+        "commit": "355ef18753aa647e4a623146bc1db74b7fb8802c",
+        "generation": "c916ae20e999c2b24976a78a834281eb2fd34700e5bb053208c477f5354e3c9d",
+        "tree": "aecbab9affdde004b2266aa032bfc6ebe71f79ad"
+      },
+      {
+        "commit": "e5fda831df8bcdfb8f518cdf58fb2223ad042fce",
+        "generation": "f277c377680d3021395dd87cd313d0e9556ebfdc5920091d9980950a08d2012e",
+        "tree": "1a909979837d2c9de88f30d655c4e4b7edc52693"
+      }
+    ],
+    "product": [
+      {
+        "commit": "4760dfd57ed0ef9cf6864b5fcb63c3fe3f907160",
+        "generation": "20925b5f2c6ad7aa9dd2ef781037c22c235a782e425ab1e96b442e4043749c4b",
+        "tree": "d4b8c9b6985573065d7e18fdf5538533696f2029"
+      },
+      {
+        "commit": "355ef18753aa647e4a623146bc1db74b7fb8802c",
+        "generation": "c916ae20e999c2b24976a78a834281eb2fd34700e5bb053208c477f5354e3c9d",
+        "tree": "aecbab9affdde004b2266aa032bfc6ebe71f79ad"
+      }
+    ]
+  },
+  "installedReadset": {
+    "Av": "fdf10c68d57ec3084729a000adee8f498459e7a17bfbc91f075da42a1b54361c",
+    "Streaming": "84035b35ea95a93bdc377cc792ae086cd3627c84a0f0d8f09d570c10e661b1ad"
+  },
+  "records": [
+    {
+      "exit": 0,
+      "name": "https-strict",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "2f8991d87c126fc333bf69719342d0249ff881007ca1177d37bd17fd7e47f6f3"
+    },
+    {
+      "exit": 0,
+      "name": "https-build",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "412596fa699e37038c90144ad3052609272d2230a442dc86ed90d9bb4f9904a5"
+    },
+    {
+      "exit": 0,
+      "name": "https-actual",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "b8b4cdcfe9171e3b32eaf9abb2ffa8e516d1f3c9ab13f8002963aec785813711"
+    },
+    {
+      "exit": 0,
+      "name": "rtmps-strict",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "f30623005a41cce69e77793c8e834df8800b1860e048951476b1d049d8041659"
+    },
+    {
+      "exit": 0,
+      "name": "rtmps-build",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "fb6311a1c9dce323d3c34a23ff1baf49bcf6e509023afef712984688c63855fb"
+    },
+    {
+      "exit": 0,
+      "name": "rtmps-actual",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "ec4dcd99e65141b22565845e870b57319f1fc285314c9d2e45e38722a114febe"
+    },
+    {
+      "exit": 0,
+      "name": "locked-developer",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "f8b05b95a9b74ec9a0c4a18cc1227a41f63414acb741cf6b2dd007614097d37f"
+    },
+    {
+      "exit": 0,
+      "name": "classic-strict",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "987dfedddf21d23c15b942601e5f60fa1b706aed286b473c64dc0747a24bd1c9"
+    },
+    {
+      "exit": 0,
+      "name": "classic-build",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "c4ae5529fb6cf8b390426ee877fbdc40edac022c3589c4c5e7ed98ed701e83ac"
+    },
+    {
+      "exit": 0,
+      "name": "classic-actual",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "2eb1ae4ad23893e9d0863e631778ea5d949d77bfd7d088a8b1862711b890eda4"
+    }
+  ],
+  "rtmps": {
+    "cases": [
+      {
+        "closeNotify": true,
+        "decodedBytes": 384,
+        "decodedSha256": "9a28ebe5322a0d00b8da23457bd9136f6e9bed918a11bfb40f72f099d8647e1a",
+        "media": true,
+        "mode": "publish",
+        "packetBytes": 391,
+        "packetSha256": "395764f3c49390c41c21b4f09debeb3dfe126e273b32762a5c52f6a60d6cf952",
+        "peerAckBytes": 705,
+        "wireBytes": 722
+      },
+      {
+        "media": false,
+        "mode": "unnegotiated",
+        "negotiated": false,
+        "wireBytes": 166
+      },
+      {
+        "media": false,
+        "mode": "bad-ca",
+        "tlsApplicationBytes": 0
+      },
+      {
+        "media": false,
+        "mode": "bad-name",
+        "tlsApplicationBytes": 0
+      },
+      {
+        "media": false,
+        "mode": "bad-echo",
+        "tlsApplicationBytes": 1537
+      }
+    ],
+    "externalRuntime": false,
+    "scope": "native TLS1.3 raw verified localhost RTMPS serial VP8 publish and authenticated close, no external broadcast"
+  },
+  "scope": "native secure classic opaque body mode; exact stable portable0.5 official repin; prior native localhost HTTPS9 and RTMPS5 plus new TLS classic3, no codec/Steam/external/account/physical",
+  "source": {
+    "acquisition": {
+      "developer": {
+        "install.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "install.out": "f8b05b95a9b74ec9a0c4a18cc1227a41f63414acb741cf6b2dd007614097d37f"
+      },
+      "product": {
+        "install.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "install.out": "30db11eaaecf2fe85febc612dff43a06f3b1bfa474a51a53b521aa0225f23d33"
+      }
+    },
+    "developer": {
+      "examples/classic-rtmps-loopback/AvcFramingFixture.wang": "27d801b35506e8f7551c81ed20d336570eef552144612faee1ddf97539a404cd",
+      "examples/classic-rtmps-loopback/Main.wang": "6df824478ffb67e8159eefbdbc95fea5c23bd03ce771cbad046a7e89e56dd8bf",
+      "examples/classic-rtmps-loopback/VerifyClassicRtmps.py": "2d4a240f48b958c932fe45a8f4b46009fa5b4b5a87cc47e0a5f5e55548dbcde3",
+      "examples/https-loopback/Main.wang": "9432e0895535bca3b86f0645ae4fe9b32e95f0db61265f1857b849d01993fb9d",
+      "examples/https-loopback/VerifyHttps.py": "90f0b040ac9ca180156af1584bc021dc23ab90fb47f7db61cd69755376ed35a1",
+      "examples/rtmps-loopback/Main.wang": "4e81e162b01c0e2ba8c53f656f955f2238823f5ba00e600ef508e1ce5fb9903d",
+      "examples/rtmps-loopback/VerifyRtmps.py": "15efa7cd3846097965fbc6f2c107215434d31bb0729605c492c5b4b941b03900",
+      "src/HttpsSegmentFetch.wang": "3f26b46c61a3ee36c94b6fd34ac69ed0298023e8d5e8e46619f1fcf25ae87303",
+      "src/RtmpsPublisher.wang": "6a6bd72eb9829a0172bdb159b0acee9ffacb3467087730a83254c2b477e1c7e5",
+      "src/Secure.wang": "e264bc8d928b84c15926beddb34731d1e4cb4b7048e296fb17d2347a22e91c66",
+      "src/SecurePipe.wang": "4c39fc04c2350f4b6e87f94bc502bbc0b3d45b638781ce4714d95f36cd6c901d",
+      "wang-toolchain.toml": "393ee1301547e9c5fb952f9daa9531eef91db7ae57c2796e5238b7bf45282af3",
+      "wang.lock": "25699fe46fb941bb7e3710f9b2f1cfaacaf4a383ef9293178575a142fc9dca7a",
+      "wang.toml": "f30a236929ce0bd192942961709f3ce6de2f6ea1ddc00596fca1d6de69e66833"
+    },
+    "product": {
+      "examples/classic-rtmps-loopback/AvcFramingFixture.wang": "27d801b35506e8f7551c81ed20d336570eef552144612faee1ddf97539a404cd",
+      "examples/classic-rtmps-loopback/Main.wang": "6df824478ffb67e8159eefbdbc95fea5c23bd03ce771cbad046a7e89e56dd8bf",
+      "examples/classic-rtmps-loopback/VerifyClassicRtmps.py": "2d4a240f48b958c932fe45a8f4b46009fa5b4b5a87cc47e0a5f5e55548dbcde3",
+      "examples/https-loopback/Main.wang": "9432e0895535bca3b86f0645ae4fe9b32e95f0db61265f1857b849d01993fb9d",
+      "examples/https-loopback/VerifyHttps.py": "90f0b040ac9ca180156af1584bc021dc23ab90fb47f7db61cd69755376ed35a1",
+      "examples/rtmps-loopback/Main.wang": "4e81e162b01c0e2ba8c53f656f955f2238823f5ba00e600ef508e1ce5fb9903d",
+      "examples/rtmps-loopback/VerifyRtmps.py": "15efa7cd3846097965fbc6f2c107215434d31bb0729605c492c5b4b941b03900",
+      "src/HttpsSegmentFetch.wang": "3f26b46c61a3ee36c94b6fd34ac69ed0298023e8d5e8e46619f1fcf25ae87303",
+      "src/RtmpsPublisher.wang": "6a6bd72eb9829a0172bdb159b0acee9ffacb3467087730a83254c2b477e1c7e5",
+      "src/Secure.wang": "e264bc8d928b84c15926beddb34731d1e4cb4b7048e296fb17d2347a22e91c66",
+      "src/SecurePipe.wang": "4c39fc04c2350f4b6e87f94bc502bbc0b3d45b638781ce4714d95f36cd6c901d",
+      "wang-toolchain.toml": "393ee1301547e9c5fb952f9daa9531eef91db7ae57c2796e5238b7bf45282af3",
+      "wang.lock": "550de154d34eaf31744c9efc13863ccb4e3a14495fc9720160773b1ac37a5c46",
+      "wang.toml": "3b128548829361ddd21996bfb98f42b0f608ec44a5af27a582837a35b81316d4"
+    }
+  },
+  "strict": {
+    "classic": {
+      "diagnostics": [],
+      "format": "wang-check/1",
+      "functions": 1073,
+      "modules": 48,
+      "ok": true,
+      "ownership": "strict"
+    },
+    "https": {
+      "diagnostics": [],
+      "format": "wang-check/1",
+      "functions": 576,
+      "modules": 20,
+      "ok": true,
+      "ownership": "strict"
+    },
+    "product": {
+      "diagnostics": [],
+      "format": "wang-check/1",
+      "functions": 574,
+      "modules": 19,
+      "ok": true,
+      "ownership": "strict"
+    },
+    "rtmps": {
+      "diagnostics": [],
+      "format": "wang-check/1",
+      "functions": 577,
+      "modules": 20,
+      "ok": true,
+      "ownership": "strict"
+    }
+  }
+}

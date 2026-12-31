@@ -12,3 +12,6 @@ pub fn CreateHttpsSegmentFetch(baseUrl:string,reference:string,allowedEndpoint:s
 
 // One native raw TLS and negotiated serial RTMP VP8 publisher, no fallback.
 pub fn CreateRtmpsPublisher(endpoint:string,expectedName:string,app:string,streamName:string,timeoutMs:int32)->Rtmps.RtmpsPublisher{return Rtmps.CreateRtmpsPublisher(endpoint,expectedName,app,streamName,timeoutMs);}
+
+// Explicit classic opaque body mode; same native verified TLS pipe and serial owner.
+pub fn CreateRtmpsClassicPublisher(endpoint:string,expectedName:string,app:string,streamName:string,timeoutMs:int32,audioRate:int32)->Rtmps.RtmpsPublisher{return Rtmps.CreateRtmpsClassicPublisher(endpoint,expectedName,app,streamName,timeoutMs,audioRate);}
