@@ -223,11 +223,18 @@ pub class RtmpPublisherHandle{
     pub fn QueueVp8Sequence(epoch:int64,chromaSiting:int32,fullRange:bool,primaries:int32,transfer:int32,matrix:int32)->bool{return self.Value.QueueVp8Sequence(epoch,chromaSiting,fullRange,primaries,transfer,matrix);}
     pub fn QueueVp8Keyframe(epoch:int64,packet:bytes,width:int32,height:int32,timestamp:int64)->bool{return self.Value.QueueVp8Keyframe(epoch,packet,width,height,timestamp);}
     pub fn QueueVp8End(epoch:int64,timestamp:int64)->bool{return self.Value.QueueVp8End(epoch,timestamp);}
+    pub fn ClassicPublished()->bool{return self.Value.ClassicPublished();}
+    pub fn QueueClassicBody(epoch:int64,kind:int32,timestamp:int64,body:bytes)->bool{return self.Value.QueueClassicBody(epoch,kind,timestamp,body);}
 }
 pub fn CreateRtmpSecurePublisher(endpoint:string,expectedName:string,app:string,streamName:string,requireVp8:bool)->RtmpPublisherHandle{
     const value=RtmpPublishSession.CreateSecurePublisher(endpoint,expectedName,app,streamName,requireVp8);
     return new RtmpPublisherHandle{Value:value};
 }
+pub fn CreateRtmpSecureClassicPublisher(endpoint:string,expectedName:string,app:string,streamName:string,audioRate:int32)->RtmpPublisherHandle{
+    const value=RtmpPublishSession.CreateSecureClassicPublisher(endpoint,expectedName,app,streamName,audioRate);
+    return new RtmpPublisherHandle{Value:value};
+}
+
 
 // Public named owner for independent clients. One existing queue is the
 // only byte/sequence authority; existing inferred factory remains unchanged.

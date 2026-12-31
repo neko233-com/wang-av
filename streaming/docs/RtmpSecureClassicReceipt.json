@@ -1,0 +1,180 @@
+{
+  "records": [
+    {
+      "exit": 0,
+      "name": "locked",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "60bb3f3b75075b2dcbb7b1ad7c499e7b2130550c23c93fb2caaea8d2a53ad72a"
+    },
+    {
+      "exit": 0,
+      "name": "strict",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "957a3917354c32da95da4e805c9cbbe05f96252bd561327f36ec871ae463b1e5"
+    },
+    {
+      "exit": 0,
+      "name": "RtmpSecureClassic-source",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "1eb6a6db06cf5f6c93e3cb038a49ffcc1360aae223292353a32e64b315bbf7a2"
+    },
+    {
+      "exit": 0,
+      "name": "RtmpSecureClassic-wbc",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "6b0f416146fbcba781cf710838b7a312d0d25af406078de52a715ea39b710989"
+    },
+    {
+      "exit": 0,
+      "name": "RtmpSecureClassic-native",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "86044d3e32930ae759aa182c7d8818b1b6c124209750e87db63073592d496aea"
+    },
+    {
+      "exit": 0,
+      "name": "RtmpClassicPublish-source",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "80372466a3555e7a6a49427512a553185abeb6609bfd228fb59296831f86c6eb"
+    },
+    {
+      "exit": 0,
+      "name": "RtmpClassicPublish-wbc",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "0ce27f8d743e3c6be018344bd73a322870f82c7cbecc6dbb9c270000107d533f"
+    },
+    {
+      "exit": 0,
+      "name": "RtmpClassicPublish-native",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "50ac97c106d33e9c106fb6d17c4e1d3de4b587e063413f84dd8a3bf6eb851704"
+    },
+    {
+      "exit": 0,
+      "name": "RtmpPublishSession-source",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "12bed2f4388e496ecd23d333dfa1a9a0d867cd2ad10baa42586d14bab11b81d6"
+    },
+    {
+      "exit": 0,
+      "name": "RtmpPublishSession-wbc",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "f9d893c3dd5e4808b08c7a830303387abfc6f7e1ade93749729a2482a2324fb0"
+    },
+    {
+      "exit": 0,
+      "name": "RtmpPublishSession-native",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "5eba81c1ae8275c29053678178482f5488dc61fea0b82b45e8a80c7074cbf4c4"
+    },
+    {
+      "exit": 0,
+      "name": "RtmpCommands-source",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "fc1ccf4c2bea48e7efc16c7637cacf08ae10cde51ece0ca42c162cdbf30769a8"
+    },
+    {
+      "exit": 0,
+      "name": "RtmpCommands-wbc",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "7c039ad26e889026ddb4e00b2318fe74efbddf4a42de4b9d350c153ef419d91c"
+    },
+    {
+      "exit": 0,
+      "name": "RtmpCommands-native",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "274a0fb9b55ac2e754092da1c61649a51322f1417b46fdccb9ad65d2d830e61b"
+    },
+    {
+      "exit": 0,
+      "name": "RtmpControls-source",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "40db8ea01bb7c8920d4476354d59a12e5946cfef2db52e064ef4b5685a3ae970"
+    },
+    {
+      "exit": 0,
+      "name": "RtmpControls-wbc",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "fef0de83778f09e4b7402a40002c3fd1a577bf81184489aca4e1fb2a79a5e3d3"
+    },
+    {
+      "exit": 0,
+      "name": "RtmpControls-native",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "5d288140d5b4c50e8e6d0a5a6303c95b970909249b3336d38fcb504437eb859a"
+    },
+    {
+      "exit": 0,
+      "name": "RtmpFraming-source",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "7da0564ee16f6dcdd8e74f74986682752798726279a907af3d9af6ff162a28a7"
+    },
+    {
+      "exit": 0,
+      "name": "RtmpFraming-wbc",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "a731c7d07018b6b8683f040ad2ae54eb9478972f3516acdf71dc8bd12b2aa736"
+    },
+    {
+      "exit": 0,
+      "name": "RtmpFraming-native",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "842bd09f839a15d00e5c9746caca62d4148c60775e75c777ace382cd8aef7742"
+    },
+    {
+      "exit": 0,
+      "name": "RtmpVp8-source",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "123bf633675d1fb9dd49b9649a59dd13dc7d80c405b4450f64f0d1b37eb46dd8"
+    },
+    {
+      "exit": 0,
+      "name": "RtmpVp8-wbc",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "a0eb28164dfd96c0a5ac02a200a17da7ac3d5dbba173e22a39e13f95c19ce663"
+    },
+    {
+      "exit": 0,
+      "name": "RtmpVp8-native",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "6a9ebb0bb2d0febcaa1ac68ebd4b49c1d8dfe6c95a92489ab6b470f0b340873a"
+    }
+  ],
+  "scope": "pure explicit secure classic identity and existing sole handle; affected previous15 plus new3, no codec/network/TLS/Steam",
+  "source": {
+    "src/LivePacketQueue.wang": "2d10bee765d2ddb1dd73ab541f9c8c068548c204fc1af0bb70704248c7534277",
+    "src/RtmpCommands.wang": "5e51fc6663340bc86996437136e1f1bc1d328daee426506e781b6f0847f06475",
+    "src/RtmpControls.wang": "047149c528bea88cbab36ab5184d905b17ca98471d56f95ca903ae288522baf1",
+    "src/RtmpFraming.wang": "edbf5638d7c04330bb4b3b11b57be55a96c158bf8760ff0e61f9aac2bc40f774",
+    "src/RtmpPublishSession.wang": "f15b41eda8e91bd896583638b5aa69abf4e31f8b1b8219ec5ce3604a41f4d6d0",
+    "src/RtmpVp8.wang": "0bc9d977f14cc401e1321652eefd0bb4a71bdac7c009a0f4be60663d66a7325a",
+    "src/SegmentFetch.wang": "9fa0c899be677e9d8d3ae58c642004370f661a3b4e7900ef9e32650cec3ef27d",
+    "tests/HttpsPrepare.test.wang": "c600f338665a1305db0d47469242214d2f27d1f79630e1ea9ea3fc511cef5417",
+    "tests/LivePacketQueue.test.wang": "ec0863422f98e7fe82c39f6032bb981978843dc303d63037cec9ec56d0e8030d",
+    "tests/LiveQueueHandle.test.wang": "ed28a03d30ad3bd5f5798aed49ab0d19a59a3a8b4475bf78f1941c513fb41b2e",
+    "tests/RtmpClassicPublish.test.wang": "ae2dbbea6ae0bfdb530ef30029378fe690525b5bbeb62221b64b4dbbfc3280f4",
+    "tests/RtmpCommands.test.wang": "c3af4f23feccfbab881f0842d176fd827b4f137ae848d735f4fb6f6b9f5a7533",
+    "tests/RtmpControls.test.wang": "a10cd074e5350645d4a9523854c323f43c70971277229d8cdd326c3e8216c971",
+    "tests/RtmpFraming.test.wang": "6c00b67263de40f39c7a8d5ee6e33333d667e35c292118bc897c2ea68d6fff68",
+    "tests/RtmpPublishSession.test.wang": "51d0f3be24851355325c182bbe40b0bab1e002186fab16748907746bc162b235",
+    "tests/RtmpSecureClassic.test.wang": "8d767b1e7299cde59a831d8ea67fbdce67685e84a4e9124da783221aef5ea2b0",
+    "tests/RtmpVp8.test.wang": "c304f1789cb9d14b9a3976c3b7cc9407ca09c815a0f9d229ef1684345de87e98",
+    "tests/SegmentFetch.test.wang": "c9356634a23d697756db31c7176575707d6f5b3a8a085e9205b3fe7051c31933",
+    "tests/resources/AmfCases.json": "0b4c606d198ffc80c9ba4dd2e062baaff310d30f986fbcadc5e44c7de14468e9",
+    "wang-toolchain.toml": "393ee1301547e9c5fb952f9daa9531eef91db7ae57c2796e5238b7bf45282af3",
+    "wang.lock": "3b3c629bb4ac89518c70f2250dc4915f2c752394250b2343e48e67945cecadf9",
+    "wang.toml": "fb2588bd4c0d3de863940876ddb0ddbbefec14c6a534d0f657d970a88b5ab574"
+  },
+  "strict": {
+    "diagnostics": [],
+    "format": "wang-check/1",
+    "functions": 476,
+    "modules": 14,
+    "ok": true,
+    "ownership": "strict"
+  },
+  "totals": {
+    "native": 18,
+    "source": 18,
+    "wbc": 18
+  }
+}

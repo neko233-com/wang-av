@@ -168,7 +168,7 @@ fn CreateWithIdentity(endpoint:string,secureName:string,app:string,streamName:st
     var valid=false;const p=Commands.Publish(streamName);
     if(secureName!=""){const c=Commands.ConnectSecure(endpoint,secureName,app,requireVp8);valid=c.Ok&&p.Ok;}
     else{const c=Commands.Connect(endpoint,app,requireVp8);valid=c.Ok&&p.Ok;}
-    if(classicRate!=0&&((classicRate!=44100&&classicRate!=48000)||requireVp8||secureName!="")){valid=false;}
+    if(classicRate!=0&&((classicRate!=44100&&classicRate!=48000)||requireVp8)){valid=false;}
     return new Publisher{Valid:valid,ClassicRate:classicRate,ClassicAudioConfig:false,ClassicAudioCount:0,ClassicLastTime:0,Endpoint:endpoint,App:app,Name:streamName,NeedVp8:requireVp8,SecureName:secureName,Generation:0,Phase:0,Why:"",Stream:0,Vp8:false,InChunk:128,Received:0,Sent:0,LastAck:0,AckWindow:0,PeerAck:0,PeerWindow:0,PeerMode:-1,NextToken:1,LeaseToken:0,First:Bytes.New(0),Second:Bytes.New(0),VideoState:0,VideoWidth:0,VideoHeight:0,LastVideoTime:0};
 }
 pub fn CreatePublisher(endpoint:string,app:string,streamName:string,requireVp8:bool)->Publisher{
@@ -185,4 +185,11 @@ pub fn CreateSecurePublisher(endpoint:string,expectedName:string,app:string,stre
 pub fn CreateClassicPublisher(endpoint:string,app:string,streamName:string,audioRate:int32)->Publisher{
     if(audioRate!=44100&&audioRate!=48000){return CreateWithIdentity("invalid","",app,streamName,false,0);}
     return CreateWithIdentity(endpoint,"",app,streamName,false,audioRate);
+}
+
+// Explicit pure secure identity/classic mode only. The native owner still
+// must verify the TLS endpoint and simple handshake before Begin.
+pub fn CreateSecureClassicPublisher(endpoint:string,expectedName:string,app:string,streamName:string,audioRate:int32)->Publisher{
+    if(expectedName==""||(audioRate!=44100&&audioRate!=48000)){return CreateWithIdentity("invalid","",app,streamName,false,0);}
+    return CreateWithIdentity(endpoint,expectedName,app,streamName,false,audioRate);
 }
